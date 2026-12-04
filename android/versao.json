@@ -1,7 +1,7 @@
 {
- "versao": "28.9.19",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v28.9.19/LBO_Campo_28.9.19.apk",
+ "versao": "29.7.24",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.7.24/LBO_Campo_29.7.24.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-11-16T18:17:49.503Z",
- "notas": "Linha de Balanço: divisão da tarefa não some mais nas barras pela execução real e pode ser editada pelo botão direito"
+ "data": "2026-12-04T19:44:29.992Z",
+ "notas": "Colaboradores do escritório podem criar atas e propostas (só as próprias, sem aprovar), usando a tabela de honorários do escritório"
 }
