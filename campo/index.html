@@ -106,14 +106,16 @@ async function api(path,opt={}){
 }
 function msg(cls,t){return '<div class="msg '+cls+'">'+esc(t)+'</div>';}
 function login(err,ok){$('#t').textContent='LBO Campo';$('#sair').hidden=true;
- app.innerHTML='<div class="card"><h2>Registro de produção</h2><p class="m">Entre com o mesmo e-mail e senha do LBO Engenharia. '+(LINK?'Depois de entrar, abre a câmera da sala da etiqueta.':'Só são enviados dados leves (serviço, pavimento, quantidade, efetivo do dia e observação); as fotos passam reduzidas e saem da nuvem quando o programa as importa.')+'</p>'+(err?msg('e',err):'')+(ok?msg('o',ok):'')+'<form id="f"><label>E-mail</label><input name="e" type="email" autocomplete="username" required><label>Senha</label><input name="s" type="password" autocomplete="current-password" required><button class="p">Entrar</button></form><button type="button" id="esq" class="lk">Esqueci a senha</button></div>';
+ app.innerHTML='<div class="card"><h2>Obras e Escritório Digital</h2><p class="m">Entre com o mesmo e-mail e senha do LBO Engenharia. '+(LINK?'Depois de entrar, abre a câmera da sala da etiqueta.':'Só são enviados dados leves (serviço, pavimento, quantidade, efetivo do dia e observação); as fotos passam reduzidas e saem da nuvem quando o programa as importa.')+'</p>'+(err?msg('e',err):'')+(ok?msg('o',ok):'')+'<form id="f"><label>E-mail</label><input name="e" type="email" autocomplete="username" required><label>Senha</label><input name="s" type="password" autocomplete="current-password" required><button class="p">Entrar</button></form><button type="button" id="esq" class="lk">Esqueci a senha</button></div>';
  $('#f').e.value=ls.get('lboCampoEmail','');
  $('#f').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{ls.set('lboCampoEmail',e.target.e.value.trim());await entrar(e.target.e.value.trim(),e.target.s.value);obras();}catch(x){login(x.message);}};
  $('#esq').onclick=async()=>{const em=$('#f').e.value.trim();if(!em){login('Digite o seu e-mail e toque de novo em "Esqueci a senha".');return;}try{await esqueci(em);login(null,'Se o e-mail estiver cadastrado, chegará um link para criar uma nova senha.');}catch(x){login(x.message);}};}
+// V28.9.15: a versão do app aparece na lista de obras, para conferir se o celular está com a mais nova.
+function versaoApp(){const [plat,ver]=(document.querySelector('meta[name="lbo-app"]')?.content||'').split(' ');return plat==='android'&&ver?'<p class="m" id="verApp" style="text-align:center;margin-top:18px;opacity:.75">LBO Campo para Android · versão '+esc(ver)+'</p>':'';}
 async function obras(){$('#sair').hidden=false;$('#t').textContent='LBO Campo';app.innerHTML='<p class="m">Carregando obras…</p>';
  try{const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');ls.set('lboCampoObras',rows);mostrarObras(rows);}
  catch(e){const rows=ls.get('lboCampoObras',null);if(rows){mostrarObras(rows,'Sem conexão: mostrando a última lista salva.');}else app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras()">Tentar de novo</button>';}}
-function mostrarObras(rows,aviso){if(LINK&&!aviso&&rows.some(r=>r.obra_id===LINK.o)){abrirObra(LINK.o);return;}if(LINK&&!rows.some(r=>r.obra_id===LINK.o))aviso=(aviso?aviso+' ':'')+'A obra da etiqueta não está liberada para a sua conta no celular.';app.innerHTML=(aviso?msg('w',aviso):'')+'<h2>Obras</h2>'+(rows.length?'<div class="list">'+rows.map(r=>'<button data-o="'+esc(r.obra_id)+'"><span><b>'+esc(r.obra?.nome||'Obra')+'</b><small>Atualizada no programa em '+esc(new Date(r.atualizado_em).toLocaleString('pt-BR'))+'</small></span>›</button>').join('')+'</div>':'<p class="m">Nenhuma obra liberada para o celular. No programa, abra a obra e use Linha de Balanço → Mais ações → Campo (celular) → Publicar para o celular.</p>');
+function mostrarObras(rows,aviso){if(LINK&&!aviso&&rows.some(r=>r.obra_id===LINK.o)){abrirObra(LINK.o);return;}if(LINK&&!rows.some(r=>r.obra_id===LINK.o))aviso=(aviso?aviso+' ':'')+'A obra da etiqueta não está liberada para a sua conta no celular.';app.innerHTML=(aviso?msg('w',aviso):'')+'<h2>Obras</h2>'+(rows.length?'<div class="list">'+rows.map(r=>'<button data-o="'+esc(r.obra_id)+'"><span><b>'+esc(r.obra?.nome||'Obra')+'</b><small>Atualizada no programa em '+esc(new Date(r.atualizado_em).toLocaleString('pt-BR'))+'</small></span>›</button>').join('')+'</div>':'<p class="m">Nenhuma obra liberada para o celular. No programa, abra a obra e use Linha de Balanço → Mais ações → Campo (celular) → Publicar para o celular.</p>')+versaoApp();
  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>abrirObra(b.dataset.o));}
 async function abrirObra(id){app.innerHTML='<p class="m">Carregando…</p>';
  try{const [p]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(id));if(!p)throw Error('Obra não encontrada.');pac=p.conteudo;obra={id,nome:pac.obra?.nome||'Obra'};ls.set('lboCampoPac_'+id,pac);
@@ -261,7 +263,14 @@ async function comExif(blob,m){const src=new Uint8Array(await blob.arrayBuffer()
 // Salvar no celular: no app do Android, na pasta Imagens/LBO Campo (o Google Fotos pode fazer backup dela); no navegador, vai para Downloads.
 function capPlugin(n){const C=window.Capacitor;if(!C||!(C.isNativePlatform?C.isNativePlatform():C.platform&&C.platform!=='web'))return null;return C.Plugins?.[n]||null;}
 let avisoSalvar=false;
+// V28.9.17: no app do Android a foto vai para a galeria pelo próprio sistema (álbum LBO Campo); se não der, usa o caminho antigo.
+const nativo=()=>{const n=window.LboNativo;return n&&typeof n.volume==='function'?n:null;};
+function volumeDispara(on){try{nativo()?.volume(!!on);}catch(e){}}
+// Botões de volume = disparo da câmera (o app avisa por aqui; em navegadores que entregam a tecla, também funciona).
+window.lboVolume=()=>{const b=document.getElementById('seqFoto');if(seq&&cam&&document.getElementById('seqV')&&b&&!b.disabled)b.click();};
+document.addEventListener('keydown',e=>{if((e.key==='AudioVolumeUp'||e.key==='AudioVolumeDown')&&seq&&cam&&document.getElementById('seqV')){e.preventDefault();if(!e.repeat)window.lboVolume();}});
 async function salvarNoCelular(blob,nome){try{const FS=capPlugin('Filesystem');
+  {const n=nativo();if(n&&typeof n.salvarFoto==='function'){let ok=false;try{ok=!!n.salvarFoto(b64(await blob.arrayBuffer()),nome);}catch(e){ok=false;}if(ok)return true;}}
   if(FS){await FS.writeFile({path:'Pictures/LBO Campo/'+nome,data:b64(await blob.arrayBuffer()),directory:'EXTERNAL_STORAGE',recursive:true});return true;}
   const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true;}
  catch(e){if(!avisoSalvar){avisoSalvar=true;seqMsg('w','Não foi possível salvar no celular ('+(e.message||e)+'). As fotos continuam indo para o programa. Confira a permissão de armazenamento/fotos do LBO Campo nos ajustes do celular.');}return false;}}
@@ -295,7 +304,7 @@ async function carimbar(file,info){let img;try{img=await createImageBitmap(file,
  return await new Promise((ok,err)=>c.toBlob(b=>b?ok(b):err(Error('Não foi possível gerar a foto.')),'image/jpeg',.88));}
 // ---------- V28.8: fotos em sequência. A câmera fica aberta na tela; o QR da sala escolhe o local; cada foto sai com o carimbo e vai direto para a fila ----------
 let cam=null,qrDet=null,qrTimer=null,seq=null,ovTimer=null,gpsWatch=null;
-function pararCamera(){clearInterval(qrTimer);qrTimer=null;clearInterval(ovTimer);ovTimer=null;if(gpsWatch!==null){try{navigator.geolocation.clearWatch(gpsWatch);}catch(e){}gpsWatch=null;}if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const v=document.getElementById('seqV');if(v)v.srcObject=null;}
+function pararCamera(){volumeDispara(false);clearInterval(qrTimer);qrTimer=null;clearInterval(ovTimer);ovTimer=null;if(gpsWatch!==null){try{navigator.geolocation.clearWatch(gpsWatch);}catch(e){}gpsWatch=null;}if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const v=document.getElementById('seqV');if(v)v.srcObject=null;}
 function lerEtiqueta(txt){try{const u=new URL(String(txt||'').trim());const o=u.searchParams.get('o');if(!o)return null;return {o,l:u.searchParams.get('l')||'',a:u.searchParams.get('a')||''};}catch(e){return null;}}
 async function sequencia(lid,aid){pararCamera();$('#t').textContent=obra.nome;iniciarGps();const ls_=locais();
  seq={l:ls_.some(x=>x.id===lid)?lid:'',a:aid||'',fotos:[],fila:Promise.resolve(),lendo:false,aviso:''};if(seq.l&&!ls_.find(x=>x.id===seq.l)?.ambientes?.some(x=>x.id===seq.a))seq.a='';
@@ -335,10 +344,10 @@ function verFoto(i){const f=seq?.fotos[i];if(!f?.blob)return;const el=$('#seqVer
  $('#verShare').onclick=async()=>{const ok=await salvarNoCelular(f.blob,f.nome);if(ok){f.salva=true;$('#verShare').textContent='✓ Salva na galeria';seqAtualizar();}};}
 async function abrirCamera(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('sem câmera');
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false});
-  if(!seq||!document.getElementById('seqV')){st.getTracks().forEach(t=>t.stop());return;}cam=st;const v=$('#seqV');v.hidden=false;v.srcObject=cam;await v.play().catch(()=>{});}
+  if(!seq||!document.getElementById('seqV')){st.getTracks().forEach(t=>t.stop());return;}cam=st;const v=$('#seqV');v.hidden=false;v.srcObject=cam;await v.play().catch(()=>{});volumeDispara(true);}
  catch(e){cam=null;if($('#seqV'))$('#seqV').hidden=true;seqMsg('w','A câmera não abriu dentro do LBO Campo'+(e&&e.name==='NotAllowedError'?' (permissão negada)':'')+'. Cada toque no botão abre a câmera do celular; a foto volta para cá e vai direto para a fila.');}}
 // Ao sair do app a câmera é liberada; ao voltar para a sequência, abre de novo (as fotos tiradas continuam na lista).
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(cam){clearInterval(qrTimer);qrTimer=null;cam.getTracks().forEach(t=>t.stop());cam=null;}}else if(seq&&document.getElementById('seqV')&&!cam)abrirCamera().then(()=>{if(seq.lendo)lerQR();});});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){volumeDispara(false);if(cam){clearInterval(qrTimer);qrTimer=null;cam.getTracks().forEach(t=>t.stop());cam=null;}}else if(seq&&document.getElementById('seqV')&&!cam)abrirCamera().then(()=>{if(seq.lendo)lerQR();});});
 function seqMsg(c,t){const el=$('#seqMsg');if(el)el.innerHTML=t?msg(c,t):'';}
 function seqAtualizar(){if(!seq||!$('#seqSala'))return;const sala=nomeSala(seq.l,seq.a);
  $('#seqSala').innerHTML='🔎 Aponte para o QR da sala… (ou toque no botão laranja para fotografar sem sala)';$('#seqSala').hidden=!seq.lendo;$('#seqQR').textContent=seq.lendo?'✕ Cancelar QR':sala?'🔎 Trocar sala (QR)':'🔎 Ler QR da sala';$('#seqSala').classList.toggle('vazio',true);desenharOv();$('#seqAlvo').hidden=!seq.lendo;
@@ -390,4 +399,5 @@ async function verApp(){const m=document.querySelector('meta[name="lbo-app"]')?.
   d.innerHTML='⬆ <b>Versão nova do app: '+esc(j.versao)+'</b> — toque para baixar e instalar por cima. Seus registros e fotos na fila continuam guardados.';app.parentNode.insertBefore(d,app);}catch(e){}}
 verApp();
 mostrarFila();contarFotos().then(n=>{if(n&&S&&navigator.onLine)enviarFotos();});if(S)obras();else login();
-</script></body></html>
+</script>
+<script src="escritorio.js"></script></body></html>
