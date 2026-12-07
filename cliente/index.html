@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14263b"><title>Portal do Cliente</title>
+<meta name="description" content="Acompanhe o andamento do seu projeto.">
+<link rel="manifest" href="manifest.json">
+<!-- V29.7.27 — Portal do cliente (site). O cliente entra com o e-mail dele (conta própria no Firebase, e-mail confirmado) e vê
+     os projetos em que o escritório liberou esse e-mail: lbo_portal_cliente/<escritório>_<projeto>, só leitura.
+     Publicado junto com o LBO Campo: node tools/publicar-campo.cjs (PUBLICAR_CAMPO.bat). -->
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--fg:#132235;--mut:#5f7086;--bd:#e1e7ef;--ac:#2563eb;--ac2:#1d4ed8;--ok:#16a34a;--warn:#b45309;--bad:#dc2626;--top:#14263b;--sh:0 1px 2px #0f172a0d,0 8px 24px #0f172a0f}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1220;--card:#111d2e;--fg:#e8eef7;--mut:#94a6bd;--bd:#22344b;--ac:#4c8dff;--ac2:#3b7bf0;--ok:#34c47c;--warn:#f2b441;--bad:#f26b6b;--top:#0d1827;--sh:0 1px 2px #0006,0 8px 24px #0005}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:var(--top);color:#fff;padding:max(12px,env(safe-area-inset-top)) 18px 12px}
+.hd{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:12px}.hd .marca{flex:1;min-width:0}.hd b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hd small{display:block;opacity:.7;font-size:12px}
+.hd button{background:#ffffff14;border:1px solid #ffffff33;color:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}.hd button[hidden]{display:none}
+main{max-width:980px;margin:0 auto;padding:18px 18px 60px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.m{color:var(--mut);margin:0 0 14px;font-size:14px}
+.login{max-width:420px;margin:6vh auto 0}.login .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,#2563eb,#16a34a);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input{width:100%;padding:12px 13px;border:1px solid var(--bd);border-radius:11px;background:var(--card);color:var(--fg);font:inherit;font-size:16px}input:focus{outline:2px solid var(--ac);outline-offset:0;border-color:transparent}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border:0;border-radius:11px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer}.b:hover{background:var(--ac2)}.b:disabled{opacity:.55;cursor:default}
+.b.full{width:100%;margin-top:16px}.b.sec{background:transparent;color:var(--fg);border:1px solid var(--bd)}.b.sec:hover{background:#94a3b81a}
+.lk{background:none;border:0;color:var(--ac);font:inherit;font-size:14px;cursor:pointer;padding:0;text-decoration:underline}.links{display:flex;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.msg{padding:10px 12px;border-radius:10px;margin:12px 0 0;font-size:14px}.msg.e{background:#dc26261a;color:var(--bad)}.msg.o{background:#16a34a1a;color:var(--ok)}.msg.w{background:#b453091a;color:var(--warn)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.proj{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;box-shadow:var(--sh);transition:transform .12s,border-color .12s}
+.proj:hover,.proj:focus-visible{transform:translateY(-2px);border-color:var(--ac)}.proj small{color:var(--mut);font-size:12.5px}.proj b{font-size:16px}
+.barra{height:8px;border-radius:999px;background:var(--bd);overflow:hidden}.barra i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ac),var(--ok))}
+.linha2{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}.linha2 b{color:var(--fg);font-size:13px}
+.voltar{background:none;border:0;color:var(--ac);font:inherit;font-weight:600;cursor:pointer;padding:0;margin:0 0 12px}
+.topo{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}.anel{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--bd) 0);display:grid;place-items:center}
+.anel span{width:76px;height:76px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:#94a3b822;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.kpi{border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.kpi small{display:block;color:var(--mut);font-size:12px}.kpi b{font-size:15px}
+.abas{display:flex;gap:6px;overflow-x:auto;margin:4px 0 14px;padding-bottom:2px}.abas button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-size:14px;font-weight:600;white-space:nowrap;color:var(--mut)}
+.abas button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.disc{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.et{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--bd)}.et:last-child{border-bottom:0}
+.et .ic{width:20px;height:20px;border-radius:50%;border:2px solid var(--bd);display:grid;place-items:center;font-size:12px;margin-top:1px}.et.ok .ic{background:var(--ok);border-color:var(--ok);color:#fff}.et.and .ic{border-color:var(--ac);box-shadow:inset 0 0 0 4px var(--card);background:var(--ac)}
+.et small{display:block;color:var(--mut);font-size:12.5px}.st{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;background:#94a3b822;color:var(--mut)}
+.st.ok{background:#16a34a1f;color:var(--ok)}.st.and{background:#2563eb1f;color:var(--ac)}.st.agu{background:#b453091f;color:var(--warn)}.st.atr{background:#dc26261f;color:var(--bad)}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--bd)}.tl li{position:relative;padding:0 0 16px 12px}.tl li:before{content:'';position:absolute;left:-26px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 3px var(--card)}
+.tl li.etapa_concluida:before{background:var(--ok)}.tl li.etapa_iniciada:before{background:var(--ac)}.tl li.nota:before{background:#a855f7}.tl li.pagamento:before{background:#0ea5e9}.tl small{display:block;color:var(--mut);font-size:12.5px}
+.tl li.nota p{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:#a855f714;white-space:pre-wrap}
+.arq{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}.arq:last-child{border-bottom:0}.arq .ic{font-size:20px}.arq div{flex:1;min-width:0}.arq b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arq small{color:var(--mut)}
+.parc{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}.parc:last-child{border-bottom:0}.parc small{display:block;color:var(--mut);font-size:12.5px}.parc .v{font-weight:700;white-space:nowrap}
+.vazio{color:var(--mut);text-align:center;padding:26px 10px}.vazio .g{font-size:34px;display:block;margin-bottom:6px}
+.rod{text-align:center;color:var(--mut);font-size:12px;margin-top:22px}.carreg{display:grid;place-items:center;padding:60px 0;color:var(--mut)}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--bd);border-top-color:var(--ac);animation:g 0.8s linear infinite;margin-bottom:10px}@keyframes g{to{transform:rotate(360deg)}}
+@media(max-width:560px){main{padding:14px 14px 50px}.topo{grid-template-columns:1fr}.anel{width:84px;height:84px}.anel span{width:66px;height:66px;font-size:18px}.parc{grid-template-columns:1fr auto}.parc .st{grid-column:2}}
+</style></head><body>
+<header><div class="hd"><div class="marca"><b id="tit">Portal do Cliente</b><small id="sub">Acompanhe o seu projeto</small></div><button id="atu" hidden title="Buscar as informações mais recentes">⟳ Atualizar</button><button id="sair" hidden>Sair</button></div></header>
+<main id="app"></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dBR=s=>/^\d{4}-\d{2}-\d{2}/.test(String(s||''))?String(s).slice(8,10)+'/'+String(s).slice(5,7)+'/'+String(s).slice(0,4):'—';
+const dhBR=iso=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+const brl=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ---------- login (Firebase, e-mail e senha) ----------
+const FB_KEY='AIzaSyCrsI2esZMITVDb-mhZs11HqoAV2g43fhM',FB_PROJ='lbo-engenharia';
+let S=ls.get('lboPortalSessao',null),PROJ=[],ATUAL=null,ABA='resumo';
+function claims(t){try{const b=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(Array.from(atob(b),c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')));}catch(e){throw Error('Resposta de login inválida.');}}
+function sessao(j,old){const tok=j.idToken||j.id_token,uid=j.localId||j.user_id,c=claims(tok);
+ if(c.iss!=='https://securetoken.google.com/'+FB_PROJ||c.aud!==FB_PROJ||c.sub!==uid)throw Error('Resposta de login inválida.');
+ if(old&&old.uid&&old.uid!==uid)throw Error('A renovação retornou outra conta. Entre novamente.');
+ return {access_token:tok,refresh_token:j.refreshToken||j.refresh_token,expires_at:c.exp*1000,uid,email:String(c.email||j.email||'').toLowerCase(),verificado:c.email_verified===true};}
+const ERROS=[[/EMAIL_EXISTS/,'Já existe uma conta com este e-mail. Use Entrar ou Esqueci a senha.'],[/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET/,'Senha fraca: use pelo menos 8 caracteres, com letras e números.'],
+ [/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_NOT_FOUND|INVALID_EMAIL/,'E-mail ou senha incorretos.'],[/TOO_MANY/,'Muitas tentativas. Aguarde alguns minutos.'],[/USER_DISABLED/,'Esta conta está desativada.'],
+ [/TOKEN_EXPIRED|INVALID_REFRESH/,'Sessão expirada. Entre novamente.'],[/OPERATION_NOT_ALLOWED|ADMIN_ONLY/,'O cadastro está fechado no momento. Fale com o escritório.']];
+async function fb(url,body,form){let r;try{r=await fetch(url+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json','X-Firebase-Locale':'pt'},body:form?new URLSearchParams(body).toString():JSON.stringify(body)});}
+ catch(e){throw Error('Sem conexão com a internet. Tente de novo.');}
+ const j=await r.json().catch(()=>({}));if(!r.ok){const c=String(j?.error?.message||'');const m=ERROS.find(([re])=>re.test(c));throw Error(m?m[1]:'Não foi possível concluir ('+(c||r.status)+').');}return j;}
+const IT='https://identitytoolkit.googleapis.com/v1/accounts:';
+const guardar=()=>ls.set('lboPortalSessao',S);
+async function entrar(email,senha){S=sessao(await fb(IT+'signInWithPassword',{email,password:senha,returnSecureToken:true}));guardar();}
+async function criar(email,senha){S=sessao(await fb(IT+'signUp',{email,password:senha,returnSecureToken:true}));guardar();await enviarConfirmacao();}
+async function enviarConfirmacao(){await fb(IT+'sendOobCode',{requestType:'VERIFY_EMAIL',idToken:S.access_token});}
+async function esqueci(email){await fb(IT+'sendOobCode',{requestType:'PASSWORD_RESET',email}).catch(e=>{if(!/incorretos/.test(e.message))throw e;});}
+async function renovar(){if(!S?.refresh_token)throw Error('Sessão expirada. Entre novamente.');S=sessao(await fb('https://securetoken.googleapis.com/v1/token',{grant_type:'refresh_token',refresh_token:S.refresh_token},true),S);guardar();}
+function sair(){S=null;PROJ=[];ATUAL=null;ls.set('lboPortalSessao',null);telaEntrar();}
+// ---------- dados (Firestore, só leitura) ----------
+const FS='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents';
+function vf(v){if(!v||'nullValue' in v)return null;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return v.doubleValue;if('stringValue' in v)return v.stringValue;if('timestampValue' in v)return v.timestampValue;if('arrayValue' in v)return (v.arrayValue.values||[]).map(vf);if('mapValue' in v)return ff(v.mapValue.fields);return null;}
+function ff(f){const o={};for(const [k,v] of Object.entries(f||{}))o[k]=vf(v);return o;}
+async function fsReq(url,body,_retry){if(!S)throw Error('Entre novamente.');if(Date.now()>(S.expires_at||0)-60000)await renovar();
+ let r;try{r=await fetch(url,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+S.access_token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});}catch(e){throw Error('Sem conexão com a internet. Tente de novo.');}
+ if(r.status===401){if(_retry){sair();throw Error('Entre novamente.');}await renovar();return fsReq(url,body,1);}
+ const j=await r.json().catch(()=>null);if(!r.ok){if(r.status===403)throw Error('Sem permissão para ver estes projetos. Confira com o escritório se o seu e-mail foi liberado.');throw Error('Falha ao buscar os projetos ('+r.status+').');}return j;}
+async function carregar(){const out=await fsReq(FS+':runQuery',{structuredQuery:{from:[{collectionId:'lbo_portal_cliente'}],where:{fieldFilter:{field:{fieldPath:'emails'},op:'ARRAY_CONTAINS',value:{stringValue:S.email}}},limit:100}});
+ PROJ=(Array.isArray(out)?out:[]).filter(x=>x.document).map(x=>{const d=ff(x.document.fields);let r=null;try{r=JSON.parse(d.resumo||'null');}catch(e){}return r?{id:x.document.name.split('/').pop(),esc:d.escritorio_nome||r.escritorio?.nome||'',em:d.atualizado_em||'',r}:null;}).filter(Boolean)
+  .sort((a,b)=>String(a.r.projeto.nome).localeCompare(String(b.r.projeto.nome),'pt-BR'));ls.set('lboPortalCache:'+S.uid,PROJ);return PROJ;}
+// ---------- telas ----------
+function topo(t,s,logado){$('#tit').textContent=t;$('#sub').textContent=s;$('#sair').hidden=!logado;$('#atu').hidden=!logado||!S?.verificado;document.title=t==='Portal do Cliente'?t:t+' · Portal do Cliente';}
+const msg=(el,t,k)=>{el.innerHTML=t?'<div class="msg '+k+'">'+esc(t)+'</div>':'';};
+function form(html,ok){app.innerHTML='<div class="login card"><div class="logo">◆</div>'+html+'<div data-msg></div></div>';const f=app.querySelector('form'),m=app.querySelector('[data-msg]'),b=f.querySelector('button[type=submit]');
+ f.onsubmit=async e=>{e.preventDefault();b.disabled=true;msg(m,'');try{await ok(f,m);}catch(x){msg(m,x.message,'e');}finally{if(b.isConnected)b.disabled=false;}};return {f,m};}
+function telaEntrar(aviso){topo('Portal do Cliente','Acompanhe o seu projeto',false);
+ const {m}=form(`<h1>Entrar</h1><p class="m">Use o e-mail que você informou ao escritório.</p><form><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(ls.get('lboPortalEmail',''))}">
+  <label for="se">Senha</label><input id="se" type="password" autocomplete="current-password" required><button class="b full" type="submit">Entrar</button></form>
+  <div class="links"><button class="lk" data-criar>Primeiro acesso? Criar conta</button><button class="lk" data-esq>Esqueci a senha</button></div>`,async f=>{const e=f.em.value.trim();ls.set('lboPortalEmail',e);await entrar(e,f.se.value);inicio();});
+ if(aviso)msg(m,aviso[0],aviso[1]);app.querySelector('[data-criar]').onclick=telaCriar;app.querySelector('[data-esq]').onclick=telaEsqueci;}
+function telaCriar(){topo('Portal do Cliente','Primeiro acesso',false);
+ form(`<h1>Criar conta</h1><p class="m">Use o <b>mesmo e-mail</b> que você passou ao escritório. Enviaremos um link para confirmar o e-mail.</p><form><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(ls.get('lboPortalEmail',''))}">
+  <label for="se">Senha (mínimo 8 caracteres)</label><input id="se" type="password" autocomplete="new-password" minlength="8" required><label for="s2">Repita a senha</label><input id="s2" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="b full" type="submit">Criar conta</button></form><div class="links"><button class="lk" data-volta>Já tenho conta: entrar</button></div>`,async f=>{
+  if(f.se.value!==f.s2.value)throw Error('As senhas não são iguais.');if(!/[A-Za-z]/.test(f.se.value)||!/\d/.test(f.se.value))throw Error('Use letras e números na senha.');
+  const e=f.em.value.trim();ls.set('lboPortalEmail',e);await criar(e,f.se.value);telaConfirmar();});app.querySelector('[data-volta]').onclick=()=>telaEntrar();}
+function telaEsqueci(){topo('Portal do Cliente','Recuperar a senha',false);
+ form(`<h1>Esqueci a senha</h1><p class="m">Enviaremos um link para você criar uma senha nova.</p><form><label for="em">E-mail</label><input id="em" type="email" autocomplete="email" required value="${esc(ls.get('lboPortalEmail',''))}"><button class="b full" type="submit">Enviar link</button></form>
+  <div class="links"><button class="lk" data-volta>Voltar para entrar</button></div>`,async(f,m)=>{await esqueci(f.em.value.trim());msg(m,'Se houver uma conta com este e-mail, o link chega em instantes. Confira também o lixo eletrônico.','o');});
+ app.querySelector('[data-volta]').onclick=()=>telaEntrar();}
+function telaConfirmar(){topo('Portal do Cliente','Confirme o seu e-mail',true);
+ const {m}=form(`<h1>Confirme o seu e-mail</h1><p class="m">Enviamos um link para <b>${esc(S.email)}</b>. Abra o e-mail, clique no link e depois volte aqui. Confira também o lixo eletrônico.</p>
+  <form><button class="b full" type="submit">Já confirmei</button></form><div class="links"><button class="lk" data-reenv>Enviar o link de novo</button><button class="lk" data-sair>Usar outro e-mail</button></div>`,async()=>{await renovar();if(!S.verificado)throw Error('Ainda não aparece como confirmado. Clique no link do e-mail e tente de novo.');inicio();});
+ app.querySelector('[data-reenv]').onclick=async()=>{try{await enviarConfirmacao();msg(m,'Link enviado de novo.','o');}catch(x){msg(m,x.message,'e');}};app.querySelector('[data-sair]').onclick=sair;}
+function carregando(t){app.innerHTML='<div class="carreg"><div class="spin"></div>'+esc(t||'Carregando…')+'</div>';}
+async function inicio(){if(!S)return telaEntrar();if(!S.verificado)return telaConfirmar();
+ const cache=ls.get('lboPortalCache:'+S.uid,null);if(Array.isArray(cache)&&cache.length){PROJ=cache;lista();}else carregando('Buscando os seus projetos…');
+ try{await carregar();if(ATUAL){const n=PROJ.find(p=>p.id===ATUAL.id);if(n){ATUAL=n;return projeto(n);}ATUAL=null;}lista();}
+ catch(e){if(!S)return;if(PROJ.length)lista(e.message);else{app.innerHTML='<div class="card"><div class="msg e">'+esc(e.message)+'</div><button class="b full" data-tenta>Tentar de novo</button></div>';app.querySelector('[data-tenta]').onclick=inicio;}}}
+function lista(erro){ATUAL=null;const escs=[...new Set(PROJ.map(p=>p.esc).filter(Boolean))];topo(escs.length===1?escs[0]:'Portal do Cliente',S.email,true);
+ if(!PROJ.length){app.innerHTML=`<div class="card vazio"><span class="g">📂</span><b>Nenhum projeto liberado para ${esc(S.email)}</b><p class="m">Peça ao escritório para liberar o seu e-mail no portal do projeto. Assim que liberarem, clique em Atualizar.</p></div>`;return;}
+ app.innerHTML=(erro?'<div class="msg w">'+esc(erro)+' Mostrando a última versão salva neste aparelho.</div>':'')+`<h1>Seus projetos</h1><p class="m">${PROJ.length===1?'1 projeto':PROJ.length+' projetos'} em acompanhamento.</p><div class="grade">`+PROJ.map((p,i)=>{const P=p.r.projeto;
+  return `<button class="proj" data-i="${i}"><small>${esc(p.esc)}${P.codigo?' · '+esc(P.codigo):''}</small><b>${esc(P.nome)}</b><small>${esc((P.disciplinas||[]).join(', '))}</small>
+   <div class="barra"><i style="width:${Math.max(0,Math.min(100,Number(P.avanco)||0))}%"></i></div><div class="linha2"><span><b>${Number(P.avanco)||0}%</b> concluído</span><span>Término ${esc(dBR(P.termino))}</span></div></button>`;}).join('')+'</div><p class="rod">Portal do Cliente · LBO Engenharia</p>';
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ABA='resumo';projeto(PROJ[Number(b.dataset.i)]);});}
+const SIT={'Concluído':['ok','✓'],'Em andamento':['and',''],'Aguardando':['agu',''],'Não iniciado':['','']};
+function projeto(p){ATUAL=p;const r=p.r,P=r.projeto,M=r.mostrar||{};topo(P.nome,p.esc||'Portal do Cliente',true);window.scrollTo(0,0);
+ const abas=[['resumo','Resumo'],M.etapas&&r.etapas?['etapas','Etapas e prazos']:null,M.linha&&r.linha?['linha','Linha do tempo']:null,M.arquivos&&r.arquivos?['arquivos','Arquivos']:null,M.financeiro&&r.financeiro?['financeiro','Financeiro']:null].filter(Boolean);
+ if(!abas.some(a=>a[0]===ABA))ABA='resumo';
+ const prox=(r.etapas||[]).find(s=>s.status!=='Concluído'),ult=(r.linha||[])[0];
+ let corpo='';
+ if(ABA==='resumo'){corpo=`<div class="card"><h2>Situação</h2><div class="kpis">
+   <div class="kpi"><small>Etapas concluídas</small><b>${P.etapas_concluidas} de ${P.etapas_total}</b></div><div class="kpi"><small>Início</small><b>${esc(dBR(P.inicio))}</b></div><div class="kpi"><small>Previsão de término</small><b>${esc(dBR(P.termino))}</b></div>
+   ${prox?`<div class="kpi"><small>Etapa atual</small><b>${esc(prox.nome)}</b></div>`:''}${M.financeiro&&r.financeiro?`<div class="kpi"><small>Saldo a pagar</small><b>${brl(r.financeiro.saldo)}</b></div>`:''}</div>
+   ${ult?`<p class="m" style="margin:14px 0 0">Última novidade (${esc(dBR(ult.data))}): <b>${esc(ult.texto)}</b></p>`:''}</div>`;}
+ if(ABA==='etapas'){const grupos=new Map();for(const s of r.etapas){const k=(P.disciplinas||[]).length>1?s.disciplina:'';if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(s);}
+  corpo='<div class="card"><h2>Etapas e prazos</h2>'+(r.etapas.length?[...grupos].map(([d,ss])=>(d?'<div class="disc">'+esc(d)+'</div>':'')+ss.map(s=>{const [c,ic]=SIT[s.status]||['',''];
+   return `<div class="et ${c}"><span class="ic">${ic}</span><div><b>${esc(s.nome)}</b><small>${s.status==='Concluído'&&s.concluida?'Concluída em '+esc(dBR(s.concluida)):(s.inicio||s.fim?esc(dBR(s.inicio))+' → '+esc(dBR(s.fim)):'Sem datas')}</small></div><span class="st ${c}">${esc(s.status)}</span></div>`;}).join('')).join(''):'<div class="vazio">Nenhuma etapa cadastrada.</div>')+'</div>';}
+ if(ABA==='linha')corpo='<div class="card"><h2>Linha do tempo</h2>'+(r.linha.length?'<ul class="tl">'+r.linha.map(e=>`<li class="${esc(e.tipo)}"><small>${esc(dBR(e.data))}</small>${e.tipo==='nota'?'<b>Recado do escritório</b><p>'+esc(e.texto)+'</p>':esc(e.texto)}</li>`).join('')+'</ul>':'<div class="vazio">Nada por aqui ainda.</div>')+'</div>';
+ if(ABA==='arquivos')corpo='<div class="card"><h2>Arquivos liberados</h2>'+(r.arquivos.length?r.arquivos.map(a=>`<div class="arq"><span class="ic">📄</span><div><b>${esc(a.nome)}</b><small>${esc([a.pasta,a.data?dBR(a.data):''].filter(Boolean).join(' · '))}</small></div>${a.link?`<a class="b sec" href="${esc(a.link)}" target="_blank" rel="noopener">Abrir</a>`:''}</div>`).join(''):'<div class="vazio"><span class="g">📁</span>O escritório ainda não liberou arquivos.</div>')+'</div>';
+ if(ABA==='financeiro'){const F=r.financeiro,ROT={pago:['ok','Pago'],a_vencer:['and','A vencer'],vencido:['atr','Vencido']};
+  corpo=`<div class="card"><h2>Financeiro</h2><div class="kpis"><div class="kpi"><small>Valor do contrato</small><b>${brl(F.contrato)}</b></div><div class="kpi"><small>Pago</small><b>${brl(F.pago)}</b></div><div class="kpi"><small>Saldo</small><b>${brl(F.saldo)}</b></div></div></div>
+   <div class="card"><h2>Parcelas</h2>`+(F.parcelas.length?F.parcelas.map(x=>{const [c,t]=ROT[x.situacao]||['',''];return `<div class="parc"><div><b>${esc(x.descricao)}</b><small>Vencimento ${esc(dBR(x.vencimento))}${x.situacao==='pago'&&x.pago_em?' · pago em '+esc(dBR(x.pago_em)):''}</small></div><span class="v">${brl(x.valor)}</span><span class="st ${c}">${t}</span></div>`;}).join(''):'<div class="vazio">Nenhuma parcela.</div>')+'</div>';}
+ app.innerHTML=`<button class="voltar" data-volta>← Meus projetos</button>
+  <div class="card"><div class="topo"><div class="anel" style="--p:${Math.max(0,Math.min(100,Number(P.avanco)||0))}"><span>${Number(P.avanco)||0}%</span></div><div><small class="m">${esc(p.esc)}${P.codigo?' · '+esc(P.codigo):''}</small><h1>${esc(P.nome)}</h1>
+   <div class="chips">${(P.disciplinas||[]).map(d=>'<span class="chip">'+esc(d)+'</span>').join('')}${P.status?'<span class="chip">'+esc(P.status)+'</span>':''}</div></div></div></div>
+  <nav class="abas">${abas.map(([k,t])=>`<button data-aba="${k}" class="${k===ABA?'on':''}">${t}</button>`).join('')}</nav>${corpo}
+  <p class="rod">Atualizado pelo escritório em ${esc(dhBR(p.em||r.gerado_em))}${r.escritorio?.email||r.escritorio?.telefone?'<br>Dúvidas: '+esc([r.escritorio.email,r.escritorio.telefone].filter(Boolean).join(' · ')):''}</p>`;
+ app.querySelector('[data-volta]').onclick=()=>{ATUAL=null;lista();};app.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{ABA=b.dataset.aba;projeto(p);});}
+$('#sair').onclick=sair;$('#atu').onclick=async()=>{const b=$('#atu');b.disabled=true;try{await inicio();}finally{b.disabled=false;}};
+window.__portal={get S(){return S;},get PROJ(){return PROJ;}}; // testes
+inicio();
+</script></body></html>
