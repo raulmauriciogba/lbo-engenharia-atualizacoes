@@ -229,9 +229,9 @@
  // ---------- entrada na tela inicial (lista de obras) ----------
  async function garantirEscs(){if(st.escsUid!==S?.user?.id){st.escs=null;st.dados=null;st.esc=null;}if(st.escs)return st.escs;st.escsUid=S?.user?.id;st.escs=ls.get(K('escs'),null);try{const l=await escritorios();st.escs=l;ls.set(K('escs'),l);}catch(x){st.escs=st.escs||[];}return st.escs;}
  function cartao(){if(!st.escs?.length)return null;const b=document.createElement('button');b.type='button';b.className='esc-ent';b.id='escEntrada';
-  b.innerHTML='<span class="ic">🏢</span><span><b>Escritório Digital</b><small>'+esc(st.escs.length===1?st.escs[0].nome:st.escs.length+' escritórios')+' · Minha Mesa, projetos, conversas e ponto</small></span>';
+  b.innerHTML='<span class="ic">🏢</span><span><b>Escritório Digital</b><small>'+esc(st.escs.length===1?st.escs[0].nome:st.escs.length+' escritórios')+' · Minha Mesa, projetos, conversas e ponto</small></span><span class="esc-ent-seta">→</span>';
   b.onclick=entrar;return b;}
- function injetar(){if(st.tela==='esc'||st.tela==='lista')return;if(st.escsUid!==S?.user?.id){garantirEscs().then(injetar);return;}if(document.getElementById('escEntrada'))return;const h=[...app.querySelectorAll('h2')].find(x=>x.textContent==='Obras');if(!h)return;const c=cartao();if(c){estilo();h.parentNode.insertBefore(c,h);}}
+ function injetar(){if(st.tela==='esc'||st.tela==='lista')return;if(st.escsUid!==S?.user?.id){garantirEscs().then(injetar);return;}if(document.getElementById('escEntrada'))return;const h=[...app.querySelectorAll('h2')].find(x=>x.textContent==='Obras');if(!h)return;const c=cartao();if(c){estilo();const ref=h.closest('.obras-h')||h;ref.parentNode.insertBefore(c,ref);}try{window.contaTopo?.();}catch(x){}}
  const orig=window.mostrarObras;
  if(typeof orig==='function'){window.mostrarObras=function(){st.tela='';const r=orig.apply(this,arguments);injetar();if(S&&!st.escs)garantirEscs().then(injetar);return r;};}
  new MutationObserver(()=>{if(st.tela==='esc'&&st.esc)ls.set(K('aba'),st.aba);}).observe(app,{childList:true});
