@@ -1,4 +1,4 @@
-/* V29.7.25 — LBO Campo: Escritório Digital no celular.
+/* V29.7.25 — LBO Campo: Escritório Digital no celular. V29.7.48: visual novo (Minha Mesa com resumo, filtros e lista em colunas).
    Projetos e etapas, Minha Mesa (etapas e tarefas da pessoa), Conversa do projeto (com novas mensagens) e Ponto eletrônico.
    Usa o mesmo login e o mesmo Firebase do programa (as mesmas coleções e regras):
    - Proprietário/Gestor: lê o cadastro compartilhado do escritório (lbo_escritorio_registros) e grava a situação das etapas e
@@ -134,30 +134,87 @@
 .esc-pt{text-align:center}.esc-pt .hr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.esc-pt .hr div{border:1px solid var(--bd);border-radius:12px;padding:10px}.esc-pt .hr b{display:block;font-size:24px}.esc-pt .hr small{color:var(--mut)}
 .esc-tab{width:100%;border-collapse:collapse;font-size:13.5px}.esc-tab td,.esc-tab th{padding:7px 4px;border-bottom:1px solid var(--bd);text-align:left}.esc-tab th{color:var(--mut);font-size:12px}
 .esc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.esc-top button{background:none;border:0;color:var(--ac);font:inherit;font-size:14px;padding:4px 0}
-.esc-prog{height:6px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:6px}.esc-prog i{display:block;height:100%;background:#f97316}`;
+.esc-prog{height:6px;border-radius:4px;background:var(--bd);overflow:hidden;margin-top:6px}.esc-prog i{display:block;height:100%;background:#f97316}
+/* V29.7.48 — visual novo do Escritório Digital */
+.esc-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 16px}.esc-cab h1{margin:2px 0 4px;font-size:30px;line-height:1.1}.esc-cab p{margin:0;color:#b6c3d4;font-size:14.5px}
+.esc-cab .vol{background:none;border:0;color:#60a5fa;font:inherit;font-size:14px;padding:2px 0;display:inline-flex;gap:6px;align-items:center}.esc-cab .dir{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.esc-cab .dir button{display:inline-flex;align-items:center;gap:8px;background:#ffffff08;border:1px solid #ffffff26;color:#fff;border-radius:11px;padding:10px 16px;font:inherit;font-size:14px;font-weight:600}
+.esc-ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body .esc-tabs{grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 18px}
+body .esc-tabs button{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px 8px;border-radius:10px;font-size:15px;font-weight:600;background:#0f1d33;border-color:#ffffff1f;color:#dbe5f1}
+body .esc-tabs button.on{background:linear-gradient(180deg,#fb8a2e,#f97316);border-color:#f97316;color:#fff;box-shadow:0 8px 22px #f9731633}
+body .esc-tabs i{top:-9px;right:14%;min-width:22px;height:22px;border-radius:11px;line-height:22px}
+.esc-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 16px}
+.esc-kpi{display:flex;align-items:center;gap:16px;text-align:left;padding:18px 20px;border-radius:12px;border:1px solid #ffffff1c;background:linear-gradient(180deg,#12223a,#0d1a2e);color:#fff;font:inherit}
+.esc-kpi .bo{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:none;background:#ffffff0d;color:#f59e0b}.esc-kpi .bo .esc-ico{width:26px;height:26px}
+.esc-kpi small{display:block;font-size:14px;color:#dbe5f1}.esc-kpi b{display:block;font-size:30px;line-height:1.1;margin-top:2px}
+.esc-kpi.atr{border-color:#ef444499;background:linear-gradient(180deg,#3a1620,#1d1424);box-shadow:inset 0 -2px 0 #ef4444}.esc-kpi.atr .bo{background:#ef444422;color:#f87171}
+.esc-kpi small{white-space:nowrap}.esc-kpi.sem .bo{color:#cbd5e1}.esc-kpi.con .bo{color:#60a5fa}.esc-kpi.on{outline:2px solid #f9731688}
+.esc-chips{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.esc-chips button{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;border:1px solid #ffffff2e;background:#ffffff06;color:#dbe5f1;font:inherit;font-size:14px}
+.esc-chips button .esc-ico{width:17px;height:17px}.esc-chips button.on{border-color:#f97316;color:#fdba74;background:#f9731614}
+body .esc-sec{display:block;text-transform:none;letter-spacing:0;color:#fff;font-size:22px;font-weight:700;margin:22px 0 12px;padding-left:14px;border-left:4px solid #f97316}body .esc-sec small{display:block;font-size:13.5px;font-weight:400;color:#9fb0c5;margin-top:2px}
+body .esc-it{display:grid;grid-template-columns:auto minmax(0,2fr) minmax(0,1.7fr) minmax(0,1.15fr) 136px 132px;gap:0;align-items:center;padding:10px 14px 10px 18px;margin:0 0 9px;border-radius:10px;background:#0f1d33;border:1px solid #ffffff1c;position:relative;overflow:hidden}
+body .esc-it:before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:#334155}body .esc-it.atr:before{background:#ef4444}body .esc-it.hoj:before{background:#f97316}body .esc-it.ok:before{background:#22c55e}
+.esc-it .ic{width:46px;height:46px;border-radius:10px;background:#1b2b44;display:grid;place-items:center;color:#cbd5e1;margin-right:16px}.esc-it .ic .esc-ico{width:24px;height:24px}
+body .esc-it .tx{padding-right:14px}body .esc-it b{font-size:17px;white-space:normal}
+.esc-it .cel{display:flex;align-items:center;gap:10px;padding:0 14px;border-left:1px solid #ffffff1a;color:#dbe5f1;font-size:13.5px;min-width:0;height:40px}.esc-it .cel span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.esc-it .cel .esc-ico{color:#cbd5e1}
+.esc-it .ven small{font-size:11px;color:#9fb0c5}.esc-it .ven b{font-size:15px}.esc-it .ven>span{display:flex;flex-direction:column;line-height:1.2}
+body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-self:end}body .esc-st.atr{background:#7f1d1d99;color:#fca5a5}
+.esc-vaz{padding:26px;text-align:center;border:1px dashed #ffffff26;border-radius:12px;color:#9fb0c5}
+@media(max-width:820px){.esc-cab h1{font-size:25px}.esc-cab{align-items:flex-start}.esc-cab .dir button{padding:8px 11px;font-size:13px}
+ body .esc-tabs{gap:6px}body .esc-tabs button{flex-direction:column;gap:4px;font-size:12.5px;padding:10px 2px}body .esc-tabs i{right:6px}
+ .esc-kpis{grid-template-columns:1fr 1fr;gap:8px}.esc-kpi{padding:12px;gap:10px}.esc-kpi .bo{width:40px;height:40px}.esc-kpi b{font-size:24px}.esc-kpi small{font-size:12.5px}.esc-kpi small{white-space:normal}
+ .esc-chips{flex-wrap:nowrap;overflow-x:auto;margin-left:-2px;padding-bottom:4px}.esc-chips button{flex:none;padding:8px 13px;font-size:13px}
+ body .esc-it{grid-template-columns:auto minmax(0,1fr) auto;row-gap:6px;padding:10px 12px 10px 16px}.esc-it .ic{width:40px;height:40px;margin-right:12px}body .esc-it b{font-size:15px}
+ .esc-it .cel{grid-column:2/4;border-left:0;padding:0;height:auto;font-size:12.5px}.esc-it .cel.ven{grid-column:2/3}.esc-it .ven>span{flex-direction:row;gap:6px;align-items:baseline}body .esc-it .esc-st{grid-column:3;grid-row:1;align-self:start}}`;
  function estilo(){if(document.getElementById('escCss'))return;const s=document.createElement('style');s.id='escCss';s.textContent=CSS;document.head.appendChild(s);}
  const clsSt=s=>({'Em andamento':'and','Aguardando':'agu','Concluído':'ok','Concluída':'ok'})[s]||'';
  const atrasado=(fim,stt)=>fim&&fim<hojeISO()&&!/Conclu/.test(stt||'');
  const pill=(stt,fim)=>'<span class="esc-st '+(atrasado(fim,stt)?'atr':clsSt(stt))+'">'+esc(atrasado(fim,stt)?'Atrasada':stt||'—')+'</span>';
- function topo(){return '<div class="esc-top"><button type="button" data-esc="inicio">‹ Início</button>'+(st.escs&&st.escs.length>1?'<button type="button" data-esc="trocar">Trocar escritório</button>':'')+'<button type="button" data-esc="atualizar">↻ Atualizar</button></div>';}
- function abas(){const n=totalNovas(),it=[['mesa','Minha Mesa'],['projetos','Projetos'],['conversas','Conversas'],['ponto','Ponto']];
-  return '<div class="esc-tabs">'+it.map(([k,r])=>'<button type="button" data-aba="'+k+'" class="'+(st.aba===k?'on':'')+'">'+r+(k==='conversas'&&n?'<i>'+n+'</i>':'')+'</button>').join('')+'</div>';}
+ const IC={camadas:'<path d="M12 3 2 8l10 5 10-5-10-5Z"/><path d="m2 13 10 5 10-5"/>',pasta:'<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5Z"/>',
+  balao:'<path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 20.5l1.5-5A8.5 8.5 0 1 1 21 11.5Z"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  calg:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01M16 17h.01"/>',alerta:'<path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.5h.01"/>',
+  ok:'<path d="m4.5 12.5 5 5 10-11"/>',predio:'<rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10.5 21v-3h3v3"/>',
+  prancheta:'<rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/>',cano:'<path d="M5 3v9a5 5 0 0 0 5 5h9"/><path d="M9 3v9a1 1 0 0 0 1 1h9"/><path d="M3.5 3h7M19 15.5v3"/>',
+  torneira:'<path d="M3 9h10a3 3 0 0 1 3 3v2"/><path d="M3 6v6M8 9V5h-3M8 5h3"/><path d="M16 17.5c0 1-.7 1.8-1.5 1.8S13 18.5 13 17.5c0-.8 1.5-2.5 1.5-2.5s1.5 1.7 1.5 2.5Z"/>',
+  relogio:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',girar:'<path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/>',seta:'<path d="M19 12H5M11 6l-6 6 6 6"/>'};
+ const ico=k=>'<svg class="esc-ico" viewBox="0 0 24 24" aria-hidden="true">'+(IC[k]||'')+'</svg>';
+ const TIT={mesa:['Minha Mesa','Suas etapas, prazos e pendências no campo.'],projetos:['Projetos','Projetos do escritório e as etapas de cada um.'],conversas:['Conversas','Conversa de cada projeto com a equipe.'],ponto:['Ponto','Registre a entrada e a saída do dia.']};
+ function topo(){const [h,p]=TIT[st.aba]||TIT.mesa;return '<div class="esc-top esc-cab"><div><button type="button" class="vol" data-esc="inicio">← Início</button><h1>'+h+'</h1><p>'+p+'</p></div><div class="dir">'+(st.escs&&st.escs.length>1?'<button type="button" data-esc="trocar">'+ico('predio')+'Trocar escritório</button>':'')+'<button type="button" data-esc="atualizar">'+ico('girar')+'Atualizar</button></div></div>';}
+ function abas(){const n=totalNovas(),it=[['mesa','Minha Mesa','camadas'],['projetos','Projetos','pasta'],['conversas','Conversas','balao'],['ponto','Ponto','cal']];
+  return '<div class="esc-tabs">'+it.map(([k,r,ic])=>'<button type="button" data-aba="'+k+'" class="'+(st.aba===k?'on':'')+'">'+ico(ic)+r+(k==='conversas'&&n?'<i>'+n+'</i>':'')+'</button>').join('')+'</div>';}
  function desenhar(){if(!st.esc||st.tela!=='esc')return;$('#t').textContent=st.esc.nome;
   let corpo='';const d=st.dados;
   if(!d&&st.carregando)corpo='<p class="m">Carregando o escritório…</p>';
   else if(!d)corpo=msg('e',st.erro||'Não foi possível carregar.')+'<button class="p" data-esc="atualizar">Tentar de novo</button>';
   else corpo=(st.erro?msg('w',st.erro):'')+(st.aviso?msg('w',st.aviso):'')+(st.carregando?'<p class="m">Atualizando…</p>':'')+({mesa:telaMesa,projetos:telaProjetos,conversas:telaConversas,ponto:telaPonto}[st.aba]||telaMesa)();
-  app.innerHTML=topo()+abas()+corpo;if(st.aba==='ponto'&&d)carregarPonto();}
- function itensMesa(){const d=st.dados,out=[];
-  for(const p of d.projetos){for(const e of p.etapas)if(e.meu&&e.status!=='Concluído')out.push({k:'Etapa',t:e.nome,sub:p.nome+(e.disciplina?' · '+e.disciplina:''),prazo:e.fim,st:e.status,pid:p.id,eid:e.id});
-   for(const t of p.tarefas)if(t.meu&&t.status!=='Concluída')out.push({k:'Tarefa',t:t.titulo,sub:p.nome,prazo:t.prazo,st:t.status,pid:p.id,tid:t.id});}
-  for(const t of d.tarefasSoltas)if(t.meu&&t.status!=='Concluída')out.push({k:'Tarefa',t:t.titulo,sub:'Sem projeto',prazo:t.prazo,st:t.status,tid:t.id,solta:true});
+  app.innerHTML=topo()+abas()+corpo;try{window.contaTopo?.();}catch(x){}if(st.aba==='ponto'&&d)carregarPonto();}
+ function itensMesa(todas){const d=st.dados,out=[];
+  for(const p of d.projetos){for(const e of p.etapas)if(e.meu&&(todas||e.status!=='Concluído'))out.push({k:'Etapa',t:e.nome,sub:p.nome+(e.disciplina?' · '+e.disciplina:''),proj:p.nome,disc:e.disciplina||'',prazo:e.fim,st:e.status,pid:p.id,eid:e.id});
+   for(const t of p.tarefas)if(t.meu&&(todas||t.status!=='Concluída'))out.push({k:'Tarefa',t:t.titulo,sub:p.nome,proj:p.nome,disc:'',prazo:t.prazo,st:t.status,pid:p.id,tid:t.id});}
+  for(const t of d.tarefasSoltas)if(t.meu&&(todas||t.status!=='Concluída'))out.push({k:'Tarefa',t:t.titulo,sub:'Sem projeto',proj:'Sem projeto',disc:'',prazo:t.prazo,st:t.status,tid:t.id,solta:true});
   return out.sort((a,b)=>String(a.prazo||'9999').localeCompare(String(b.prazo||'9999')));}
- function linhaItem(x){return '<button type="button" class="esc-it" data-item="'+esc(JSON.stringify({pid:x.pid||'',eid:x.eid||'',tid:x.tid||'',solta:!!x.solta}))+'"><span class="tx"><span class="esc-kind">'+x.k+'</span><b>'+esc(x.t)+'</b><small>'+esc(x.sub)+(x.prazo?' · até '+br(x.prazo):'')+'</small></span>'+pill(x.st,x.prazo)+'</button>';}
- function telaMesa(){const it=itensMesa(),h=hojeISO(),sem=new Date(Date.now()+7*864e5).toISOString().slice(0,10);
-  if(!it.length)return '<div class="card"><h2>Minha Mesa</h2><p class="m">Nada pendente com você'+(gere()&&!st.dados.eu.id?' (sua conta ainda não está ligada a um membro da Equipe no programa)':'')+'. 🎉</p></div>';
-  const g=[['Atrasadas',x=>x.prazo&&x.prazo<h],['Hoje e próximos 7 dias',x=>x.prazo&&x.prazo>=h&&x.prazo<=sem],['Depois',x=>x.prazo&&x.prazo>sem],['Sem prazo',x=>!x.prazo]];
-  return g.map(([r,f])=>{const l=it.filter(f);return l.length?'<div class="esc-sec">'+r+' ('+l.length+')</div>'+l.map(linhaItem).join(''):'';}).join('');}
+ function icoItem(x){const t=norm(x.disc+' '+x.t);if(x.k==='Tarefa')return 'prancheta';if(/lancamento|tubul|esgot|sanitar/.test(t))return 'cano';if(/hidr|agua/.test(t))return 'torneira';if(/levant|vistori/.test(t))return 'prancheta';return 'camadas';}
+ function linhaItem(x){const h=hojeISO(),conc=/Conclu/.test(x.st||''),cls=conc?'ok':atrasado(x.prazo,x.st)?'atr':x.prazo===h?'hoj':'';
+  return '<button type="button" class="esc-it '+cls+'" data-item="'+esc(JSON.stringify({pid:x.pid||'',eid:x.eid||'',tid:x.tid||'',solta:!!x.solta}))+'"><span class="ic">'+ico(icoItem(x))+'</span><span class="tx"><span class="esc-kind">'+x.k+'</span><b>'+esc(x.t)+'</b></span>'
+  +'<span class="cel" title="'+esc(x.proj||x.sub)+'">'+ico('predio')+'<span>'+esc(x.proj||x.sub)+'</span></span><span class="cel" title="'+esc(x.disc||'')+'">'+ico('camadas')+'<span>'+esc(x.disc||(x.k==='Tarefa'?'Tarefa':'—'))+'</span></span>'
+  +'<span class="cel ven">'+ico('cal')+'<span><small>Vencimento</small><b>'+(x.prazo?br(x.prazo):'—')+'</b></span></span>'+pill(x.st,x.prazo)+'</button>';}
+ const FIL={todas:['Todas','camadas'],atrasadas:['Atrasadas','alerta'],hoje:['Hoje','cal'],semana:['Esta semana','calg'],concluidas:['Concluídas','ok']};
+ function telaMesa(){const it=itensMesa(),todos=itensMesa(true),h=hojeISO(),sem=new Date(Date.now()+7*864e5).toISOString().slice(0,10),conv=totalNovas();
+  const f={atrasadas:x=>x.prazo&&x.prazo<h,hoje:x=>x.prazo===h,semana:x=>x.prazo&&x.prazo>=h&&x.prazo<=sem};
+  const n={todas:it.length,atrasadas:it.filter(f.atrasadas).length,hoje:it.filter(f.hoje).length,semana:it.filter(f.semana).length,concluidas:todos.filter(x=>/Conclu/.test(x.st||'')).length};
+  let fl=st.filtro||ls.get(K('filtro'),'todas');if(!FIL[fl])fl='todas';st.filtro=fl;
+  const kp=(k,cls,ic,r,v,fil)=>'<button type="button" class="esc-kpi '+cls+(fil&&fl===fil?' on':'')+'" '+(fil?'data-filtro="'+fil+'"':'data-aba="conversas"')+'><span class="bo">'+ico(ic)+'</span><span><small>'+r+'</small><b>'+v+'</b></span></button>';
+  let html='<div class="esc-kpis">'+kp('a',n.atrasadas?'atr':'','alerta','Atrasadas',n.atrasadas,'atrasadas')+kp('h','','cal','Hoje',n.hoje,'hoje')+kp('s','sem','calg','Esta semana',n.semana,'semana')+kp('c','con','balao','Conversas pendentes',conv,'')+'</div>'
+   +'<div class="esc-chips">'+Object.entries(FIL).map(([k,[r,ic]])=>'<button type="button" data-filtro="'+k+'" class="'+(fl===k?'on':'')+'">'+ico(ic)+r+(k==='concluidas'&&!n[k]?'':' ('+n[k]+')')+'</button>').join('')+'</div>';
+  const sec=(r,sub,l)=>l.length?'<div class="esc-sec">'+r+' ('+l.length+')<small>'+sub+'</small></div>'+l.map(linhaItem).join(''):'';
+  if(fl==='concluidas'){const l=todos.filter(x=>/Conclu/.test(x.st||''));return html+(l.length?sec('Concluídas','Etapas e tarefas já entregues.',l):'<div class="esc-vaz">Nada concluído ainda.</div>');}
+  if(!it.length)return html+'<div class="esc-vaz">Nada pendente com você'+(gere()&&!st.dados.eu.id?' (sua conta ainda não está ligada a um membro da Equipe no programa)':'')+'. 🎉</div>';
+  if(fl==='atrasadas')return html+(sec('Atrasadas','Etapas com prazo vencido que precisam de atenção.',it.filter(f.atrasadas))||'<div class="esc-vaz">Nada atrasado. 👍</div>');
+  if(fl==='hoje')return html+(sec('Hoje','O que vence hoje.',it.filter(f.hoje))||'<div class="esc-vaz">Nada vence hoje.</div>');
+  if(fl==='semana')return html+(sec('Esta semana','O que vence nos próximos 7 dias.',it.filter(f.semana))||'<div class="esc-vaz">Nada vence nos próximos 7 dias.</div>');
+  const g=[['Atrasadas','Etapas com prazo vencido que precisam de atenção.',f.atrasadas],['Hoje e próximos 7 dias','O que vence logo.',f.semana],['Depois','Prazos mais adiante.',x=>x.prazo&&x.prazo>sem],['Sem prazo','Sem data definida.',x=>!x.prazo]];
+  return html+g.map(([r,sub,fn])=>sec(r,sub,it.filter(fn))).join('');}
  function telaProjetos(){const ps=st.dados.projetos;if(st.projeto){const p=ps.find(x=>x.id===st.projeto);if(p)return telaProjeto(p);st.projeto=null;}
   if(!ps.length)return '<div class="card"><p class="m">Nenhum projeto.</p></div>';
   return ps.map(p=>{const tot=p.etapas.length,ok=p.etapas.filter(e=>e.status==='Concluído').length,pc=tot?Math.round(ok*100/tot):0,n=novas(p.id);
@@ -212,6 +269,7 @@
   if(b.hasAttribute('data-proj')){st.aba='projetos';st.projeto=b.dataset.proj||null;st.chat=null;desenhar();window.scrollTo(0,0);return;}
   if(b.hasAttribute('data-chat')){if(b.dataset.chat)abrirChat(b.dataset.chat);else{st.chat=null;desenhar();}return;}
   if(b.dataset.item){try{abrirItem(JSON.parse(b.dataset.item));}catch(x){}return;}
+  if(b.dataset.filtro){st.filtro=b.dataset.filtro;ls.set(K('filtro'),st.filtro);desenhar();return;}
   const a=b.dataset.esc;if(!a)return;
   if(a==='inicio'){st.tela='';obras();return;}
   if(a==='trocar'){listaEscritorios();return;}
