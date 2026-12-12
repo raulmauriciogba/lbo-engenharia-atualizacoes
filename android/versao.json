@@ -1,7 +1,7 @@
 {
- "versao": "29.7.70",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.7.70/LBO_Campo_29.7.70.apk",
+ "versao": "29.7.71",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.7.71/LBO_Campo_29.7.71.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-12T17:16:23.120Z",
- "notas": "Pranchas DWG lidas sem erro no AutoCAD, nova tela de assinatura de PDF em 3 passos, filtros de tarefas e aviso de salvar no tema escuro e teste de desempenho ajustado à velocidade do computador"
+ "data": "2026-12-12T19:57:17.036Z",
+ "notas": "Valor da disciplina com o desconto do contrato e redistribuição automática, serviço adicional com termo aditivo em Word, Pranchas DWG → PDF com vários arquivos, quem tem acesso ao Drive, etiqueta Acesso ao Drive na equipe, botão Abrir nos arquivos, arquivos do projeto para a equipe nos projetos liberados, correção do aviso de permissão, nova tela de assinatura e tema escuro"
 }
