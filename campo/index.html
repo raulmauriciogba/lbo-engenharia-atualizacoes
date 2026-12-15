@@ -84,6 +84,13 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .pv-in{position:relative;margin:0 auto;transform-origin:0 0}.pv-in canvas{display:block;background:#fff;box-shadow:0 4px 24px #0008}
 .pv-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#070f1cf2;border-top:1px solid #ffffff14}.pv-bar span{min-width:64px;text-align:center;color:#c2cfdf;font-size:13.5px}
 .pv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#c2cfdf;font-size:15px}.pv-msg .bar{width:220px;margin:12px auto 0}.pv-msg .bar i{background:var(--ac)}
+.pv-pg{position:relative}.pv-in canvas.pv-ov{position:absolute;left:0;top:0;pointer-events:none;touch-action:none;background:transparent;box-shadow:none}.pv-in canvas.pv-ov.ativo{pointer-events:auto}
+.pv-tools{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#070f1cf2;border-top:1px solid #ffffff14;scrollbar-width:none}.pv-tools[hidden]{display:none}.pv-tools::-webkit-scrollbar{display:none}
+.pv .pv-tools button{flex:0 0 auto;min-width:42px;height:40px;padding:0 10px;font-size:17px}.pv .pv-tools button.on{background:var(--ac);border-color:var(--ac)}.pv .pv-tools .sep{flex:0 0 1px;background:#ffffff26;margin:4px 2px}
+.pv .pv-tools button.cor{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;max-width:170px}.pv-tools .cor i{flex:0 0 16px;height:16px;border-radius:4px;border:1px solid #fff8}.pv-tools .cor span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-cores{position:absolute;left:10px;right:10px;bottom:118px;z-index:3;max-height:45vh;overflow:auto;background:#0f1b2e;border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px #000a}
+.pv .pv-cores button{display:flex;width:100%;height:auto;align-items:center;gap:10px;padding:10px;margin:2px 0;border:0;background:transparent;text-align:left;font-size:14px;font-weight:600}.pv-cores i{flex:0 0 20px;height:20px;border-radius:5px;border:1px solid #fff8}
+.pv-aviso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:90%;padding:7px 12px;border-radius:999px;background:#000c;color:#fff;font-size:12.5px;pointer-events:none}
 </style></head><body>
 <header><div class="lg"><i></i><span><b>LBO <em>Campo</em></b><small>LBO ENGENHARIA</small></span></div><b id="t">LBO Campo</b><span class="net" id="net" hidden>Online</span><div class="conta" id="conta" hidden><span class="av" id="contaAv">·</span><div><b id="contaNome"></b><small id="contaEmail"></small></div></div><button id="sair" hidden>⎋ Sair</button></header>
 <main id="app"></main>
@@ -169,7 +176,7 @@ function contaTopo(){const on=!!S;$('#conta').hidden=!on;$('#net').hidden=!on;if
  const n=$('#net');n.classList.toggle('off',!navigator.onLine);n.textContent=navigator.onLine?'Online':'Sem sinal';}
 addEventListener('online',contaTopo);addEventListener('offline',contaTopo);
 function cartaoObra(r){const o=r.obra||{},pct=Number.isFinite(+o.pct)?Math.max(0,Math.min(100,+o.pct)):null,fim=pct!=null&&pct>=99.95;
- const regs7=(ls.get('lboCampoRegs_'+r.obra_id,[])||[]).filter(x=>Date.now()-Date.parse(x.criado_em||0)<7*864e5).length,naFila=fila().filter(x=>x.obra_id===r.obra_id).length;
+ const regs7=(ls.get('lboCampoRegs_'+r.obra_id,[])||[]).filter(x=>x.servico_id!=='__marcacao__'&&Date.now()-Date.parse(x.criado_em||0)<7*864e5).length,naFila=fila().filter(x=>x.obra_id===r.obra_id).length;
  return `<article class="ob" data-ob="${esc(r.obra_id)}"><div class="ob-img"></div><div><div class="ob-top"><div><h3>${esc(o.nome||'Obra')}</h3><div class="ob-meta"><span class="st-ok${fim?' fim':''}">${fim?'Concluída':'Em andamento'}</span><span>⟳ Atualizada no programa em ${esc(new Date(r.atualizado_em).toLocaleString('pt-BR'))}</span></div></div><button class="ob-go" data-o="${esc(r.obra_id)}">Acessar obra →</button></div>
   <div class="ob-st"><div><span class="anel" style="--p:${pct??0}"><span>${pct==null?'—':Math.round(pct)+'%'}</span></span><div><b>Progresso físico</b><small>${o.total?esc(o.feitas+' de '+o.total+' etapas'):'publique de novo no programa'}</small></div></div>
    <div>${ICO.eta}<div><b>${regs7}</b><small>Atualizações de campo (últimos 7 dias)</small></div></div>
@@ -247,7 +254,7 @@ let PV=null;
 function fecharPlanta(){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV?.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();history.state?.pv&&history.back();}
 window.addEventListener('popstate',()=>{if(PV){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();}});
 async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{history.pushState({pv:1},'');}catch(e){}
- v.innerHTML='<div class="pv-top"><button id="pvX" aria-label="Voltar">‹</button><div><b>'+esc(p.nome)+'</b><small id="pvS">'+esc(p.info||'Planta')+'</small></div><button id="pvD" aria-label="Baixar PDF" disabled>⬇</button></div><div class="pv-area" id="pvA"><div class="pv-in" id="pvIn"></div><div class="pv-msg" id="pvM"><div>Abrindo a planta…<div class="bar"><i id="pvP" style="width:0"></i></div></div></div></div><div class="pv-bar"><button id="pvAnt" disabled>‹</button><span id="pvPg">–</span><button id="pvProx" disabled>›</button><button id="pvMenos" aria-label="Diminuir">−</button><button id="pvAj">Ajustar</button><button id="pvMais" aria-label="Aumentar">+</button></div>';
+ v.innerHTML='<div class="pv-top"><button id="pvX" aria-label="Voltar">‹</button><div><b>'+esc(p.nome)+'</b><small id="pvS">'+esc(p.info||'Planta')+'</small></div><button id="pvD" aria-label="Baixar PDF" disabled>⬇</button></div><div class="pv-area" id="pvA"><div class="pv-in" id="pvIn"></div><div class="pv-msg" id="pvM"><div>Abrindo a planta…<div class="bar"><i id="pvP" style="width:0"></i></div></div></div></div><div class="pv-tools" id="pvT" hidden></div><div class="pv-bar"><button id="pvAnt" disabled>‹</button><span id="pvPg">–</span><button id="pvProx" disabled>›</button><button id="pvMenos" aria-label="Diminuir">−</button><button id="pvAj">Ajustar</button><button id="pvMais" aria-label="Aumentar">+</button></div>';
  $('#pvX').onclick=fecharPlanta;const meu=PV={p,pg:1,zoom:1,doc:null,tarefa:null};
  try{const [lib,buf]=await Promise.all([libPdf(),baixarPlanta(p,(n,t)=>{const m=$('#pvM');if(!m||PV!==meu)return;$('#pvP').style.width=(t?Math.min(100,n/t*100):30)+'%';m.firstChild.firstChild.textContent='Baixando a planta… '+(n/1048576).toFixed(1).replace('.',',')+(t?' de '+(t/1048576).toFixed(1).replace('.',',')+' MB':' MB');})]);
   if(PV!==meu)return;meu.buf=buf;meu.doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;if(PV!==meu)return;
@@ -258,8 +265,85 @@ async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{his
     const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}catch(e){if(e?.name!=='AbortError')alert('Não foi possível salvar o PDF: '+(e.message||e));}};
   $('#pvAnt').onclick=()=>{if(meu.pg>1){meu.pg--;meu.zoom=1;desenharPg(meu);}};$('#pvProx').onclick=()=>{if(meu.pg<meu.doc.numPages){meu.pg++;meu.zoom=1;desenharPg(meu);}};
   $('#pvMais').onclick=()=>zoomPara(meu,meu.zoom*1.5);$('#pvMenos').onclick=()=>zoomPara(meu,meu.zoom/1.5);$('#pvAj').onclick=()=>{meu.zoom=1;desenharPg(meu);};
-  gestosPlanta(meu);await desenharPg(meu);}
+  gestosPlanta(meu);meu.tool='pan';meu.cor='';carregarMarcas(meu);barraMarcas(meu);await desenharPg(meu);}
  catch(e){if(PV!==meu)return;const m=$('#pvM');if(m)m.innerHTML='<div><b style="color:var(--bad)">Não foi possível abrir a planta.</b><p>'+esc(e.message||e)+'</p><button id="pvV">Voltar</button></div>';const b=$('#pvV');if(b)b.onclick=fecharPlanta;}}
+// ---------- V29.7.94: marcações na planta (as mesmas ferramentas do Acompanhamento de Obra) ----------
+// O celular mostra as marcações publicadas pelo programa e envia as novas como registros leves do Campo ("__marcacao__");
+// o programa traz para a planta ao abrir o Acompanhamento de Obra. Desenhos são coordenadas (poucos KB), nada de imagem.
+const MK='__marcacao__';
+const FERR=[['pan','✋','Mover'],['highlight','▰','Marca-texto'],['pen','✎','Livre'],['line','╱','Linha'],['arrow','➜','Seta'],['rect','▭','Retângulo'],['circle','○','Círculo'],['cloud','☁','Nuvem'],['polygon','⬠','Polígono'],['point','•','Ponto'],['text','T','Texto'],['postit','▣','Post-it'],['eraser','⌫','Apagar as minhas']];
+const LEG_PADRAO=[{color:'#facc15',label:'Executado'},{color:'#84cc16',label:'Em andamento'},{color:'#fb923c',label:'A executar'},{color:'#ec4899',label:'Revisado / conferido'},{color:'#ef4444',label:'Pendência'}];
+const minhasKey=()=>'lboCampoMarcas_'+obra.id;
+function minhas(){return ls.get(minhasKey(),[]);}
+async function carregarMarcas(V){const k='lboCampoPl_'+obra.id;let d=ls.get(k,null);V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};desenharMarcas(V);barraMarcas(V);
+ try{const r=await doc('lbo_obras/'+obra.id+'/campo_pacote/plantas?mask.fieldPaths=conteudo');if(r&&PV===V){d=json(r.conteudo);try{ls.set(k,d);}catch(e){}V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};limparImportadas();desenharMarcas(V);barraMarcas(V);}}catch(e){}}
+function idsPublicados(){const d=ls.get('lboCampoPl_'+obra.id,null),ids=new Set();for(const pl of Object.values(d?.plantas||{}))for(const L of Object.values(pl.ann||{}))for(const a of L||[])if(a?.id)ids.add(a.id);return ids;}
+function limparImportadas(){const ids=idsPublicados(),m=minhas();const fica=m.filter(x=>x.del||!ids.has(x.annId));if(fica.length!==m.length)ls.set(minhasKey(),fica);}
+function legendaV(V){const L=(V.marc?.legenda||[]).filter(x=>x&&x.color&&x.label&&!x.colors);return L.length?L:LEG_PADRAO;}
+function barraMarcas(V){const T=$('#pvT');if(!T||PV!==V)return;T.hidden=false;const L=legendaV(V);if(!V.cor||!L.some(x=>x.color===V.cor))V.cor=L[0].color;const c=L.find(x=>x.color===V.cor);
+ T.innerHTML=FERR.map(([t,ic,n])=>'<button type="button" data-ft="'+t+'" title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(V.tool===t?'on':'')+'">'+ic+'</button>').join('')
+  +'<span class="sep"></span><button type="button" class="cor" id="pvCor" title="Cor / serviço da legenda"><i style="background:'+esc(c.color)+'"></i><span>'+esc(c.label)+'</span></button>'
+  +'<button type="button" id="pvDesf" title="Desfazer a minha última marcação" aria-label="Desfazer">↶</button>'+(V.tool==='polygon'&&(V.poli?.points?.length||0)>=3?'<button type="button" id="pvFecha" title="Fechar o polígono">✓</button>':'');
+ T.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{V.tool=b.dataset.ft;V.poli=null;V.risco=null;if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');barraMarcas(V);desenharMarcas(V);if(V.tool!=='pan')avisoPv(V.tool==='eraser'?'Toque numa marcação sua para apagar':V.tool==='polygon'?'Toque os cantos; ✓ fecha o polígono':'Desenhe com um dedo · ✋ para mover a planta');});
+ $('#pvCor').onclick=()=>{const old=$('#pvCores');if(old){old.remove();return;}const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';box.innerHTML=L.map(x=>'<button type="button" data-cc="'+esc(x.color)+'"><i style="background:'+esc(x.color)+'"></i>'+esc(x.label)+'</button>').join('');$('#pv').append(box);
+  box.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{V.cor=b.dataset.cc;box.remove();barraMarcas(V);});};
+ $('#pvDesf').onclick=()=>{const m=minhas().filter(x=>x.p===V.p.id&&!x.del);const u=m.at(-1);if(!u)return avisoPv('Nenhuma marcação sua para desfazer.');apagarMinha(V,u.annId);};
+ const f=$('#pvFecha');if(f)f.onclick=()=>{const a=V.poli;V.poli=null;if(a&&a.points.length>=3)salvarMarca(V,a);barraMarcas(V);};
+ if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');}
+let avisoT=0;function avisoPv(t){let e=$('#pvAv');if(!e){e=document.createElement('div');e.id='pvAv';e.className='pv-aviso';$('#pvA')?.append(e);}if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{e.hidden=true;},2600);}
+function marcasDaPagina(V){const pg=String(V.pg),pub=(V.marc?.ann?.[pg]||[]).slice(),ids=new Set(pub.map(a=>a.id)),apag=new Set(minhas().filter(x=>x.del).map(x=>x.del));
+ const meu=minhas().filter(x=>!x.del&&x.p===V.p.id&&String(x.pg)===pg&&!ids.has(x.annId)).map(x=>({...x.a,id:x.annId,_minha:1}));return [...pub.filter(a=>!apag.has(a.id)),...meu];}
+function desenharMarcas(V){const ov=V.ov;if(!ov||PV!==V)return;const ctx=ov.getContext('2d');ctx.clearRect(0,0,ov.width,ov.height);const z=V.esc||1,L=legendaV(V);
+ for(const a of marcasDaPagina(V))desenhaMarca(ctx,a,ov.width,ov.height,z,V);if(V.risco)desenhaMarca(ctx,V.risco,ov.width,ov.height,z,V);if(V.poli)desenhaMarca(ctx,{...V.poli,type:'polygon',_aberto:1},ov.width,ov.height,z,V);}
+function nuvemPath(ctx,x,y,w,h,r){const ww=Math.max(6,w),hh=Math.max(6,h),rr=Math.max(6,Math.min(22,r||Math.min(ww,hh)/6)),top=Math.max(2,Math.round(ww/(rr*1.6))),side=Math.max(2,Math.round(hh/(rr*1.6)));ctx.beginPath();ctx.moveTo(x,y);
+ for(let i=0;i<top;i++)ctx.quadraticCurveTo(x+(i+.5)*ww/top,y-rr,x+(i+1)*ww/top,y);for(let i=0;i<side;i++)ctx.quadraticCurveTo(x+ww+rr,y+(i+.5)*hh/side,x+ww,y+(i+1)*hh/side);
+ for(let i=0;i<top;i++)ctx.quadraticCurveTo(x+ww-(i+.5)*ww/top,y+hh+rr,x+ww-(i+1)*ww/top,y+hh);for(let i=0;i<side;i++)ctx.quadraticCurveTo(x-rr,y+hh-(i+.5)*hh/side,x,y+hh-(i+1)*hh/side);}
+function desenhaMarca(ctx,a,w,h,z,V){if(!a)return;ctx.save();ctx.globalAlpha=a.opacity??1;const cor=a.color||'#facc15';ctx.strokeStyle=cor;ctx.fillStyle=cor;ctx.lineWidth=(a.type==='arrow'?Math.min(Math.max(1,+a.width||2),4):Math.max(1,+a.width||2))*z;ctx.lineCap='round';ctx.lineJoin='round';const P=q=>[q.x*w,q.y*h];
+ const t=a.type;
+ if(t==='pen'||t==='highlight'){const pts=a.points||[];if(pts.length){ctx.beginPath();ctx.moveTo(...P(pts[0]));for(const q of pts.slice(1))ctx.lineTo(...P(q));ctx.stroke();}}
+ else if(t==='line'||t==='arrow'){const x1=a.x1*w,y1=a.y1*h,x2=a.x2*w,y2=a.y2*h;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();if(t==='arrow'){const an=Math.atan2(y2-y1,x2-x1),l=(10+Math.min(+a.width||2,4)*1.2)*z;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-l*Math.cos(an-Math.PI/6),y2-l*Math.sin(an-Math.PI/6));ctx.lineTo(x2-l*Math.cos(an+Math.PI/6),y2-l*Math.sin(an+Math.PI/6));ctx.closePath();ctx.fill();}}
+ else if(t==='rect'||t==='square'){ctx.strokeRect(Math.min(a.x1,a.x2)*w,Math.min(a.y1,a.y2)*h,Math.abs(a.x2-a.x1)*w,Math.abs(a.y2-a.y1)*h);}
+ else if(t==='circle'){ctx.beginPath();ctx.ellipse((a.x1+a.x2)/2*w,(a.y1+a.y2)/2*h,Math.abs(a.x2-a.x1)/2*w,Math.abs(a.y2-a.y1)/2*h,0,0,Math.PI*2);ctx.stroke();}
+ else if(t==='triangle'){const pts=a.points?.length===3?a.points:[{x:(a.x1+a.x2)/2,y:Math.min(a.y1,a.y2)},{x:Math.max(a.x1,a.x2),y:Math.max(a.y1,a.y2)},{x:Math.min(a.x1,a.x2),y:Math.max(a.y1,a.y2)}];ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(...P(q)):ctx.moveTo(...P(q)));ctx.closePath();ctx.stroke();}
+ else if(t==='polygon'){const pts=a.points||[];if(pts.length>=2){const cores=(a.services||[]).map(x=>x.color).filter(Boolean),fz=()=>{ctx.beginPath();ctx.moveTo(...P(pts[0]));for(const q of pts.slice(1))ctx.lineTo(...P(q));if(!a._aberto)ctx.closePath();};
+   if(!a._aberto){ctx.save();if(cores.length>1){fz();ctx.clip();ctx.globalAlpha=Math.max(.1,Math.min(1,a.opacity??1));ctx.lineWidth=Math.max(2,3.2*z);const sp=Math.max(8,11*z);let i=0;for(let x=-h;x<w+h;x+=sp){ctx.strokeStyle=cores[i%cores.length];ctx.beginPath();ctx.moveTo(x,h);ctx.lineTo(x+h,0);ctx.stroke();i++;}}
+    else{ctx.globalAlpha=Math.max(.08,Math.min(.18,(a.opacity??.22)*.35));ctx.fillStyle=cores[0]||cor;fz();ctx.fill();}ctx.restore();}
+   ctx.globalAlpha=a.opacity??1;ctx.strokeStyle=cor;fz();ctx.stroke();if(a._aberto)for(const q of pts){ctx.beginPath();ctx.arc(...P(q),5,0,Math.PI*2);ctx.fill();}}}
+ else if(t==='cloud'){nuvemPath(ctx,Math.min(a.x1,a.x2)*w,Math.min(a.y1,a.y2)*h,Math.abs(a.x2-a.x1)*w,Math.abs(a.y2-a.y1)*h,Math.max(8,ctx.lineWidth*1.6));ctx.stroke();}
+ else if(t==='point'){const r=Math.max(3,Math.min(14,+a.size||+a.width||6))*z;ctx.beginPath();ctx.arc(a.x*w,a.y*h,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,z);ctx.stroke();}
+ else if(t==='text'){ctx.font='700 '+Math.max(8,(+a.fontSize||14)*z)+'px Arial';ctx.fillText(a.text||'',a.x*w,a.y*h);}
+ else if(t==='postit'){const x=(a.x||0)*w,y=(a.y||0)*h,ww=Math.max(90,(+a.w||.18)*w),hh=Math.max(62,(+a.h||.12)*h);ctx.globalAlpha=Math.max(.72,Math.min(.96,a.opacity??.9));ctx.fillRect(x,y,ww,hh);ctx.globalAlpha=1;ctx.fillStyle='#2f2a16';const f=Math.max(10,(+a.fontSize||14)*z);ctx.font='600 '+f+'px Arial';
+  const mx=Math.max(10,Math.floor(ww/(f*.58)));let ln='';const ls_=[];String(a.text||'').split(/\s+/).forEach(p=>{const t2=(ln+' '+p).trim();if(t2.length>mx&&ln){ls_.push(ln);ln=p;}else ln=t2;});if(ln)ls_.push(ln);ls_.slice(0,5).forEach((l,i)=>ctx.fillText(l,x+10*z,y+f+8*z+i*f*1.18));}
+ else if(t==='legendbox'){const it=(Array.isArray(a.items)&&a.items.length?a.items:(V?.marc?.legenda||[])),x=(+a.x||.03)*w,y=(+a.y||.03)*h,ww=Math.max(120,Math.min(w*.82,(+a.w||.27)*w)),f=Math.max(7,Math.min(18*z,ww*.045)),pad=Math.max(7*z,f*.75),rh=f*1.65,th=f*1.55,hh=pad*2+th+it.length*rh;
+  ctx.globalAlpha=.94;ctx.fillStyle='#fff';ctx.fillRect(x,y,ww,hh);ctx.globalAlpha=.72;ctx.strokeStyle='#334155';ctx.lineWidth=Math.max(1,z);ctx.strokeRect(x,y,ww,hh);ctx.globalAlpha=1;ctx.fillStyle='#172033';ctx.font='800 '+f+'px Arial';ctx.fillText(a.title||'LEGENDA',x+pad,y+pad+f);
+  it.forEach((q,i)=>{const yy=y+pad+th+i*rh+f*.12,b=Math.max(8*z,f*.82);ctx.fillStyle=(q.colors&&q.colors[0])||q.color||'#64748b';ctx.fillRect(x+pad,yy,b,b);ctx.fillStyle='#26384d';ctx.font='600 '+f*.92+'px Arial';ctx.fillText(q.label||'',x+pad+b+f*.7,yy+b*.82);});}
+ if(a._minha&&V){ctx.globalAlpha=1;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle='#0ea5e9';const bb=caixa(a);if(bb)ctx.strokeRect(bb[0]*w-4,bb[1]*h-4,(bb[2]-bb[0])*w+8,(bb[3]-bb[1])*h+8);}
+ ctx.restore();}
+function caixa(a){let xs=[],ys=[];if(a.points){xs=a.points.map(q=>q.x);ys=a.points.map(q=>q.y);}else if(a.x1!=null){xs=[a.x1,a.x2];ys=[a.y1,a.y2];}else if(a.x!=null){xs=[a.x,a.x+(a.type==='postit'?(+a.w||.18):.03)];ys=[a.y-(a.type==='text'?.03:0),a.y+(a.type==='postit'?(+a.h||.12):.02)];}if(!xs.length)return null;return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}
+function eventosMarcas(V,ov){const pt=e=>{const r=ov.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
+ ov.classList.toggle('ativo',V.tool&&V.tool!=='pan');
+ ov.addEventListener('pointerdown',e=>{if(!V.tool||V.tool==='pan')return;e.preventDefault();const q=pt(e),t=V.tool,base={type:t,page:V.pg,color:V.cor,opacity:.9,width:3};
+  if(t==='eraser'){const alvo=marcasDaPagina(V).reverse().find(a=>(a._minha||a.campo?.autor===S?.user?.email)&&(b=>b&&q.x>=b[0]-.02&&q.x<=b[2]+.02&&q.y>=b[1]-.02&&q.y<=b[3]+.02)(caixa(a)));if(!alvo)return avisoPv('Toque numa marcação feita por você.');apagarMinha(V,alvo.id,alvo._minha?null:alvo);return;}
+  if(t==='point')return salvarMarca(V,{...base,x:q.x,y:q.y,size:6});
+  if(t==='text'||t==='postit'){const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
+  if(t==='polygon'){V.poli=V.poli||{...base,opacity:.9,points:[]};V.poli.points.push(q);desenharMarcas(V);if(V.poli.points.length===3)barraMarcas(V);return;}
+  try{ov.setPointerCapture(e.pointerId);}catch(x){}
+  V.risco=t==='pen'||t==='highlight'?{...base,opacity:t==='highlight'?.42:.9,width:t==='highlight'?14:3,points:[q]}:{...base,width:t==='arrow'?3:3,x1:q.x,y1:q.y,x2:q.x,y2:q.y};desenharMarcas(V);});
+ ov.addEventListener('pointermove',e=>{const r=V.risco;if(!r)return;e.preventDefault();const q=pt(e);if(r.points){const u=r.points.at(-1);if(Math.hypot(q.x-u.x,q.y-u.y)>.002)r.points.push(q);}else{r.x2=q.x;r.y2=q.y;}desenharMarcas(V);});
+ const fim=()=>{const r=V.risco;V.risco=null;if(!r)return;const ok=r.points?r.points.length>=2:Math.hypot(r.x2-r.x1,r.y2-r.y1)>.006;if(!ok){desenharMarcas(V);return;}salvarMarca(V,r);};
+ ov.addEventListener('pointerup',fim);ov.addEventListener('pointercancel',()=>{V.risco=null;desenharMarcas(V);});}
+function reduzirPts(pts,max){if(pts.length<=max)return pts;const st=pts.length/max,out=[];for(let i=0;i<max;i++)out.push(pts[Math.floor(i*st)]);out.push(pts.at(-1));return out;}
+function salvarMarca(V,a0){const local=Date.now(),annId='campo_c'+String(S?.user?.id||'').slice(0,8)+'_'+local;const lg=legendaV(V).find(x=>x.color===a0.color);
+ const a=JSON.parse(JSON.stringify({...a0,points:a0.points?reduzirPts(a0.points,400):undefined,services:lg?[{label:lg.label,color:lg.color}]:undefined},(k,v)=>typeof v==='number'?Math.round(v*1e4)/1e4:v));
+ const m=minhas();m.push({annId,local,p:V.p.id,pg:V.pg,a});ls.set(minhasKey(),m);
+ const f=fila();f.push({obra_id:obra.id,servico_id:MK,setor:1,data:new Date().toISOString().slice(0,10),qtd:0,obs:JSON.stringify({p:V.p.id,pg:V.pg,a}),autor_email:S?.user?.email||null,local});ls.set('lboCampoFila',f);
+ desenharMarcas(V);mostrarFila();enviar();avisoPv('Marcação guardada · vai para o programa');}
+function apagarMinha(V,annId,publicada){const m=minhas(),i=m.findIndex(x=>x.annId===annId&&!x.del);const local=i>=0?m[i].local:null;
+ if(i>=0){const naFila=fila().some(r=>r.local===local&&r.servico_id===MK);m.splice(i,1);if(naFila){ls.set('lboCampoFila',fila().filter(r=>!(r.local===local&&r.servico_id===MK)));ls.set(minhasKey(),m);desenharMarcas(V);mostrarFila();avisoPv('Marcação desfeita');return;}}
+ // já foi para o programa: pede para apagar lá
+ const l2=Date.now();m.push({del:annId,local:l2,p:V.p.id,pg:V.pg});ls.set(minhasKey(),m);
+ const f=fila();f.push({obra_id:obra.id,servico_id:MK,setor:1,data:new Date().toISOString().slice(0,10),qtd:0,obs:JSON.stringify({p:V.p.id,pg:V.pg,del:annId}),autor_email:S?.user?.email||null,local:l2});ls.set('lboCampoFila',f);
+ desenharMarcas(V);mostrarFila();enviar();avisoPv('Marcação apagada · o programa apaga também');}
 // Zoom: 1 = página inteira na largura da tela. O desenho é refeito na resolução do zoom (com limite para não travar celular fraco).
 const MAX_PX=14e6;
 async function desenharPg(V,foco){const A=$('#pvA'),In=$('#pvIn');if(!A||!V.doc)return;const pg=await V.doc.getPage(V.pg);if(PV!==V)return;
@@ -269,17 +353,19 @@ async function desenharPg(V,foco){const A=$('#pvA'),In=$('#pvIn');if(!A||!V.doc)
  const vp=pg.getViewport({scale:escala*r}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=Math.floor(base.width*escala)+'px';cv.style.height=Math.floor(base.height*escala)+'px';
  try{V.tarefa?.cancel();}catch(e){}V.tarefa=pg.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:vp});
  try{await V.tarefa.promise;}catch(e){if(e?.name==='RenderingCancelledException')return;throw e;}if(PV!==V)return;
- In.style.transform='';In.style.width=(parseInt(cv.style.width)+16)+'px';In.style.padding='8px';In.replaceChildren(cv);
+ In.style.transform='';In.style.width=(parseInt(cv.style.width)+16)+'px';In.style.padding='8px';
+ const pgw=document.createElement('div');pgw.className='pv-pg';const ov=document.createElement('canvas');ov.className='pv-ov';ov.width=cv.width;ov.height=cv.height;ov.style.width=cv.style.width;ov.style.height=cv.style.height;
+ pgw.append(cv,ov);In.replaceChildren(pgw);V.ov=ov;V.base=base;V.esc=escala*r;eventosMarcas(V,ov);desenharMarcas(V);
  if(foco){A.scrollLeft=foco.x*cv.offsetWidth-foco.cx;A.scrollTop=foco.y*cv.offsetHeight-foco.cy;}
  $('#pvPg').textContent=V.pg+' / '+V.doc.numPages;$('#pvAnt').disabled=V.pg<=1;$('#pvProx').disabled=V.pg>=V.doc.numPages;$('#pvMenos').disabled=V.zoom<=1;}
 function zoomPara(V,z,cx,cy){const A=$('#pvA'),cv=$('#pvIn canvas');z=Math.max(1,Math.min(12,z));if(!A||!cv)return;if(Math.abs(z-V.zoom)<.01){$('#pvIn').style.transform='';return;}
  cx=cx??A.clientWidth/2;cy=cy??A.clientHeight/2;const foco={x:(A.scrollLeft+cx-8)/cv.offsetWidth,y:(A.scrollTop+cy-8)/cv.offsetHeight,cx,cy};V.zoom=z;desenharPg(V,foco);}
 // Pinça com dois dedos: aumenta na hora (escala visual) e redesenha nítido ao soltar.
 function gestosPlanta(V){const A=$('#pvA');let ini=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- A.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=A.getBoundingClientRect();ini={d:dist(e.touches),z:V.zoom,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top,k:1};}},{passive:true});
+ A.addEventListener('touchstart',e=>{if(e.touches.length===2){V.risco=null;const r=A.getBoundingClientRect();ini={d:dist(e.touches),z:V.zoom,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top,k:1};}},{passive:true});
  A.addEventListener('touchmove',e=>{if(!ini||e.touches.length!==2)return;e.preventDefault();ini.k=Math.max(1/ini.z,Math.min(12/ini.z,dist(e.touches)/ini.d));const In=$('#pvIn');In.style.transformOrigin=(A.scrollLeft+ini.cx)+'px '+(A.scrollTop+ini.cy)+'px';In.style.transform='scale('+ini.k+')';},{passive:false});
  A.addEventListener('touchend',e=>{if(!ini||e.touches.length)return;const g=ini;ini=null;zoomPara(V,g.z*g.k,g.cx,g.cy);});
- let ult=0;A.addEventListener('click',e=>{const t=Date.now();if(t-ult<320){const r=A.getBoundingClientRect();zoomPara(V,V.zoom>=3?1:V.zoom*2,e.clientX-r.left,e.clientY-r.top);ult=0;}else ult=t;});}
+ let ult=0;A.addEventListener('click',e=>{if(V.tool&&V.tool!=='pan')return;const t=Date.now();if(t-ult<320){const r=A.getBoundingClientRect();zoomPara(V,V.zoom>=3?1:V.zoom*2,e.clientX-r.left,e.clientY-r.top);ult=0;}else ult=t;});}
 function localServicos(u){const nome=pac.setores[u-1]||('Local '+u);
  app.innerHTML='<button class="back" id="bk">‹ Locais</button><h2>'+esc(nome)+'</h2><p class="m">Toque no serviço para registrar o que foi executado neste local.</p><div class="list">'+pac.servicos.map(s=>{const q=+s.dist[u-1]||0;if(!(q>0))return '';const sb=temSubs(s,u),l=ultimo(s.id,u),p=pctServ(s,u);
   return '<button data-s="'+esc(s.id)+'"><span><b>'+esc(s.nome)+'</b><small>'+(sb?'por sub-serviço ('+(s.subs||[]).filter(x=>x.pct[u-1]!==null&&x.pct[u-1]!==undefined).length+')':fq(l.qtd)+' de '+fq(q)+' '+esc(s.un)+(l.data?' · '+esc(l.data.split('-').reverse().join('/')):''))+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(l.src==='na fila'?'<span class="tag">na fila</span>':l.src==='enviado'?'<span class="tag">enviado</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
