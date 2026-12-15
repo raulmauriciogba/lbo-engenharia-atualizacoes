@@ -217,7 +217,7 @@ function servicos(){pararCamera();$('#t').textContent=obra.nome;
  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();}
 // ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
 const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive);
+const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive||p.od||'');
 async function cacheAbre(n){try{return 'caches' in window?await caches.open(n):null;}catch(e){return null;}}
 async function plantaGuardada(p){const c=await cacheAbre('lboCampoPlantas');if(!c)return null;try{return await c.match(chavePlanta(p))||null;}catch(e){return null;}}
 function plantas(aviso){pararCamera();$('#t').textContent=obra.nome;const L=pac.plantas||[];
