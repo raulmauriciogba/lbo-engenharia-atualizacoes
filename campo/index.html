@@ -71,11 +71,23 @@ button.add{margin-top:10px;padding:10px 14px;border:1px dashed var(--bd);border-
 .seq-bar{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:12px 0}.seq-b{padding:12px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-weight:600}
 .seq-disp{width:76px;height:76px;border-radius:50%;border:5px solid var(--card);background:#f97316;box-shadow:0 0 0 3px #f97316}.seq-disp:disabled{opacity:.4}.seq-disp.clic{transform:scale(.9)}
 .seq-cont{color:var(--mut);font-size:13.5px;margin:4px 0 8px}.seq-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.seq-th{position:relative}.seq-th img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:var(--bd)}
-.seq-th span{position:absolute;right:4px;top:4px;background:#000000a0;color:#fff;border-radius:999px;font-size:12px;padding:1px 6px}.seq-th small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seq-th .seq-gal{position:absolute;left:4px;top:4px;font-style:normal;font-size:12px;background:#000000a0;border-radius:999px;padding:1px 5px}.seq-th span{position:absolute;right:4px;top:4px;background:#000000a0;color:#fff;border-radius:999px;font-size:12px;padding:1px 6px}.seq-th small{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-radius:12px;background:var(--ac);color:#fff!important;font-size:16px;font-weight:700;margin-top:14px}select{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+/* V29.7.89 — Plantas da obra dentro do Campo (PDF vem do Google Drive do escritório pela ponte do LBO; fica guardado no celular) */
+.pl-h{display:flex;align-items:center;gap:12px;margin:0 0 10px}.pl-h .ic{flex:0 0 44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#f973161f;border:1px solid #f9731655;font-size:22px}.pl-h h2{margin:0}.pl-h p{margin:0;color:var(--mut);font-size:13px}
+.list button .pl-ok{font-size:11.5px;padding:2px 8px;border-radius:999px;background:#22c55e1f;color:#86efac;border:1px solid #22c55e44;white-space:nowrap}
+.pv{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#05090f}.pv[hidden]{display:none}
+.pv-top{display:flex;align-items:center;gap:10px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#070f1cf2;border-bottom:1px solid #ffffff14}
+.pv-top b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv-top small{display:block;color:var(--mut);font-size:12px}.pv-top>div{flex:1;min-width:0}
+.pv button{min-width:42px;height:42px;padding:0 12px;border-radius:11px;border:1px solid #ffffff2e;background:#ffffff0d;color:#fff;font:inherit;font-weight:700;font-size:15px}.pv button:disabled{opacity:.35}
+.pv-area{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;background:#2a3442;position:relative}
+.pv-in{position:relative;margin:0 auto;transform-origin:0 0}.pv-in canvas{display:block;background:#fff;box-shadow:0 4px 24px #0008}
+.pv-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#070f1cf2;border-top:1px solid #ffffff14}.pv-bar span{min-width:64px;text-align:center;color:#c2cfdf;font-size:13.5px}
+.pv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#c2cfdf;font-size:15px}.pv-msg .bar{width:220px;margin:12px auto 0}.pv-msg .bar i{background:var(--ac)}
 </style></head><body>
 <header><div class="lg"><i></i><span><b>LBO <em>Campo</em></b><small>LBO ENGENHARIA</small></span></div><b id="t">LBO Campo</b><span class="net" id="net" hidden>Online</span><div class="conta" id="conta" hidden><span class="av" id="contaAv">·</span><div><b id="contaNome"></b><small id="contaEmail"></small></div></div><button id="sair" hidden>⎋ Sair</button></header>
 <main id="app"></main>
+<div class="pv" id="pv" hidden></div>
 <div class="fila" id="fila" hidden><b id="filaTxt"></b><button id="filaBtn">Enviar agora</button></div>
 <script>
 'use strict';
@@ -199,10 +211,75 @@ function pctSubs(s,u){let W=0,A=0;for(const x of s.subs||[]){if(x.pct[u-1]===nul
 // V28.8: primeiro o local (pavimento/setor), depois os serviços daquele local.
 function pctServ(s,u){const q=+s.dist[u-1]||0;if(!(q>0))return null;return temSubs(s,u)?pctSubs(s,u):Math.min(100,ultimo(s.id,u).qtd/q*100);}
 function servicos(){pararCamera();$('#t').textContent=obra.nome;
- const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button></div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
+ const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
   const p=ps.reduce((a,b)=>a+b,0)/ps.length,fin=ps.filter(v=>v>=99.95).length,nf=fila().filter(r=>r.obra_id===obra.id&&r.setor===u&&r.servico_id!==EF).length;
   return '<button data-u="'+u+'"><span><b>'+esc(n)+'</b><small>'+ps.length+' serviço'+(ps.length===1?'':'s')+(fin?' · '+fin+' concluído'+(fin===1?'':'s'):'')+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(nf?'<span class="tag">'+nf+' na fila</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
- app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');}
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();}
+// ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
+const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive);
+async function cacheAbre(n){try{return 'caches' in window?await caches.open(n):null;}catch(e){return null;}}
+async function plantaGuardada(p){const c=await cacheAbre('lboCampoPlantas');if(!c)return null;try{return await c.match(chavePlanta(p))||null;}catch(e){return null;}}
+function plantas(aviso){pararCamera();$('#t').textContent=obra.nome;const L=pac.plantas||[];
+ app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="pl-h"><span class="ic">🗺</span><div><h2>Plantas da obra</h2><p>Toque para abrir. Depois de aberta uma vez, a planta fica guardada neste celular.</p></div></div>'+(aviso?msg('e',aviso):'')+'<div class="list">'+L.map(p=>'<button data-pl="'+esc(p.id)+'"><span><b>'+esc(p.nome)+'</b><small>'+esc([p.info,'rev. '+(p.rev||1),p.pags?p.pags+' pág.':''].filter(Boolean).join(' · '))+'</small></span><span class="pl-ok" data-g="'+esc(p.id)+'" hidden>no celular</span>›</button>').join('')+'</div>';
+ $('#bk').onclick=servicos;app.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>verPlanta(L.find(x=>String(x.id)===b.dataset.pl)));
+ marcarGuardadas();}
+function marcarGuardadas(){(pac?.plantas||[]).forEach(async p=>{const t=app.querySelector('[data-g="'+CSS.escape(String(p.id))+'"]');if(t)t.hidden=!(await plantaGuardada(p));});}
+async function libPdf(){if(window.pdfjsLib)return window.pdfjsLib;const c=await cacheAbre('lboCampoLib');
+ const pega=async n=>{const u=PDFJS+n;let r=c&&await c.match(u).catch(()=>null);if(!r){r=await fetch(u);if(!r.ok)throw Error('Não foi possível carregar o leitor de PDF.');if(c)await c.put(u,r.clone()).catch(()=>{});}return URL.createObjectURL(new Blob([await r.text()],{type:'text/javascript'}));};
+ const [lib,wk]=await Promise.all([pega('pdf.min.js'),pega('pdf.worker.min.js')]);
+ await new Promise((ok,err)=>{const sc=document.createElement('script');sc.src=lib;sc.onload=ok;sc.onerror=()=>err(Error('Não foi possível carregar o leitor de PDF.'));document.head.append(sc);});
+ window.pdfjsLib.GlobalWorkerOptions.workerSrc=wk;return window.pdfjsLib;}
+async function baixarPlanta(p,prog){const g=await plantaGuardada(p);if(g)return await g.arrayBuffer();
+ if(!navigator.onLine)throw Error('Sem internet, e esta planta ainda não foi aberta neste celular. Abra uma vez com sinal para ela ficar guardada.');
+ if(!S)throw Error('Entre novamente.');if(Date.now()>(S.expires_at||0)-60000)await refresh();
+ const url=PONTE+'/api/planta?obra='+encodeURIComponent(obra.id)+'&p='+encodeURIComponent(p.id);
+ let r;try{r=await fetch(url,{headers:{Authorization:'Bearer '+S.access_token}});}catch(e){throw Error('Sem conexão. Tente de novo quando tiver sinal.');}
+ if(r.status===401){await refresh();r=await fetch(url,{headers:{Authorization:'Bearer '+S.access_token}});}
+ if(!r.ok){let m='';try{m=(await r.json()).erro||'';}catch(e){}throw Error(m||('Não foi possível baixar a planta (erro '+r.status+').'));}
+ const tot=Number(r.headers.get('Content-Length'))||0,partes=[];let n=0;
+ if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;partes.push(value);n+=value.length;prog(n,tot);}}else{const b=new Uint8Array(await r.arrayBuffer());partes.push(b);n=b.length;}
+ const blob=new Blob(partes,{type:'application/pdf'}),buf=await blob.arrayBuffer(),cab=new Uint8Array(buf.slice(0,5));
+ if(String.fromCharCode(...cab)!=='%PDF-')throw Error('O arquivo recebido não é um PDF.');
+ const c=await cacheAbre('lboCampoPlantas');if(c){try{for(const k of await c.keys())if(k.url.startsWith(PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'))await c.delete(k);await c.put(chavePlanta(p),new Response(blob,{headers:{'Content-Type':'application/pdf'}}));}catch(e){}}
+ return buf;}
+let PV=null;
+function fecharPlanta(){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV?.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();history.state?.pv&&history.back();}
+window.addEventListener('popstate',()=>{if(PV){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();}});
+async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{history.pushState({pv:1},'');}catch(e){}
+ v.innerHTML='<div class="pv-top"><button id="pvX" aria-label="Voltar">‹</button><div><b>'+esc(p.nome)+'</b><small id="pvS">'+esc(p.info||'Planta')+'</small></div><button id="pvD" aria-label="Baixar PDF" disabled>⬇</button></div><div class="pv-area" id="pvA"><div class="pv-in" id="pvIn"></div><div class="pv-msg" id="pvM"><div>Abrindo a planta…<div class="bar"><i id="pvP" style="width:0"></i></div></div></div></div><div class="pv-bar"><button id="pvAnt" disabled>‹</button><span id="pvPg">–</span><button id="pvProx" disabled>›</button><button id="pvMenos" aria-label="Diminuir">−</button><button id="pvAj">Ajustar</button><button id="pvMais" aria-label="Aumentar">+</button></div>';
+ $('#pvX').onclick=fecharPlanta;const meu=PV={p,pg:1,zoom:1,doc:null,tarefa:null};
+ try{const [lib,buf]=await Promise.all([libPdf(),baixarPlanta(p,(n,t)=>{const m=$('#pvM');if(!m||PV!==meu)return;$('#pvP').style.width=(t?Math.min(100,n/t*100):30)+'%';m.firstChild.firstChild.textContent='Baixando a planta… '+(n/1048576).toFixed(1).replace('.',',')+(t?' de '+(t/1048576).toFixed(1).replace('.',',')+' MB':' MB');})]);
+  if(PV!==meu)return;meu.buf=buf;meu.doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;if(PV!==meu)return;
+  $('#pvM').remove();$('#pvD').disabled=false;
+  $('#pvD').onclick=async()=>{const nome=String(p.nome||'planta').replace(/[\\/:*?"<>|]+/g,' ').trim().slice(0,90)+'.pdf',blob=new Blob([meu.buf],{type:'application/pdf'});
+   try{const Sh=capPlugin('Share'),FS=capPlugin('Filesystem');if(Sh&&FS){const r=await FS.writeFile({path:'lbo-plantas/'+nome,data:b64(meu.buf),directory:'CACHE',recursive:true});await Sh.share({title:p.nome,files:[r.uri]});return;}
+    const f=new File([blob],nome,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:p.nome});return;}
+    const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}catch(e){if(e?.name!=='AbortError')alert('Não foi possível salvar o PDF: '+(e.message||e));}};
+  $('#pvAnt').onclick=()=>{if(meu.pg>1){meu.pg--;meu.zoom=1;desenharPg(meu);}};$('#pvProx').onclick=()=>{if(meu.pg<meu.doc.numPages){meu.pg++;meu.zoom=1;desenharPg(meu);}};
+  $('#pvMais').onclick=()=>zoomPara(meu,meu.zoom*1.5);$('#pvMenos').onclick=()=>zoomPara(meu,meu.zoom/1.5);$('#pvAj').onclick=()=>{meu.zoom=1;desenharPg(meu);};
+  gestosPlanta(meu);await desenharPg(meu);}
+ catch(e){if(PV!==meu)return;const m=$('#pvM');if(m)m.innerHTML='<div><b style="color:var(--bad)">Não foi possível abrir a planta.</b><p>'+esc(e.message||e)+'</p><button id="pvV">Voltar</button></div>';const b=$('#pvV');if(b)b.onclick=fecharPlanta;}}
+// Zoom: 1 = página inteira na largura da tela. O desenho é refeito na resolução do zoom (com limite para não travar celular fraco).
+const MAX_PX=14e6;
+async function desenharPg(V,foco){const A=$('#pvA'),In=$('#pvIn');if(!A||!V.doc)return;const pg=await V.doc.getPage(V.pg);if(PV!==V)return;
+ const base=pg.getViewport({scale:1}),larg=Math.max(200,A.clientWidth-16);
+ const escala=larg/base.width*V.zoom,dpr=Math.min(window.devicePixelRatio||1,3);
+ let r=dpr;const px=base.width*escala*base.height*escala;if(px*r*r>MAX_PX)r=Math.max(.5,Math.sqrt(MAX_PX/px));
+ const vp=pg.getViewport({scale:escala*r}),cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);cv.style.width=Math.floor(base.width*escala)+'px';cv.style.height=Math.floor(base.height*escala)+'px';
+ try{V.tarefa?.cancel();}catch(e){}V.tarefa=pg.render({canvasContext:cv.getContext('2d',{alpha:false}),viewport:vp});
+ try{await V.tarefa.promise;}catch(e){if(e?.name==='RenderingCancelledException')return;throw e;}if(PV!==V)return;
+ In.style.transform='';In.style.width=(parseInt(cv.style.width)+16)+'px';In.style.padding='8px';In.replaceChildren(cv);
+ if(foco){A.scrollLeft=foco.x*cv.offsetWidth-foco.cx;A.scrollTop=foco.y*cv.offsetHeight-foco.cy;}
+ $('#pvPg').textContent=V.pg+' / '+V.doc.numPages;$('#pvAnt').disabled=V.pg<=1;$('#pvProx').disabled=V.pg>=V.doc.numPages;$('#pvMenos').disabled=V.zoom<=1;}
+function zoomPara(V,z,cx,cy){const A=$('#pvA'),cv=$('#pvIn canvas');z=Math.max(1,Math.min(12,z));if(!A||!cv)return;if(Math.abs(z-V.zoom)<.01){$('#pvIn').style.transform='';return;}
+ cx=cx??A.clientWidth/2;cy=cy??A.clientHeight/2;const foco={x:(A.scrollLeft+cx-8)/cv.offsetWidth,y:(A.scrollTop+cy-8)/cv.offsetHeight,cx,cy};V.zoom=z;desenharPg(V,foco);}
+// Pinça com dois dedos: aumenta na hora (escala visual) e redesenha nítido ao soltar.
+function gestosPlanta(V){const A=$('#pvA');let ini=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ A.addEventListener('touchstart',e=>{if(e.touches.length===2){const r=A.getBoundingClientRect();ini={d:dist(e.touches),z:V.zoom,cx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,cy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top,k:1};}},{passive:true});
+ A.addEventListener('touchmove',e=>{if(!ini||e.touches.length!==2)return;e.preventDefault();ini.k=Math.max(1/ini.z,Math.min(12/ini.z,dist(e.touches)/ini.d));const In=$('#pvIn');In.style.transformOrigin=(A.scrollLeft+ini.cx)+'px '+(A.scrollTop+ini.cy)+'px';In.style.transform='scale('+ini.k+')';},{passive:false});
+ A.addEventListener('touchend',e=>{if(!ini||e.touches.length)return;const g=ini;ini=null;zoomPara(V,g.z*g.k,g.cx,g.cy);});
+ let ult=0;A.addEventListener('click',e=>{const t=Date.now();if(t-ult<320){const r=A.getBoundingClientRect();zoomPara(V,V.zoom>=3?1:V.zoom*2,e.clientX-r.left,e.clientY-r.top);ult=0;}else ult=t;});}
 function localServicos(u){const nome=pac.setores[u-1]||('Local '+u);
  app.innerHTML='<button class="back" id="bk">‹ Locais</button><h2>'+esc(nome)+'</h2><p class="m">Toque no serviço para registrar o que foi executado neste local.</p><div class="list">'+pac.servicos.map(s=>{const q=+s.dist[u-1]||0;if(!(q>0))return '';const sb=temSubs(s,u),l=ultimo(s.id,u),p=pctServ(s,u);
   return '<button data-s="'+esc(s.id)+'"><span><b>'+esc(s.nome)+'</b><small>'+(sb?'por sub-serviço ('+(s.subs||[]).filter(x=>x.pct[u-1]!==null&&x.pct[u-1]!==undefined).length+')':fq(l.qtd)+' de '+fq(q)+' '+esc(s.un)+(l.data?' · '+esc(l.data.split('-').reverse().join('/')):''))+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(l.src==='na fila'?'<span class="tag">na fila</span>':l.src==='enviado'?'<span class="tag">enviado</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
@@ -341,7 +418,9 @@ async function compartilharFotos(itens){itens=itens.filter(f=>f&&f.blob);if(!ite
  throw Error('Este celular não compartilha arquivos por aqui. Ligue "Salvar cada foto no celular" (⚙) e ative o backup dessa pasta no Google Fotos.');}
 // ---------- Carimbo (V28.9): o que aparece é escolhido em "⚙ Carimbo" e fica guardado neste celular ----------
 const CARIMBO_PADRAO={sala:true,data:true,seg:false,obra:true,gps:true,prec:true,fmt:'dec',end:true,autor:true,obs:true,marca:true,texto:'',pos:'baixo',tam:'m',fundo:'degrade'};
-function cfgCarimbo(){const c=ls.get('lboCampoCarimbo',null);return {salvar:true,...CARIMBO_PADRAO,...(c&&typeof c==='object'?c:{})};} // salvar no celular: ligado por padrão no app do Android
+// V29.7.76: no app do Android a foto vai sozinha para a galeria (como uma câmera). Quem salvou o carimbo numa versão antiga ficou
+// com "Salvar na galeria" desligado: no app, liga de novo uma vez (depois vale o que a pessoa escolher em ⚙ Carimbo).
+function cfgCarimbo(){let c=ls.get('lboCampoCarimbo',null);if(c&&typeof c==='object'&&c.salvarV2!==true&&nativo()){c={...c,salvar:true,salvarV2:true};ls.set('lboCampoCarimbo',c);}return {salvar:true,...CARIMBO_PADRAO,...(c&&typeof c==='object'?c:{})};} // salvar no celular: ligado por padrão no app do Android
 function gms(v,pos,neg){const a=Math.abs(v),g=Math.floor(a),mm=(a-g)*60,m=Math.floor(mm),ss=(mm-m)*60;return g+'°'+String(m).padStart(2,'0')+"'"+ss.toFixed(1).padStart(4,'0')+'"'+(v<0?neg:pos);}
 function infoCarimbo(sala,obs,em){const p=gps.pos&&Date.now()-gps.pos.em<5*60000?gps.pos:null;return {sala,obs:obs||'',em:em||new Date(),p,end:p?gps.end:'',obra:obra?.nome||'',autor:S?.user?.email||''};}
 function linhasCarimbo(i,c){const d=i.em,dt=d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',c.seg?{hour:'2-digit',minute:'2-digit',second:'2-digit'}:{hour:'2-digit',minute:'2-digit'});
@@ -395,12 +474,12 @@ function montarCfg(){const c=cfgCarimbo(),el=$('#seqCfg');const ck=(k,t)=>'<labe
  el.innerHTML='<h2>⚙ Carimbo da foto</h2><p class="m">Escolha o que aparece. Vale para as próximas fotos deste celular e já aparece na câmera.</p>'+ck('salvar','Salvar cada foto na galeria do celular (álbum LBO Campo no app; Downloads no navegador)')+'<div class="seq-cks">'+ck('sala','Local / ambiente')+ck('data','Data e hora')+ck('seg','Segundos')+ck('obra','Nome da obra')+ck('gps','Coordenadas GPS')+ck('prec','Precisão do GPS')+ck('end','Endereço')+ck('autor','Quem tirou (e-mail)')+ck('obs','Observação')+ck('marca','Marca "LBO Campo"')+'</div>'+
   sel('fmt','Formato das coordenadas',[['dec','Decimal (-6.851234, -35.489111)'],['gms','Graus, minutos e segundos']])+sel('pos','Posição',[['baixo','Embaixo'],['topo','Em cima']])+sel('tam','Tamanho do texto',[['p','Pequeno'],['m','Médio'],['g','Grande']])+sel('fundo','Fundo',[['degrade','Sombreado'],['faixa','Faixa escura'],['nenhum','Sem fundo']])+
   '<label>Texto fixo (opcional)</label><input data-k="texto" maxlength="80" value="'+esc(c.texto)+'" placeholder="Ex.: Acrópoles Engenharia · Fiscalização"><button type="button" class="seq-b" id="cfgPadrao" style="margin-top:12px;width:100%">Voltar ao padrão</button>';
- const salvar=()=>{const n={...cfgCarimbo()};el.querySelectorAll('[data-k]').forEach(i=>{n[i.dataset.k]=i.type==='checkbox'?i.checked:i.value;});ls.set('lboCampoCarimbo',n);desenharOv();};
+ const salvar=()=>{const n={...cfgCarimbo(),salvarV2:true};el.querySelectorAll('[data-k]').forEach(i=>{n[i.dataset.k]=i.type==='checkbox'?i.checked:i.value;});ls.set('lboCampoCarimbo',n);desenharOv();};
  el.onchange=salvar;el.oninput=e=>{if(e.target.dataset.k==='texto')salvar();};$('#cfgPadrao').onclick=()=>{ls.set('lboCampoCarimbo',null);montarCfg();desenharOv();};}
 function verFoto(i){const f=seq?.fotos[i];if(!f?.blob)return;const el=$('#seqVer');el.hidden=false;
- el.innerHTML='<div class="seq-ver-in"><img src="'+f.url+'" alt=""><div class="seq-bar2"><button type="button" class="seq-b" id="verShare">💾 Salvar na galeria</button><button type="button" class="seq-b" id="verX">Fechar</button></div></div>';
+ el.innerHTML='<div class="seq-ver-in"><img src="'+f.url+'" alt=""><div class="seq-bar2"><button type="button" class="seq-b" id="verShare">'+(f.salva?'✓ Já está na galeria':'💾 Salvar na galeria')+'</button><button type="button" class="seq-b" id="verX">Fechar</button></div></div>';
  $('#verX').onclick=()=>{el.hidden=true;el.innerHTML='';};
- $('#verShare').onclick=async()=>{const ok=await salvarNoCelular(f.blob,f.nome);if(ok){f.salva=true;$('#verShare').textContent='✓ Salva na galeria';seqAtualizar();}};}
+ $('#verShare').onclick=async()=>{if(f.salva)return;const ok=await salvarNoCelular(f.blob,f.nome);if(ok){f.salva=true;$('#verShare').textContent='✓ Salva na galeria';seqAtualizar();}};}
 async function abrirCamera(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error('sem câmera');
   const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1920}},audio:false});
   if(!seq||!document.getElementById('seqV')){st.getTracks().forEach(t=>t.stop());return;}cam=st;const v=$('#seqV');v.hidden=false;v.srcObject=cam;await v.play().catch(()=>{});volumeDispara(true);}
@@ -412,7 +491,7 @@ function seqAtualizar(){if(!seq||!$('#seqSala'))return;const sala=nomeSala(seq.l
  $('#seqSala').innerHTML='🔎 Aponte para o QR da sala… (ou toque no botão laranja para fotografar sem sala)';$('#seqSala').hidden=!seq.lendo;$('#seqQR').textContent=seq.lendo?'✕ Cancelar QR':sala?'🔎 Trocar sala (QR)':'🔎 Ler QR da sala';$('#seqSala').classList.toggle('vazio',true);desenharOv();$('#seqAlvo').hidden=!seq.lendo;
  $('#seqFoto').disabled=false;const n=seq.fotos.length,env=seq.fotos.filter(f=>fotosEnviadas.has(f.filaId)).length,err=seq.fotos.filter(f=>f.erro).length;
  $('#seqCont').textContent=n?n+' foto'+(n===1?'':'s')+' · '+env+' enviada'+(env===1?'':'s')+(n-env-err>0?' · '+(n-env-err)+' na fila':'')+(err?' · '+err+' com erro':'')+(seq.fotos.some(f=>f.salva)?' · '+seq.fotos.filter(f=>f.salva).length+' na galeria':''):'';
- $('#seqTh').innerHTML=seq.fotos.map((f,i)=>[f,i]).reverse().map(([f,i])=>'<div class="seq-th" data-i="'+i+'"><img src="'+f.url+'" alt=""><span>'+(f.erro?'⚠':fotosEnviadas.has(f.filaId)?'✓':f.filaId?'⏳':'…')+'</span><small>'+esc(f.salaCurta)+'</small></div>').join('');}
+ $('#seqTh').innerHTML=seq.fotos.map((f,i)=>[f,i]).reverse().map(([f,i])=>'<div class="seq-th" data-i="'+i+'"><img src="'+f.url+'" alt=""><span>'+(f.erro?'⚠':fotosEnviadas.has(f.filaId)?'✓':f.filaId?'⏳':'…')+'</span>'+(f.salva?'<i class="seq-gal" title="Salva na galeria">📥</i>':'')+'<small>'+esc(f.salaCurta)+'</small></div>').join('');}
 async function lerQR(){clearInterval(qrTimer);qrTimer=null;
  if(!('BarcodeDetector' in window)){seq.lendo=false;seqAtualizar();return seqMsg('w','Este celular não lê o QR dentro do LBO Campo. Escolha o local e o ambiente na lista abaixo.');}
  try{if(!qrDet)qrDet=new BarcodeDetector({formats:['qr_code']});}catch(e){seq.lendo=false;seqAtualizar();return seqMsg('w','Leitor de QR indisponível neste celular. Escolha o local na lista abaixo.');}
