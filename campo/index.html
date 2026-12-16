@@ -91,6 +91,14 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .pv-cores{position:absolute;left:10px;right:10px;bottom:118px;z-index:3;max-height:45vh;overflow:auto;background:#0f1b2e;border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px #000a}
 .pv .pv-cores button{display:flex;width:100%;height:auto;align-items:center;gap:10px;padding:10px;margin:2px 0;border:0;background:transparent;text-align:left;font-size:14px;font-weight:600}.pv-cores i{flex:0 0 20px;height:20px;border-radius:5px;border:1px solid #fff8}
 .pv-aviso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:90%;padding:7px 12px;border-radius:999px;background:#000c;color:#fff;font-size:12.5px;pointer-events:none}
+/* V29.7.95: planejamento semanal no celular */
+.sem-sel{display:flex;gap:6px;margin:0 0 10px}.sem-sel button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-weight:600;font-size:14px}.sem-sel button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.sem-dias{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}.sem-dias button{padding:8px 0;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-size:12.5px;line-height:1.2}.sem-dias button b{display:block;font-size:14px}.sem-dias button.on{border-color:var(--ac);background:#f9731626}.sem-dias button.hj b{color:var(--ac)}.sem-dias button i{display:block;font-style:normal;font-size:11px;color:var(--mut)}
+.sem-loc{border:1px solid var(--bd);border-radius:14px;background:var(--card);padding:10px 12px;margin:0 0 10px}.sem-loc h3{margin:2px 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}.sem-loc h3 small{color:var(--mut);font-weight:600;font-size:12.5px}
+.sem-it{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #ffffff12}.sem-it:first-of-type{border-top:0}.sem-it span{flex:1;min-width:0;font-size:14.5px}
+.sem-it button{flex:0 0 46px;height:42px;border-radius:11px;border:1px solid var(--bd);background:transparent;color:var(--mut);font-size:18px;font-weight:800}
+.sem-it button.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}.sem-it button.nao.on{background:#dc2626;border-color:#dc2626;color:#fff}.sem-it.st-nao span{text-decoration:line-through;color:var(--mut)}
+.sem-res{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px;color:var(--mut);font-size:13px}.sem-res b{color:var(--fg)}
 </style></head><body>
 <header><div class="lg"><i></i><span><b>LBO <em>Campo</em></b><small>LBO ENGENHARIA</small></span></div><b id="t">LBO Campo</b><span class="net" id="net" hidden>Online</span><div class="conta" id="conta" hidden><span class="av" id="contaAv">·</span><div><b id="contaNome"></b><small id="contaEmail"></small></div></div><button id="sair" hidden>⎋ Sair</button></header>
 <main id="app"></main>
@@ -218,10 +226,10 @@ function pctSubs(s,u){let W=0,A=0;for(const x of s.subs||[]){if(x.pct[u-1]===nul
 // V28.8: primeiro o local (pavimento/setor), depois os serviços daquele local.
 function pctServ(s,u){const q=+s.dist[u-1]||0;if(!(q>0))return null;return temSubs(s,u)?pctSubs(s,u):Math.min(100,ultimo(s.id,u).qtd/q*100);}
 function servicos(){pararCamera();$('#t').textContent=obra.nome;
- const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
+ const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+((pac.semanal?.semanas||[]).length?'<button id="semBtn" class="ef"><span><b>📅 Planejamento semanal</b><small>Confira o que está programado hoje e marque ✓ o que está sendo executado</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
   const p=ps.reduce((a,b)=>a+b,0)/ps.length,fin=ps.filter(v=>v>=99.95).length,nf=fila().filter(r=>r.obra_id===obra.id&&r.setor===u&&r.servico_id!==EF).length;
   return '<button data-u="'+u+'"><span><b>'+esc(n)+'</b><small>'+ps.length+' serviço'+(ps.length===1?'':'s')+(fin?' · '+fin+' concluído'+(fin===1?'':'s'):'')+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(nf?'<span class="tag">'+nf+' na fila</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
- app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();}
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();const sb=$('#semBtn');if(sb)sb.onclick=()=>semanal();}
 // ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
 const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive||p.od||'');
@@ -276,7 +284,10 @@ const LEG_PADRAO=[{color:'#facc15',label:'Executado'},{color:'#84cc16',label:'Em
 const minhasKey=()=>'lboCampoMarcas_'+obra.id;
 function minhas(){return ls.get(minhasKey(),[]);}
 async function carregarMarcas(V){const k='lboCampoPl_'+obra.id;let d=ls.get(k,null);V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};desenharMarcas(V);barraMarcas(V);
- try{const r=await doc('lbo_obras/'+obra.id+'/campo_pacote/plantas?mask.fieldPaths=conteudo');if(r&&PV===V){d=json(r.conteudo);try{ls.set(k,d);}catch(e){}V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};limparImportadas();desenharMarcas(V);barraMarcas(V);}}catch(e){}}
+ await buscarMarcas(V);
+ // V29.7.95: enquanto a planta está aberta, o que o programa desenha aparece aqui sozinho (consulta leve a cada 30 s)
+ clearInterval(V.poll);V.poll=setInterval(()=>{if(PV!==V){clearInterval(V.poll);return;}if(navigator.onLine&&!document.hidden&&!V.risco&&!V.poli)buscarMarcas(V);},30000);}
+async function buscarMarcas(V){const k='lboCampoPl_'+obra.id;try{const r=await doc('lbo_obras/'+obra.id+'/campo_pacote/plantas?mask.fieldPaths=conteudo');if(r&&PV===V){const d=json(r.conteudo);const ant=JSON.stringify(V.marc);try{ls.set(k,d);}catch(e){}V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};limparImportadas();if(JSON.stringify(V.marc)!==ant){desenharMarcas(V);barraMarcas(V);}}}catch(e){}}
 function idsPublicados(){const d=ls.get('lboCampoPl_'+obra.id,null),ids=new Set();for(const pl of Object.values(d?.plantas||{}))for(const L of Object.values(pl.ann||{}))for(const a of L||[])if(a?.id)ids.add(a.id);return ids;}
 function limparImportadas(){const ids=idsPublicados(),m=minhas();const fica=m.filter(x=>x.del||!ids.has(x.annId));if(fica.length!==m.length)ls.set(minhasKey(),fica);}
 function legendaV(V){const L=(V.marc?.legenda||[]).filter(x=>x&&x.color&&x.label&&!x.colors);return L.length?L:LEG_PADRAO;}
@@ -366,6 +377,32 @@ function gestosPlanta(V){const A=$('#pvA');let ini=null;const dist=t=>Math.hypot
  A.addEventListener('touchmove',e=>{if(!ini||e.touches.length!==2)return;e.preventDefault();ini.k=Math.max(1/ini.z,Math.min(12/ini.z,dist(e.touches)/ini.d));const In=$('#pvIn');In.style.transformOrigin=(A.scrollLeft+ini.cx)+'px '+(A.scrollTop+ini.cy)+'px';In.style.transform='scale('+ini.k+')';},{passive:false});
  A.addEventListener('touchend',e=>{if(!ini||e.touches.length)return;const g=ini;ini=null;zoomPara(V,g.z*g.k,g.cx,g.cy);});
  let ult=0;A.addEventListener('click',e=>{if(V.tool&&V.tool!=='pan')return;const t=Date.now();if(t-ult<320){const r=A.getBoundingClientRect();zoomPara(V,V.zoom>=3?1:V.zoom*2,e.clientX-r.left,e.clientY-r.top);ult=0;}else ult=t;});}
+// ---------- V29.7.95: Planejamento semanal — conferir no dia o que está sendo executado ----------
+// Cada ✓/✗ vai como um registro leve do Campo ("__semanal__"); o programa mostra no Planejamento semanal (✓ verde / ✗ vermelho).
+const SEMK='__semanal__',DIAS_C=['Seg','Ter','Qua','Qui','Sex','Sáb'];
+const limpaSem=v=>String(v||'').trim().toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+const hojeSem=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+let SEM={i:0,dia:''};
+function semConfLocal(){return ls.get('lboCampoSemConf_'+obra.id,{});}
+function semEstado(sem,k){const loc=semConfLocal()[k],pub=sem.conf?.[k];if(loc&&(!pub||String(loc.em)>=String(pub.em||'')))return loc.st||'';return pub?.st||'';}
+function semanal(){pararCamera();$('#t').textContent=obra.nome;const L=pac.semanal?.semanas||[];if(!L.length){servicos();return;}
+ const hj=hojeSem();if(SEM.i>=L.length)SEM.i=0;let sem=L[SEM.i];
+ if(!SEM.dia||!sem.dias.includes(SEM.dia)){if(!SEM.escolheu){const k=L.findIndex(x=>x.dias.includes(hj));if(k>=0){SEM.i=k;sem=L[k];}}SEM.dia=sem.dias.includes(hj)?hj:sem.dias[0];}
+ const d=SEM.dia,locs=sem.locais.filter(l=>(sem.cel[l.id+'|'+d]||[]).length);let tot=0,ok=0,nao=0;
+ const corpo=locs.map(l=>{const its=sem.cel[l.id+'|'+d]||[];return '<div class="sem-loc"><h3>'+esc(l.nome)+'<small>'+its.length+' serviço'+(its.length===1?'':'s')+'</small></h3>'+its.map(t=>{const k=l.id+'|'+d+'|'+limpaSem(t),st=semEstado(sem,k);tot++;if(st==='ok')ok++;if(st==='nao')nao++;
+   const at='data-k="'+esc(k)+'" data-l="'+esc(l.id)+'" data-t="'+esc(t)+'"';
+   return '<div class="sem-it'+(st?' st-'+st:'')+'"><span>'+esc(t)+'</span><button type="button" class="ok'+(st==='ok'?' on':'')+'" '+at+' data-st="ok" aria-label="Está sendo executado">✓</button><button type="button" class="nao'+(st==='nao'?' on':'')+'" '+at+' data-st="nao" aria-label="Não está sendo executado">✗</button></div>';}).join('')+'</div>';}).join('');
+ app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="pl-h"><span class="ic">📅</span><div><h2>Planejamento semanal</h2><p>Marque ✓ o que está sendo executado e ✗ o que não está. Toque de novo para desmarcar.</p></div></div>'
+  +(L.length>1?'<div class="sem-sel">'+L.map((x,i)=>'<button type="button" data-sem="'+i+'" class="'+(i===SEM.i?'on':'')+'">'+(x.dias.includes(hj)?'Esta semana':'Semana de '+esc(x.inicio.slice(8,10)+'/'+x.inicio.slice(5,7)))+'</button>').join('')+'</div>':'')
+  +'<div class="sem-dias">'+sem.dias.map((x,i)=>{const n=sem.locais.reduce((a,l)=>a+(sem.cel[l.id+'|'+x]||[]).length,0);return '<button type="button" data-dia="'+x+'" class="'+(x===d?'on ':'')+(x===hj?'hj':'')+'"><b>'+DIAS_C[i]+'</b>'+x.slice(8,10)+'/'+x.slice(5,7)+'<i>'+(n?n+' serv.':'—')+'</i></button>';}).join('')+'</div>'
+  +(tot?'<div class="sem-res"><span><b>'+ok+'</b> executando</span><span><b>'+nao+'</b> não</span><span><b>'+(tot-ok-nao)+'</b> a conferir</span></div>'+corpo:'<p class="m">Nada programado para este dia.</p>');
+ $('#bk').onclick=servicos;
+ app.querySelectorAll('[data-sem]').forEach(b=>b.onclick=()=>{SEM.i=+b.dataset.sem;SEM.dia='';SEM.escolheu=true;semanal();});
+ app.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{SEM.dia=b.dataset.dia;semanal();});
+ app.querySelectorAll('.sem-it button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,atual=semEstado(sem,k),st=atual===b.dataset.st?'':b.dataset.st;semMarcar(sem,d,b.dataset.l,b.dataset.t,k,st);semanal();});}
+function semMarcar(sem,d,l,t,k,st){const em=new Date().toISOString(),c=semConfLocal();c[k]={st,em};ls.set('lboCampoSemConf_'+obra.id,c);
+ const local=Date.now(),f=fila().filter(r=>!(r.servico_id===SEMK&&r.chave===k&&r.obra_id===obra.id)); // a última escolha substitui a que ainda não foi enviada
+ f.push({obra_id:obra.id,servico_id:SEMK,setor:1,data:d,qtd:st==='ok'?1:0,obs:JSON.stringify({sem:sem.inicio,d,l,t,st}),autor_email:S?.user?.email||null,local,chave:k});ls.set('lboCampoFila',f);mostrarFila();enviar();}
 function localServicos(u){const nome=pac.setores[u-1]||('Local '+u);
  app.innerHTML='<button class="back" id="bk">‹ Locais</button><h2>'+esc(nome)+'</h2><p class="m">Toque no serviço para registrar o que foi executado neste local.</p><div class="list">'+pac.servicos.map(s=>{const q=+s.dist[u-1]||0;if(!(q>0))return '';const sb=temSubs(s,u),l=ultimo(s.id,u),p=pctServ(s,u);
   return '<button data-s="'+esc(s.id)+'"><span><b>'+esc(s.nome)+'</b><small>'+(sb?'por sub-serviço ('+(s.subs||[]).filter(x=>x.pct[u-1]!==null&&x.pct[u-1]!==undefined).length+')':fq(l.qtd)+' de '+fq(q)+' '+esc(s.un)+(l.data?' · '+esc(l.data.split('-').reverse().join('/')):''))+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(l.src==='na fila'?'<span class="tag">na fila</span>':l.src==='enviado'?'<span class="tag">enviado</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
@@ -608,7 +645,7 @@ function fila(){return ls.get('lboCampoFila',[]);}
 function mostrarFila(){const f=fila(),n=nFotosFila;$('#fila').hidden=!f.length&&!n;$('#filaTxt').textContent=[f.length?f.length+' registro(s)':'',n?n+' foto(s)':''].filter(Boolean).join(' e ')+' aguardando envio';}
 let enviando=false;
 async function enviar(){if(enviando)return;const f=fila();if(!f.length){mostrarFila();return;}enviando=true;
- try{const body=f.map(({local,...r})=>({...r,id:'c'+S.user.id.slice(0,8)+'_'+local}));await api('lbo_campo_registros',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
+ try{const body=f.map(({local,chave,...r})=>({...r,id:'c'+S.user.id.slice(0,8)+'_'+local}));await api('lbo_campo_registros',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
   regs=[...body.map(r=>({...r,criado_em:new Date().toISOString(),importado_em:null})),...regs];try{ls.set('lboCampoRegs_'+obra.id,regs);}catch(e){}ls.set('lboCampoFila',fila().filter(x=>!f.some(y=>y.local===x.local)));}
  catch(e){/* sem conexão: fica na fila */}finally{enviando=false;mostrarFila();}}
 $('#filaBtn').onclick=()=>Promise.all([enviar(),enviarFotos()]).then(()=>{if(obra&&pac&&!$('#seqV'))servicos();});
