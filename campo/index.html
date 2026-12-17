@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#070f1c"><title>LBO Campo</title>
+<meta name="theme-color" content="#070f1c"><title>LBO no Celular</title>
 <link rel="manifest" href="manifest.json">
 <style>
 /* V29.7.47 — visual do LBO Campo: azul-escuro com laranja (identidade LBO) */
@@ -99,8 +99,19 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .sem-it button{flex:0 0 46px;height:42px;border-radius:11px;border:1px solid var(--bd);background:transparent;color:var(--mut);font-size:18px;font-weight:800}
 .sem-it button.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}.sem-it button.nao.on{background:#dc2626;border-color:#dc2626;color:#fff}.sem-it.st-nao span{text-decoration:line-through;color:var(--mut)}
 .sem-res{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px;color:var(--mut);font-size:13px}.sem-res b{color:var(--fg)}
+.list.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.list.home-grid button{position:relative;margin:0;min-height:118px;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:14px;border-radius:16px;background:linear-gradient(180deg,#132541,#0e1a2c);border-color:#f9731666}
+.list.home-grid button>span:first-child{width:100%}.list.home-grid button b{display:block;font-size:16px;line-height:1.25;margin-bottom:4px}.list.home-grid button small{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.list.home-grid button>span:not(:first-child){display:none}.list.home-grid button::after{content:'›';position:absolute;right:12px;top:10px;color:var(--ac);font-size:20px}
+.list.home-grid .hg-n{position:absolute;left:12px;bottom:10px;font-style:normal;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--ac);color:#fff}
+.list.home-grid button:has(.hg-n){padding-bottom:36px}
+@media(min-width:760px){.list.home-grid{grid-template-columns:repeat(4,1fr)}}
+.sem-it button.com{flex:0 0 40px;font-size:16px}.sem-it span small.sem-novo{display:block;font-size:11px;color:var(--ac)}
+.sem-coms{margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff12}.sem-coms p{margin:3px 0;font-size:13px;color:#c2cfdf}.sem-coms p b{display:block;font-size:11.5px;color:var(--mut)}.sem-coms p.pend{opacity:.8}.sem-coms i{font-size:11px;color:var(--ac);font-style:normal}
+.sem-loc-acts{display:flex;gap:8px;margin-top:8px}.sem-loc-acts button{flex:1;padding:9px;border-radius:10px;border:1px dashed var(--bd);background:transparent;color:var(--ac);font:inherit;font-weight:700;font-size:13.5px}
+.sem-form{border:1px solid var(--ac);border-radius:14px;background:var(--card);padding:12px 14px;margin-top:12px}.sem-form[hidden]{display:none}.sem-form h3{margin:0 0 4px;font-size:16px}
 </style></head><body>
-<header><div class="lg"><i></i><span><b>LBO <em>Campo</em></b><small>LBO ENGENHARIA</small></span></div><b id="t">LBO Campo</b><span class="net" id="net" hidden>Online</span><div class="conta" id="conta" hidden><span class="av" id="contaAv">·</span><div><b id="contaNome"></b><small id="contaEmail"></small></div></div><button id="sair" hidden>⎋ Sair</button></header>
+<header><div class="lg"><i></i><span><b>LBO <em>Celular</em></b><small>LBO ENGENHARIA</small></span></div><b id="t">LBO no Celular</b><span class="net" id="net" hidden>Online</span><div class="conta" id="conta" hidden><span class="av" id="contaAv">·</span><div><b id="contaNome"></b><small id="contaEmail"></small></div></div><button id="sair" hidden>⎋ Sair</button></header>
 <main id="app"></main>
 <div class="pv" id="pv" hidden></div>
 <div class="fila" id="fila" hidden><b id="filaTxt"></b><button id="filaBtn">Enviar agora</button></div>
@@ -163,14 +174,14 @@ async function api(path,opt={}){
  throw Error('Consulta não suportada: '+path);
 }
 function msg(cls,t){return '<div class="msg '+cls+'">'+esc(t)+'</div>';}
-function login(err,ok){$('#t').textContent='LBO Campo';$('#sair').hidden=true;$('#conta').hidden=true;$('#net').hidden=true;
+function login(err,ok){$('#t').textContent='LBO no Celular';$('#sair').hidden=true;$('#conta').hidden=true;$('#net').hidden=true;
  app.innerHTML='<div class="card"><h2>Obras e Escritório Digital</h2><p class="m">Entre com o mesmo e-mail e senha do LBO Engenharia. '+(LINK?'Depois de entrar, abre a câmera da sala da etiqueta.':'Só são enviados dados leves (serviço, pavimento, quantidade, efetivo do dia e observação); as fotos passam reduzidas e saem da nuvem quando o programa as importa.')+'</p>'+(err?msg('e',err):'')+(ok?msg('o',ok):'')+'<form id="f"><label>E-mail</label><input name="e" type="email" autocomplete="username" required><label>Senha</label><input name="s" type="password" autocomplete="current-password" required><button class="p">Entrar</button></form><button type="button" id="esq" class="lk">Esqueci a senha</button></div>';
  $('#f').e.value=ls.get('lboCampoEmail','');
  $('#f').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{ls.set('lboCampoEmail',e.target.e.value.trim());await entrar(e.target.e.value.trim(),e.target.s.value);obras();}catch(x){login(x.message);}};
  $('#esq').onclick=async()=>{const em=$('#f').e.value.trim();if(!em){login('Digite o seu e-mail e toque de novo em "Esqueci a senha".');return;}try{await esqueci(em);login(null,'Se o e-mail estiver cadastrado, chegará um link para criar uma nova senha.');}catch(x){login(x.message);}};}
 // V28.9.15: a versão do app aparece na lista de obras, para conferir se o celular está com a mais nova.
 function versaoApp(){const [plat,ver]=(document.querySelector('meta[name="lbo-app"]')?.content||'').split(' ');return plat==='android'&&ver?'<p class="m" id="verApp" style="text-align:center;margin-top:18px;opacity:.75">LBO Campo para Android · versão '+esc(ver)+'</p>':'';}
-async function obras(){$('#sair').hidden=false;$('#t').textContent='LBO Campo';app.innerHTML='<p class="m">Carregando obras…</p>';
+async function obras(){$('#sair').hidden=false;$('#t').textContent='LBO no Celular';app.innerHTML='<p class="m">Carregando obras…</p>';
  try{const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');ls.set('lboCampoObras',rows);mostrarObras(rows);}
  catch(e){const rows=ls.get('lboCampoObras',null);if(rows){mostrarObras(rows,'Sem conexão: mostrando a última lista salva.');}else app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras()">Tentar de novo</button>';}}
 // V29.7.47: tela inicial no visual novo — cabeçalho com a conta, Escritório Digital em destaque e um cartão por obra
@@ -229,7 +240,13 @@ function servicos(){pararCamera();$('#t').textContent=obra.nome;
  const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+((pac.semanal?.semanas||[]).length?'<button id="semBtn" class="ef"><span><b>📅 Planejamento semanal</b><small>Confira o que está programado hoje e marque ✓ o que está sendo executado</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
   const p=ps.reduce((a,b)=>a+b,0)/ps.length,fin=ps.filter(v=>v>=99.95).length,nf=fila().filter(r=>r.obra_id===obra.id&&r.setor===u&&r.servico_id!==EF).length;
   return '<button data-u="'+u+'"><span><b>'+esc(n)+'</b><small>'+ps.length+' serviço'+(ps.length===1?'':'s')+(fin?' · '+fin+' concluído'+(fin===1?'':'s'):'')+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(nf?'<span class="tag">'+nf+' na fila</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
- app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();const sb=$('#semBtn');if(sb)sb.onclick=()=>semanal();}
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();const sb=$('#semBtn');if(sb)sb.onclick=()=>semanal();enfeitarHome();}
+// V29.7.97: LBO no Celular — início da obra em blocos grandes, com o que está pendente em cada um
+function enfeitarHome(){const g=$('#fotoBtn')?.parentElement;if(!g)return;g.classList.add('home-grid');
+ const hj=hojeSem();let semPend=0;try{for(const sm of pac.semanal?.semanas||[])if(sm.dias.includes(hj))for(const l of sm.locais)for(const t of sm.cel[l.id+'|'+hj]||[])if(!semEstado(sm,l.id+'|'+hj+'|'+limpaSem(t)))semPend++;}catch(e){}
+ let marc=0;try{marc=minhas().filter(x=>!x.del).length;}catch(e){}
+ const n={fotoBtn:nFotosFila?nFotosFila+' na fila':'',efBtn:fila().some(r=>r.obra_id===obra.id&&r.servico_id===EF)?'na fila':'',plBtn:marc?marc+' sua'+(marc===1?'':'s')+' a enviar':'',semBtn:semPend?semPend+' a conferir hoje':''};
+ for(const [id,t] of Object.entries(n)){const b=$('#'+id);if(!b)continue;b.querySelector('.hg-n')?.remove();if(t){const e=document.createElement('em');e.className='hg-n';e.textContent=t;b.append(e);}}}
 // ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
 const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive||p.od||'');
@@ -385,21 +402,44 @@ const hojeSem=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneO
 let SEM={i:0,dia:''};
 function semConfLocal(){return ls.get('lboCampoSemConf_'+obra.id,{});}
 function semEstado(sem,k){const loc=semConfLocal()[k],pub=sem.conf?.[k];if(loc&&(!pub||String(loc.em)>=String(pub.em||'')))return loc.st||'';return pub?.st||'';}
+function semExtras(){const x=ls.get('lboCampoSemExtra_'+obra.id,[]);const lim=Date.now()-5*864e5;return Array.isArray(x)?x.filter(e=>Date.parse(e.em||0)>lim):[];}
+function semAddExtra(e){const x=semExtras();x.push(e);ls.set('lboCampoSemExtra_'+obra.id,x);}
+function semLinhas(sem,l,d){const base=sem.cel[l+'|'+d]||[],tem=new Set(base.map(limpaSem));const extra=semExtras().filter(e=>e.tipo==='novo'&&e.sem===sem.inicio&&e.d===d&&e.l===l).map(e=>e.txt).filter(t=>!tem.has(limpaSem(t))&&(tem.add(limpaSem(t)),true));return {base,extra};}
+function semComents(sem,l,d){const pub=(sem.com?.[l+'|'+d]||[]),txts=new Set(pub.map(c=>c.t));const pend=semExtras().filter(e=>e.tipo==='coment'&&e.sem===sem.inicio&&e.d===d&&e.l===l).map(e=>({a:'Você',t:(e.t?e.t+': ':'')+e.txt,em:e.em,pend:1})).filter(c=>!txts.has(c.t));return [...pub,...pend];}
 function semanal(){pararCamera();$('#t').textContent=obra.nome;const L=pac.semanal?.semanas||[];if(!L.length){servicos();return;}
  const hj=hojeSem();if(SEM.i>=L.length)SEM.i=0;let sem=L[SEM.i];
  if(!SEM.dia||!sem.dias.includes(SEM.dia)){if(!SEM.escolheu){const k=L.findIndex(x=>x.dias.includes(hj));if(k>=0){SEM.i=k;sem=L[k];}}SEM.dia=sem.dias.includes(hj)?hj:sem.dias[0];}
- const d=SEM.dia,locs=sem.locais.filter(l=>(sem.cel[l.id+'|'+d]||[]).length);let tot=0,ok=0,nao=0;
- const corpo=locs.map(l=>{const its=sem.cel[l.id+'|'+d]||[];return '<div class="sem-loc"><h3>'+esc(l.nome)+'<small>'+its.length+' serviço'+(its.length===1?'':'s')+'</small></h3>'+its.map(t=>{const k=l.id+'|'+d+'|'+limpaSem(t),st=semEstado(sem,k);tot++;if(st==='ok')ok++;if(st==='nao')nao++;
+ const d=SEM.dia,todos=sem.todosLocais||sem.locais,locs=todos.filter(l=>{const x=semLinhas(sem,l.id,d);return x.base.length||x.extra.length||semComents(sem,l.id,d).length;});let tot=0,ok=0,nao=0;
+ const corpo=locs.map(l=>{const {base,extra}=semLinhas(sem,l.id,d),its=[...base.map(t=>[t,0]),...extra.map(t=>[t,1])],cms=semComents(sem,l.id,d);
+   return '<div class="sem-loc"><h3>'+esc(l.nome)+'<small>'+its.length+' serviço'+(its.length===1?'':'s')+'</small></h3>'+its.map(([t,novo])=>{const k=l.id+'|'+d+'|'+limpaSem(t),st=semEstado(sem,k);tot++;if(st==='ok')ok++;if(st==='nao')nao++;
    const at='data-k="'+esc(k)+'" data-l="'+esc(l.id)+'" data-t="'+esc(t)+'"';
-   return '<div class="sem-it'+(st?' st-'+st:'')+'"><span>'+esc(t)+'</span><button type="button" class="ok'+(st==='ok'?' on':'')+'" '+at+' data-st="ok" aria-label="Está sendo executado">✓</button><button type="button" class="nao'+(st==='nao'?' on':'')+'" '+at+' data-st="nao" aria-label="Não está sendo executado">✗</button></div>';}).join('')+'</div>';}).join('');
- app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="pl-h"><span class="ic">📅</span><div><h2>Planejamento semanal</h2><p>Marque ✓ o que está sendo executado e ✗ o que não está. Toque de novo para desmarcar.</p></div></div>'
+   return '<div class="sem-it'+(st?' st-'+st:'')+'"><span>'+esc(t)+(novo?'<small class="sem-novo">adicionado pelo celular</small>':'')+'</span><button type="button" class="com" '+at+' aria-label="Comentar este serviço">💬</button><button type="button" class="ok'+(st==='ok'?' on':'')+'" '+at+' data-st="ok" aria-label="Está sendo executado">✓</button><button type="button" class="nao'+(st==='nao'?' on':'')+'" '+at+' data-st="nao" aria-label="Não está sendo executado">✗</button></div>';}).join('')
+   +(cms.length?'<div class="sem-coms">'+cms.map(c=>'<p'+(c.pend?' class="pend"':'')+'><b>'+esc(c.a||'')+'</b>'+esc(c.t)+(c.pend?' <i>· a enviar</i>':'')+'</p>').join('')+'</div>':'')
+   +'<div class="sem-loc-acts"><button type="button" data-com-loc="'+esc(l.id)+'">💬 Comentar</button><button type="button" data-add-loc="'+esc(l.id)+'">＋ Serviço</button></div></div>';}).join('');
+ const nomes=[...new Set(Object.values(sem.cel||{}).flat())].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+ app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="pl-h"><span class="ic">📅</span><div><h2>Planejamento semanal</h2><p>Marque ✓ o que está sendo executado e ✗ o que não está. 💬 comenta, ＋ adiciona um serviço que não estava programado.</p></div></div>'
   +(L.length>1?'<div class="sem-sel">'+L.map((x,i)=>'<button type="button" data-sem="'+i+'" class="'+(i===SEM.i?'on':'')+'">'+(x.dias.includes(hj)?'Esta semana':'Semana de '+esc(x.inicio.slice(8,10)+'/'+x.inicio.slice(5,7)))+'</button>').join('')+'</div>':'')
-  +'<div class="sem-dias">'+sem.dias.map((x,i)=>{const n=sem.locais.reduce((a,l)=>a+(sem.cel[l.id+'|'+x]||[]).length,0);return '<button type="button" data-dia="'+x+'" class="'+(x===d?'on ':'')+(x===hj?'hj':'')+'"><b>'+DIAS_C[i]+'</b>'+x.slice(8,10)+'/'+x.slice(5,7)+'<i>'+(n?n+' serv.':'—')+'</i></button>';}).join('')+'</div>'
-  +(tot?'<div class="sem-res"><span><b>'+ok+'</b> executando</span><span><b>'+nao+'</b> não</span><span><b>'+(tot-ok-nao)+'</b> a conferir</span></div>'+corpo:'<p class="m">Nada programado para este dia.</p>');
+  +'<div class="sem-dias">'+sem.dias.map((x,i)=>{const n=todos.reduce((a,l)=>{const y=semLinhas(sem,l.id,x);return a+y.base.length+y.extra.length;},0);return '<button type="button" data-dia="'+x+'" class="'+(x===d?'on ':'')+(x===hj?'hj':'')+'"><b>'+DIAS_C[i]+'</b>'+x.slice(8,10)+'/'+x.slice(5,7)+'<i>'+(n?n+' serv.':'—')+'</i></button>';}).join('')+'</div>'
+  +(tot?'<div class="sem-res"><span><b>'+ok+'</b> executando</span><span><b>'+nao+'</b> não</span><span><b>'+(tot-ok-nao)+'</b> a conferir</span></div>':'')+(corpo||'<p class="m">Nada programado para este dia.</p>')
+  +'<button type="button" class="p sec" id="semAdd">＋ Adicionar serviço neste dia</button>'
+  +'<div class="sem-form" id="semForm" hidden><h3>Novo serviço · '+esc(DIAS_C[sem.dias.indexOf(d)]||'')+' '+d.slice(8,10)+'/'+d.slice(5,7)+'</h3><label>Local / frente</label><select id="semFL">'+todos.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nome)+'</option>').join('')+'</select>'
+  +'<label>Serviço</label><input id="semFN" list="semNomes" maxlength="160" placeholder="Ex.: Reboco, Pintura"><datalist id="semNomes">'+nomes.map(n=>'<option value="'+esc(n)+'">').join('')+'</datalist>'
+  +'<label>Observação (opcional)</label><input id="semFO" maxlength="200" placeholder="Ex.: trecho norte, equipe 2"><label class="seq-ck"><input type="checkbox" id="semFOk" checked> Já está sendo executado (marcar ✓)</label>'
+  +'<button type="button" class="p" id="semFS">Adicionar</button><button type="button" class="p sec" id="semFC">Cancelar</button></div>';
  $('#bk').onclick=servicos;
  app.querySelectorAll('[data-sem]').forEach(b=>b.onclick=()=>{SEM.i=+b.dataset.sem;SEM.dia='';SEM.escolheu=true;semanal();});
  app.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{SEM.dia=b.dataset.dia;semanal();});
- app.querySelectorAll('.sem-it button').forEach(b=>b.onclick=()=>{const k=b.dataset.k,atual=semEstado(sem,k),st=atual===b.dataset.st?'':b.dataset.st;semMarcar(sem,d,b.dataset.l,b.dataset.t,k,st);semanal();});}
+ app.querySelectorAll('.sem-it button.ok,.sem-it button.nao').forEach(b=>b.onclick=()=>{const k=b.dataset.k,atual=semEstado(sem,k),st=atual===b.dataset.st?'':b.dataset.st;semMarcar(sem,d,b.dataset.l,b.dataset.t,k,st);semanal();});
+ const comentar=(l,t)=>{const txt=prompt(t?'Comentário sobre "'+t+'":':'Comentário sobre este local hoje:');if(!txt||!txt.trim())return;semEnviar(sem,d,l,{t:t||'',coment:txt.trim().slice(0,2000)});semAddExtra({tipo:'coment',sem:sem.inicio,d,l,t:t||'',txt:txt.trim().slice(0,2000),em:new Date().toISOString()});semanal();};
+ app.querySelectorAll('.sem-it button.com').forEach(b=>b.onclick=()=>comentar(b.dataset.l,b.dataset.t));
+ app.querySelectorAll('[data-com-loc]').forEach(b=>b.onclick=()=>comentar(b.dataset.comLoc,''));
+ const abrirForm=l=>{const f=$('#semForm');f.hidden=false;$('#semAdd').hidden=true;if(l)$('#semFL').value=l;$('#semFN').focus();f.scrollIntoView({behavior:'smooth',block:'center'});};
+ $('#semAdd').onclick=()=>abrirForm('');app.querySelectorAll('[data-add-loc]').forEach(b=>b.onclick=()=>abrirForm(b.dataset.addLoc));
+ $('#semFC').onclick=()=>semanal();
+ $('#semFS').onclick=()=>{const l=$('#semFL').value,n=$('#semFN').value.trim().slice(0,160),o=$('#semFO').value.trim().slice(0,200);if(!n){$('#semFN').focus();return;}const t=o?n+' — '+o:n;
+  semEnviar(sem,d,l,{novo:n,obsNovo:o});semAddExtra({tipo:'novo',sem:sem.inicio,d,l,txt:t,em:new Date().toISOString()});
+  if($('#semFOk').checked){const k=l+'|'+d+'|'+limpaSem(t);semMarcar(sem,d,l,t,k,'ok');}semanal();};}
+function semEnviar(sem,d,l,extra){const local=Date.now()+Math.floor(Math.random()*1000),f=fila();f.push({obra_id:obra.id,servico_id:SEMK,setor:1,data:d,qtd:0,obs:JSON.stringify({sem:sem.inicio,d,l,...extra}),autor_email:S?.user?.email||null,local});ls.set('lboCampoFila',f);mostrarFila();enviar();}
 function semMarcar(sem,d,l,t,k,st){const em=new Date().toISOString(),c=semConfLocal();c[k]={st,em};ls.set('lboCampoSemConf_'+obra.id,c);
  const local=Date.now(),f=fila().filter(r=>!(r.servico_id===SEMK&&r.chave===k&&r.obra_id===obra.id)); // a última escolha substitui a que ainda não foi enviada
  f.push({obra_id:obra.id,servico_id:SEMK,setor:1,data:d,qtd:st==='ok'?1:0,obs:JSON.stringify({sem:sem.inicio,d,l,t,st}),autor_email:S?.user?.email||null,local,chave:k});ls.set('lboCampoFila',f);mostrarFila();enviar();}
