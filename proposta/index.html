@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1f33"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Proposta</title>
+<!-- V29.7.101 — Proposta online. O escritório publica pelo LBO (lbo_propostas_online/<código secreto>) e envia o link ?p=<código>.
+     O cliente abre sem login, lê, baixa/imprime, aceita ou manda uma dúvida. Cada abertura, o tempo de leitura, o aceite e as dúvidas
+     viram eventos (lbo_propostas_eventos) que só o escritório lê. A proposta é montada por core.js (o mesmo do programa), com tudo escapado.
+     Publicada com o LBO no Celular: node tools/publicar-campo.cjs (PUBLICAR_CAMPO.bat). -->
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#0f1f33;--mut:#64748b;--bd:#dbe3ec;--ac:#ff7a1a;--ok:#16a34a;color-scheme:light}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 18px;padding-top:max(10px,env(safe-area-inset-top));background:#0f1f33f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
+.topo b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topo small{display:block;color:#cbd5e1;font-weight:500;font-size:12px}
+.topo button{border:1px solid #ffffff40;background:#ffffff12;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+main{max-width:900px;margin:22px auto 120px;padding:0 14px}
+.folha{background:var(--card);border-radius:18px;box-shadow:0 18px 50px #0f1f3322;overflow:hidden}
+.estado{max-width:520px;margin:15vh auto;padding:28px;text-align:center;background:#fff;border-radius:18px;box-shadow:0 18px 50px #0f1f3322}.estado h1{font-size:20px;margin:0 0 8px}.estado p{color:var(--mut);margin:0}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#ffffffeb;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--bd)}
+.barra button{flex:0 1 240px;min-height:48px;border-radius:14px;border:1px solid var(--bd);background:#fff;color:var(--ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.barra .aceitar{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 8px 20px #ff7a1a55}
+.barra .feito{background:#effaf3;border-color:#bbe5c8;color:var(--ok)}
+dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 28px);box-shadow:0 30px 80px #0007}dialog::backdrop{background:#0f1f3399}
+.dlg{padding:22px}.dlg h2{margin:0 0 6px;font-size:19px}.dlg p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.dlg label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}.dlg input,.dlg textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:15px}
+.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.dlg .acts button{min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:#fff;font:inherit;font-weight:700;cursor:pointer}.dlg .acts .p{background:var(--ac);border-color:var(--ac);color:#fff}
+.erro{color:#b91c1c!important}
+@media(max-width:640px){main{margin-top:12px;padding:0 8px}.office-document-paper{padding:20px 16px!important}.od-v2 .od-duas,.od-v2 .od-assin{grid-template-columns:1fr!important}.od-v2 .od-top{flex-direction:column;align-items:flex-start!important}.od-v2 .od-tipo{text-align:left!important}.od-v2 .od-tab{font-size:11px}.od-v2 .od-tab td:not(:first-child){white-space:nowrap}.od-v2 .od-tab th,.od-v2 .od-tab td{padding:6px 7px!important}.od-v2 .od-mem{white-space:normal!important}.barra button{font-size:14px}}
+@media print{.topo,.barra,dialog{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.folha{box-shadow:none;border-radius:0}@page{size:A4;margin:12mm}}
+</style><style id="docCss"></style></head><body>
+<header class="topo" id="topo" hidden><b id="tt">Proposta<small></small></b><button type="button" id="pdf">⬇ PDF</button></header>
+<main id="app"><div class="estado"><h1>Carregando a proposta…</h1><p>Só um instante.</p></div></main>
+<div class="barra" id="barra" hidden><button type="button" id="duvida">💬 Tenho uma dúvida</button><button type="button" class="aceitar" id="aceitar">✓ Aceitar proposta</button></div>
+<dialog id="dlg"><form class="dlg" method="dialog" id="form"></form></dialog>
+<script src="core.js"></script>
+<script>
+'use strict';
+const FB_KEY='AIzaSyCrsI2esZMITVDb-mhZs11HqoAV2g43fhM',FB_PROJ='lbo-engenharia',DB='projects/'+FB_PROJ+'/databases/(default)/documents';
+const FS='https://firestore.googleapis.com/v1/'+DB;
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const tok=(new URLSearchParams(location.search).get('p')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40);
+let sessao=sessionStorage.getItem('lboPropSessao');if(!sessao){sessao=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem('lboPropSessao',sessao);}catch(e){}}
+const inicio=Date.now();let enviouTempo=false,ativo=0,visivelDesde=Date.now();
+function disp(){const u=navigator.userAgent,m=/Mobi|Android|iPhone|iPad/i.test(u)?'Celular':'Computador',n=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navegador',s=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad|Mac OS/.test(u)?(/(iPhone|iPad)/.test(u)?'iOS':'Mac'):/Linux/.test(u)?'Linux':'';return (m+' · '+n+(s?' · '+s:'')).slice(0,60);}
+function val(v){if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};return {stringValue:String(v??'')};}
+async function evento(tipo,extra={},keep){const id=(sessao+'_'+tipo+'_'+Date.now().toString(36)).slice(0,80);
+ const fields={token:val(tok),escritorio_id:val(window.__esc||''),tipo:val(tipo),seg:val(Math.max(0,Math.min(86400,Math.round(extra.seg||0)))),disp:val(disp()),sessao:val(sessao),nome:val(String(extra.nome||'').slice(0,120)),comentario:val(String(extra.comentario||'').slice(0,2000))};
+ const body={writes:[{update:{name:DB+'/lbo_propostas_eventos/'+id,fields},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]};
+ const r=await fetch(FS+':commit?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep});if(!r.ok)throw Error('Não foi possível enviar agora. Confira a internet e tente de novo.');}
+function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return Number(v.integerValue);if('booleanValue' in v)return v.booleanValue;return null;}
+function estado(t,p){$('#app').innerHTML='<div class="estado"><h1>'+esc(t)+'</h1><p>'+esc(p)+'</p></div>';}
+async function abrir(){
+ if(tok.length<24){estado('Link incompleto','Confira se o link da proposta foi copiado inteiro.');return;}
+ let r;try{r=await fetch(FS+'/lbo_propostas_online/'+tok+'?key='+FB_KEY);}catch(e){estado('Sem conexão','Verifique a internet e abra o link de novo.');return;}
+ if(r.status===404||r.status===403){estado('Proposta indisponível','Esta proposta não está mais publicada. Fale com o escritório que enviou o link.');return;}
+ if(!r.ok){estado('Não foi possível abrir','Tente de novo em alguns minutos.');return;}
+ const doc=await r.json(),f=doc.fields||{};if(fv(f.ativo)===false){estado('Proposta indisponível','Esta proposta foi retirada pelo escritório.');return;}
+ window.__esc=fv(f.escritorio_id)||'';let c;try{c=JSON.parse(fv(f.conteudo)||'null');}catch(e){c=null;}
+ if(!c||!c.d||!window.LBOOfficeDocuments){estado('Proposta ilegível','Peça ao escritório para publicar de novo.');return;}
+ const C=window.LBOOfficeDocuments;$('#docCss').textContent=C.css;
+ $('#app').innerHTML='<div class="folha">'+C.body(c.d,c.ctx||{})+'</div>';
+ document.title=(c.d.title||'Proposta')+' · '+(c.ctx?.company?.name||'Proposta');
+ $('#tt').innerHTML=esc(c.ctx?.company?.name||'Proposta')+'<small>'+esc(c.d.title||'')+'</small>';$('#topo').hidden=false;$('#barra').hidden=false;
+ const ja=ls.get('lboPropAceite_'+tok);if(ja)marcarAceita(ja);
+ evento('abriu').catch(()=>{});
+}
+function marcarAceita(nome){const b=$('#aceitar');b.textContent='✓ Aceita'+(nome?' por '+nome:'');b.className='feito';b.disabled=true;}
+function tempo(){if(enviouTempo)return;const seg=Math.round((ativo+(document.visibilityState==='visible'?Date.now()-visivelDesde:0))/1000);if(seg<3)return;enviouTempo=true;evento('tempo',{seg},true).catch(()=>{enviouTempo=false;});}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){ativo+=Date.now()-visivelDesde;tempo();}else{visivelDesde=Date.now();enviouTempo=false;ativo=0;}});
+addEventListener('pagehide',tempo);
+$('#pdf').onclick=()=>print();
+function dialogo(html,enviar){const d=$('#dlg'),f=$('#form');f.innerHTML=html;d.showModal();f.querySelector('[data-c]').onclick=()=>d.close();
+ f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.p'),m=f.querySelector('.msg');b.disabled=true;b.textContent='Enviando…';try{await enviar(f);d.close();}catch(x){m.textContent=x.message;m.className='msg erro';b.disabled=false;b.textContent='Tentar de novo';}};}
+$('#aceitar').onclick=()=>dialogo('<h2>Aceitar a proposta</h2><p>O escritório recebe o seu aceite e entra em contato para os próximos passos.</p><label>Seu nome</label><input name="nome" required maxlength="120" autocomplete="name"><label>Observação (opcional)</label><textarea name="obs" rows="3" maxlength="2000"></textarea><p class="msg"></p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">✓ Aceitar</button></div>',
+ async f=>{const nome=f.nome.value.trim();if(!nome)throw Error('Informe seu nome.');await evento('aceite',{nome,comentario:f.obs.value.trim()});ls.set('lboPropAceite_'+tok,nome);marcarAceita(nome);});
+$('#duvida').onclick=()=>dialogo('<h2>Enviar uma dúvida</h2><p>Escreva sua pergunta. O escritório vê no programa e responde pelo seu contato.</p><label>Seu nome</label><input name="nome" maxlength="120" autocomplete="name"><label>Sua dúvida</label><textarea name="obs" rows="4" maxlength="2000" required></textarea><p class="msg"></p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">Enviar</button></div>',
+ async f=>{const t=f.obs.value.trim();if(!t)throw Error('Escreva a dúvida.');await evento('duvida',{nome:f.nome.value.trim(),comentario:t});alert('Dúvida enviada. Obrigado!');});
+abrir();
+</script></body></html>
