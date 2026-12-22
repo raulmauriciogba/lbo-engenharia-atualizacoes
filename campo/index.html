@@ -100,7 +100,12 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .pv-cores{position:absolute;left:66px;right:10px;bottom:76px;z-index:3;max-height:60vh;overflow:auto;background:#0f1b2e;border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px #000a}
 .pv .pv-cores button{display:flex;width:100%;height:auto;align-items:center;gap:10px;padding:10px;margin:2px 0;border:0;background:transparent;text-align:left;font-size:14px;font-weight:600}.pv-cores i{flex:0 0 20px;height:20px;border-radius:5px;border:1px solid #fff8}
 .pv .pv-cores button.sel{background:#ffffff14}.pv .pv-cores .ed{justify-content:center;color:#fdba74;border-top:1px solid #ffffff1a!important;border-radius:0 0 10px 10px;margin-top:4px}
-.pv-cores h4{margin:4px 6px 8px;font-size:14px}.pv-leg-row{display:flex;align-items:center;gap:8px;margin:0 4px 8px}.pv-leg-row input[type=color]{flex:0 0 42px;height:40px;padding:2px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d}
+.pv-cores h4{margin:4px 6px 8px;font-size:14px}.pv .pv-tools button.pend-t{color:#fca5a5}.pv .pv-tools button.pend-t.on{color:#fff;background:#dc2626;border-color:#dc2626;box-shadow:0 4px 12px #dc262655}
+.pv-pend-tipos{display:grid;gap:4px;margin:0 4px 8px}.pv .pv-pend-tipos button{padding:9px 10px;border:1px solid #ffffff22;background:#ffffff0a;border-radius:10px;font-size:13.5px}.pv .pv-pend-tipos button.sel{border-color:var(--ac);background:#f973162a}
+.pv-leg-row textarea{flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d;color:#fff;font:inherit;font-size:14px;resize:vertical}
+.pv-pend-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 4px 8px}.pv-pend-g label{display:grid;gap:3px;font-size:12px;color:var(--mut)}.pv-pend-g select,.pv-pend-g input{height:40px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d;color:#fff;font:inherit;padding:0 8px}
+.pv-pend-foto{display:block;margin:0 4px 8px}.pv-pend-foto span{display:flex;align-items:center;gap:10px;padding:10px;border:1px dashed #ffffff40;border-radius:10px;font-size:13.5px;font-weight:600}.pv-pend-foto img{width:52px;height:52px;object-fit:cover;border-radius:8px}
+.pv-leg-row{display:flex;align-items:center;gap:8px;margin:0 4px 8px}.pv-leg-row input[type=color]{flex:0 0 42px;height:40px;padding:2px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d}
 .pv-leg-row input[type=text]{flex:1;min-width:0;height:40px;padding:0 10px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d;color:#fff;font:inherit;font-size:14px}
 .pv .pv-leg-row button{flex:0 0 40px;min-width:40px;height:40px;padding:0;color:#fca5a5}.pv-leg-ac{display:flex;gap:8px;margin:6px 4px 4px}.pv .pv-leg-ac button{flex:1}.pv .pv-leg-ac .pri{background:var(--ac);border-color:var(--ac)}
 .pv-aviso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:90%;padding:7px 12px;border-radius:999px;background:#000c;color:#fff;font-size:12.5px;pointer-events:none}
@@ -112,6 +117,9 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .sem-it button{flex:0 0 46px;height:42px;border-radius:11px;border:1px solid var(--bd);background:transparent;color:var(--mut);font-size:18px;font-weight:800}
 .sem-it button.ok.on{background:#16a34a;border-color:#16a34a;color:#fff}.sem-it button.nao.on{background:#dc2626;border-color:#dc2626;color:#fff}.sem-it.st-nao span{text-decoration:line-through;color:var(--mut)}
 .sem-res{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px;color:var(--mut);font-size:13px}.sem-res b{color:var(--fg)}
+.rdo-c textarea{width:100%;box-sizing:border-box;border-radius:12px;padding:10px;font:inherit;font-size:15px;background:#0b1627;color:#fff;border:1px solid #ffffff2e;resize:vertical}
+.rdo-tempo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}.rdo-tempo button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:11.5px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff0d;color:#dbe4ef;font-weight:700}.rdo-tempo button span{font-size:22px}.rdo-tempo button.on{background:#f973162e;border-color:#f97316;color:#fff}
+.rdo-cond{display:flex;gap:8px;margin:0 0 6px}.rdo-cond button{flex:1;padding:10px;border-radius:12px;border:1px solid #ffffff2e;background:#ffffff0d;color:#dbe4ef;font-weight:700}.rdo-cond button.on{background:#16a34a33;border-color:#22c55e;color:#bbf7d0}.rdo-cond button.on.ruim{background:#dc262633;border-color:#ef4444;color:#fecaca}
 .list.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .list.home-grid button{position:relative;margin:0;min-height:118px;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:14px;border-radius:16px;background:linear-gradient(180deg,#132541,#0e1a2c);border-color:#f9731666}
 .list.home-grid button>span:first-child{width:100%}.list.home-grid button b{display:block;font-size:16px;line-height:1.25;margin-bottom:4px}.list.home-grid button small{font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -247,18 +255,44 @@ function temSubs(s,u){return !!(s.subs||[]).some(x=>x.pct[u-1]!==null&&x.pct[u-1
 function ultimoSub(sid,u,x){const s=pac.servicos.find(v=>v.id===sid),r=regsPendentes(v=>v.servico_id===sid&&v.setor===u&&v.sub_id===x.id);
  return r?{pct:Number(r.pct)||0,data:r.data,src:origem(r)}:{pct:Number(x.pct[u-1])||0,data:s?.execData?.[u-1]||'',src:'programa'};}
 function pctSubs(s,u){let W=0,A=0;for(const x of s.subs||[]){if(x.pct[u-1]===null||x.pct[u-1]===undefined)continue;const w=Number(x.w?.[u-1])||1;W+=w;A+=w*ultimoSub(s.id,u,x).pct;}return W?A/W:0;}
+// V29.8.5: Diário do dia (RDO) pelo celular — vai como registro leve do Campo ("__rdo__"); o programa junta ao RDO da data
+const RDOK='__rdo__',TEMPOS=['Ensolarado','Parcialmente nublado','Nublado','Chuvoso','Chuva intensa'],TICO={Ensolarado:'☀️','Parcialmente nublado':'⛅',Nublado:'☁️',Chuvoso:'🌧',  'Chuva intensa':'⛈'};
+function diario(aviso,v0){pararCamera();$('#t').textContent=obra.nome;const rasc=ls.get('lboCampoRdoRasc_'+obra.id,null),v=v0||rasc||{data:hojeSem(),tempo:'',cond:'praticavel',services:'',occurrences:'',safety:'',visitors:'',materials:'',equipment:'',observations:''};
+ const ta=(k,r,ph)=>'<label>'+r+'</label><textarea data-k="'+k+'" rows="3" maxlength="3000" placeholder="'+esc(ph)+'">'+esc(v[k]||'')+'</textarea>';
+ app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="card rdo-c"><h2>📝 Diário do dia</h2><p class="m">Preencha o que aconteceu na obra. Vai para o RDO desta data no programa, junto com o efetivo e as fotos.</p>'+(aviso?msg('e',aviso):'')
+  +'<label>Data</label><input id="d" type="date" value="'+esc(v.data||hojeSem())+'" max="'+hoje()+'">'
+  +'<label>Tempo</label><div class="rdo-tempo">'+TEMPOS.map(t=>'<button type="button" data-t="'+esc(t)+'" class="'+(v.tempo===t?'on':'')+'"><span>'+TICO[t]+'</span>'+esc(t)+'</button>').join('')+'</div>'
+  +'<div class="rdo-cond"><button type="button" data-c="praticavel" class="'+(v.cond!=='impraticavel'?'on':'')+'">✓ Praticável</button><button type="button" data-c="impraticavel" class="'+(v.cond==='impraticavel'?'on ruim':'')+'">✕ Impraticável</button></div>'
+  +ta('services','Serviços executados','O que foi feito hoje, onde')+'<button type="button" class="add" id="dPlan">+ Do planejamento de hoje</button>'
+  +ta('occurrences','Ocorrências','Paralisações, problemas, interferências')+ta('safety','Segurança do trabalho','DDS, EPIs, observações de segurança')
+  +ta('materials','Materiais recebidos','Ex.: 20 m³ de concreto, 3.000 blocos')+ta('equipment','Equipamentos','Ex.: betoneira, andaime, guindaste')
+  +ta('visitors','Visitas','Quem visitou a obra')+ta('observations','Observações','Outras anotações do dia')
+  +'<button class="p" id="go">Enviar diário</button><p class="m">Fica guardado no celular enquanto você preenche, e entra na fila se estiver sem internet.</p></div>';
+ const ler=()=>{const o={data:$('#d').value,tempo:app.querySelector('[data-t].on')?.dataset.t||'',cond:app.querySelector('[data-c].on')?.dataset.c||'praticavel'};app.querySelectorAll('[data-k]').forEach(t=>o[t.dataset.k]=t.value.trim());return o;};
+ const guarda=()=>{try{ls.set('lboCampoRdoRasc_'+obra.id,ler());}catch(e){}};app.oninput=guarda;
+ app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b&&!b.classList.contains('on')));guarda();});
+ app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-c]').forEach(x=>{x.classList.toggle('on',x===b);x.classList.toggle('ruim',x===b&&b.dataset.c==='impraticavel');});guarda();});
+ $('#dPlan').onclick=()=>{const d=$('#d').value||hojeSem(),out=[];for(const sm of pac.semanal?.semanas||[])if(sm.dias.includes(d))for(const l of sm.locais)for(const t of sm.cel[l.id+'|'+d]||[]){if(semEstado(sm,l.id+'|'+d+'|'+limpaSem(t))==='nao')continue;out.push(t+' — '+l.nome);}
+  const ta_=app.querySelector('[data-k="services"]');if(!out.length)return alert('Nada programado no planejamento semanal para '+d.split('-').reverse().join('/')+'.');const atual=ta_.value.trim();ta_.value=(atual?atual+'\n':'')+out.filter(x=>!atual.includes(x)).join('\n');guarda();};
+ $('#bk').onclick=servicos;
+ $('#go').onclick=()=>{const o=ler();if(!o.data)return diario('Informe a data.',o);const txt=['services','occurrences','safety','materials','equipment','visitors','observations'].some(k=>o[k]);if(!o.tempo&&!txt)return diario('Preencha pelo menos o tempo ou um dos campos.',o);
+  const obs=JSON.stringify({weather:o.tempo,impraticavel:o.cond==='impraticavel',services:o.services,occurrences:o.occurrences,safety:o.safety,materials:o.materials,equipment:o.equipment,visitors:o.visitors,observations:o.observations});
+  const f=fila().filter(r=>!(r.obra_id===obra.id&&r.servico_id===RDOK&&r.data===o.data));f.push({obra_id:obra.id,servico_id:RDOK,setor:1,data:o.data,qtd:0,obs,autor_email:S?.user?.email||null,local:Date.now()});ls.set('lboCampoFila',f);
+  const env=ls.get('lboCampoRdo_'+obra.id,{});env[o.data]=Date.now();ls.set('lboCampoRdo_'+obra.id,env);ls.set('lboCampoRdoRasc_'+obra.id,null);
+  mostrarFila();enviar();servicos();setTimeout(()=>alert('Diário de '+o.data.split('-').reverse().join('/')+' enviado. Ele entra no RDO desta data quando o programa buscar o que veio do celular.'),50);};}
 // V28.8: primeiro o local (pavimento/setor), depois os serviços daquele local.
 function pctServ(s,u){const q=+s.dist[u-1]||0;if(!(q>0))return null;return temSubs(s,u)?pctSubs(s,u):Math.min(100,ultimo(s.id,u).qtd/q*100);}
 function servicos(){pararCamera();$('#t').textContent=obra.nome;
- const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+((pac.semanal?.semanas||[]).length?'<button id="semBtn" class="ef"><span><b>📅 Planejamento semanal</b><small>Confira o que está programado hoje e marque ✓ o que está sendo executado</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
+ const ef=efUltimo();app.innerHTML='<button class="back" onclick="obras()">‹ Obras</button><div class="list"><button id="fotoBtn" class="ef"><span><b>📷 Câmera da obra</b><small>Carimbo ao vivo com local, data, GPS e endereço · lê o QR da sala · várias fotos seguidas'+(locais().length?'':' · cadastre os ambientes no programa')+'</small></span>›</button><button id="efBtn" class="ef"><span><b>👷 Efetivo do dia</b><small>'+(ef?'Último: '+esc(ef.total+' pessoa'+(ef.total===1?'':'s')+' em '+ef.data.split('-').reverse().join('/'))+(ef.fila?' (na fila)':''):'Quantas pessoas trabalharam hoje, por função')+'</small></span>›</button>'+'<button id="rdoBtn" class="ef"><span><b>📝 Diário do dia</b><small>Tempo, serviços, ocorrências e segurança · vai para o RDO no programa</small></span>›</button>'+((pac.plantas||[]).length?'<button id="plBtn" class="ef"><span><b>🗺 Plantas da obra</b><small>'+pac.plantas.length+' planta'+(pac.plantas.length===1?'':'s')+' · abre aqui no celular e fica guardada para ver sem internet</small></span>›</button>':'')+((pac.semanal?.semanas||[]).length?'<button id="semBtn" class="ef"><span><b>📅 Planejamento semanal</b><small>Confira o que está programado hoje e marque ✓ o que está sendo executado</small></span>›</button>':'')+'</div><h2>Locais</h2><p class="m">Escolha o local para ver e atualizar os serviços dele.</p><div class="list">'+(pac.setores||[]).map((n,i)=>{const u=i+1,ps=pac.servicos.map(s=>pctServ(s,u)).filter(v=>v!==null);if(!ps.length)return '';
   const p=ps.reduce((a,b)=>a+b,0)/ps.length,fin=ps.filter(v=>v>=99.95).length,nf=fila().filter(r=>r.obra_id===obra.id&&r.setor===u&&r.servico_id!==EF).length;
   return '<button data-u="'+u+'"><span><b>'+esc(n)+'</b><small>'+ps.length+' serviço'+(ps.length===1?'':'s')+(fin?' · '+fin+' concluído'+(fin===1?'':'s'):'')+'</small><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></span>'+(nf?'<span class="tag">'+nf+' na fila</span>':'')+'<span class="pct">'+p.toFixed(0)+'%</span></button>';}).join('')+'</div>';
- app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();const sb=$('#semBtn');if(sb)sb.onclick=()=>semanal();enfeitarHome();}
+ app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>localServicos(+b.dataset.u));$('#efBtn').onclick=()=>efetivo();$('#fotoBtn').onclick=()=>fotos('','');const pb=$('#plBtn');if(pb)pb.onclick=()=>plantas();const sb=$('#semBtn');if(sb)sb.onclick=()=>semanal();$('#rdoBtn').onclick=()=>diario();enfeitarHome();}
 // V29.7.97: LBO no Celular — início da obra em blocos grandes, com o que está pendente em cada um
 function enfeitarHome(){const g=$('#fotoBtn')?.parentElement;if(!g)return;g.classList.add('home-grid');
  const hj=hojeSem();let semPend=0;try{for(const sm of pac.semanal?.semanas||[])if(sm.dias.includes(hj))for(const l of sm.locais)for(const t of sm.cel[l.id+'|'+hj]||[])if(!semEstado(sm,l.id+'|'+hj+'|'+limpaSem(t)))semPend++;}catch(e){}
  let marc=0;try{marc=minhas().filter(x=>!x.del).length;}catch(e){}
- const n={fotoBtn:nFotosFila?nFotosFila+' na fila':'',efBtn:fila().some(r=>r.obra_id===obra.id&&r.servico_id===EF)?'na fila':'',plBtn:marc?marc+' sua'+(marc===1?'':'s')+' a enviar':'',semBtn:semPend?semPend+' a conferir hoje':''};
+ const rdoF=fila().some(r=>r.obra_id===obra.id&&r.servico_id===RDOK)?'na fila':(ls.get('lboCampoRdo_'+obra.id,{})[hojeSem()]?'enviado hoje':'');
+ const n={rdoBtn:rdoF,fotoBtn:nFotosFila?nFotosFila+' na fila':'',efBtn:fila().some(r=>r.obra_id===obra.id&&r.servico_id===EF)?'na fila':'',plBtn:marc?marc+' sua'+(marc===1?'':'s')+' a enviar':'',semBtn:semPend?semPend+' a conferir hoje':''};
  for(const [id,t] of Object.entries(n)){const b=$('#'+id);if(!b)continue;b.querySelector('.hg-n')?.remove();if(t){const e=document.createElement('em');e.className='hg-n';e.textContent=t;b.append(e);}}}
 // ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
 const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -309,9 +343,10 @@ async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{his
 // O celular mostra as marcações publicadas pelo programa e envia as novas como registros leves do Campo ("__marcacao__");
 // o programa traz para a planta ao abrir o Acompanhamento de Obra. Desenhos são coordenadas (poucos KB), nada de imagem.
 const MK='__marcacao__';
-const FERR=[['pan','Mover a planta'],['check','✓ OK — item conferido'],['highlight','Marca-texto'],['pen','Desenho livre'],['line','Linha'],['arrow','Seta'],['rect','Retângulo'],['circle','Círculo'],['cloud','Nuvem de revisão'],['polygon','Polígono (área)'],['point','Ponto'],['text','Texto'],['postit','Post-it'],['eraser','Apagar as minhas']];
+const FERR=[['pan','Mover a planta'],['check','✓ OK — item conferido'],['pend','⚠ Pendência — não conformidade com foto e prazo'],['highlight','Marca-texto'],['pen','Desenho livre'],['line','Linha'],['arrow','Seta'],['rect','Retângulo'],['circle','Círculo'],['cloud','Nuvem de revisão'],['polygon','Polígono (área)'],['point','Ponto'],['text','Texto'],['postit','Post-it'],['eraser','Apagar as minhas']];
 const ICO_PL={pan:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.7 7-6.5 7-2.6 0-4.2-1.3-5.6-3.6L3.6 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',
  check:'<circle cx="12" cy="12" r="9"/><path d="m7.8 12.4 2.9 2.9 5.6-6"/>',
+ pend:'<path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.3v.2" stroke-width="2.4"/>',
  highlight:'<path d="m14.5 4.5 5 5L11 18H6v-5z"/><path d="M4 21h16" stroke-width="3" stroke-opacity=".55"/>',
  pen:'<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="m14 6.5 3 3"/>',
  line:'<path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/>',
@@ -354,14 +389,14 @@ function editarLegenda(V){$('#pvCores')?.remove();let itens=legendaV(V).map(x=>(
  pinta();}
 function barraMarcas(V){const T=$('#pvT');if(!T||PV!==V)return;T.hidden=false;const L=legendaV(V);if(!V.cor||!L.some(x=>x.color===V.cor))V.cor=L[0].color;const c=L.find(x=>x.color===V.cor);
  const pb=!!ls.get('lboCampoPB',false);
- T.innerHTML=FERR.map(([t,n])=>'<button type="button" data-ft="'+t+'" title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(V.tool===t?'on ':'')+(t==='check'?'ok-t':'')+'">'+icone(t)+'</button>'+(t==='check'?'<span class="sep"></span>':'')).join('')
+ T.innerHTML=FERR.map(([t,n])=>'<button type="button" data-ft="'+t+'" title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(V.tool===t?'on ':'')+(t==='check'?'ok-t':t==='pend'?'pend-t':'')+'">'+icone(t)+'</button>'+(t==='pend'?'<span class="sep"></span>':'')).join('')
   +'<span class="sep"></span><button type="button" class="cor" id="pvCor" title="Cor / serviço da legenda: '+esc(c.label)+'" aria-label="Legenda"><i style="background:'+esc(c.color)+'"></i></button><small>'+esc(c.label)+'</small>'
   +'<button type="button" id="pvDesf" title="Desfazer a minha última marcação" aria-label="Desfazer">'+icone('undo')+'</button>'
   +'<button type="button" id="pvPB" class="'+(pb?'lig':'')+'" title="Planta em preto e branco" aria-label="Preto e branco">'+icone('pb')+'</button>'
   +(V.tool==='polygon'&&(V.poli?.points?.length||0)>=3?'<button type="button" id="pvFecha" class="on" title="Fechar o polígono">'+icone('ok')+'</button>':'');
  T.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{V.tool=b.dataset.ft;V.poli=null;V.risco=null;
   if(V.tool==='check'){const o=legendaV(V).find(x=>/confer|ok|conclu|revisad/i.test(x.label));if(o)V.cor=o.color;}
-  if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');barraMarcas(V);desenharMarcas(V);if(V.tool!=='pan')avisoPv(V.tool==='eraser'?'Toque numa marcação sua para apagar':V.tool==='polygon'?'Toque os cantos; ✓ fecha o polígono':V.tool==='check'?'Toque em cada item conferido (porta, luminária…) para marcar ✓ OK':'Desenhe com um dedo · ✋ para mover a planta');});
+  if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');barraMarcas(V);desenharMarcas(V);if(V.tool!=='pan')avisoPv(V.tool==='eraser'?'Toque numa marcação sua para apagar':V.tool==='polygon'?'Toque os cantos; ✓ fecha o polígono':V.tool==='check'?'Toque em cada item conferido (porta, luminária…) para marcar ✓ OK':V.tool==='pend'?'Toque no ponto da pendência para abrir a ficha':'Desenhe com um dedo · ✋ para mover a planta');});
  $('#pvCor').onclick=()=>{const old=$('#pvCores');if(old){old.remove();return;}const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';box.innerHTML=L.map(x=>'<button type="button" class="'+(x.color===V.cor?'sel':'')+'" data-cc="'+esc(x.color)+'"><i style="background:'+esc(x.color)+'"></i>'+esc(x.label)+'</button>').join('')+'<button type="button" class="ed" data-ed>✎ Editar legenda</button>';$('#pv').append(box);
   box.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{V.cor=b.dataset.cc;box.remove();barraMarcas(V);});box.querySelector('[data-ed]').onclick=()=>editarLegenda(V);};
  $('#pvDesf').onclick=()=>{const m=minhas().filter(x=>x.p===V.p.id&&!x.del);const u=m.at(-1);if(!u)return avisoPv('Nenhuma marcação sua para desfazer.');apagarMinha(V,u.annId);};
@@ -403,17 +438,42 @@ function eventosMarcas(V,ov){const pt=e=>{const r=ov.getBoundingClientRect();ret
  ov.classList.toggle('ativo',V.tool&&V.tool!=='pan');
  ov.addEventListener('pointerdown',e=>{if(!V.tool||V.tool==='pan')return;e.preventDefault();const q=pt(e),t=V.tool,base={type:t,page:V.pg,color:V.cor,opacity:.9,width:3};
   if(t==='eraser'){const alvo=marcasDaPagina(V).reverse().find(a=>(a._minha||a.campo?.autor===S?.user?.email)&&(b=>b&&q.x>=b[0]-.02&&q.x<=b[2]+.02&&q.y>=b[1]-.02&&q.y<=b[3]+.02)(caixa(a)));if(!alvo)return avisoPv('Toque numa marcação feita por você.');apagarMinha(V,alvo.id,alvo._minha?null:alvo);return;}
-  if(['point','check','text','postit'].includes(t)){V.toque={t,q,base};return;}
+  if(['point','check','text','postit','pend'].includes(t)){V.toque={t,q,base};return;}
   if(false){const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
   if(t==='polygon'){V.poli=V.poli||{...base,opacity:.9,points:[]};V.poli.points.push(q);desenharMarcas(V);if(V.poli.points.length===3)barraMarcas(V);return;}
   try{ov.setPointerCapture(e.pointerId);}catch(x){}
   V.risco=t==='pen'||t==='highlight'?{...base,opacity:t==='highlight'?.42:.9,width:t==='highlight'?14:3,points:[q]}:{...base,width:t==='arrow'?3:3,x1:q.x,y1:q.y,x2:q.x,y2:q.y};desenharMarcas(V);});
  ov.addEventListener('pointermove',e=>{const r=V.risco;if(!r)return;e.preventDefault();const q=pt(e);if(r.points){const u=r.points.at(-1);if(Math.hypot(q.x-u.x,q.y-u.y)>.002)r.points.push(q);}else{r.x2=q.x;r.y2=q.y;}desenharMarcas(V);});
  const fim=()=>{const tq=V.toque;V.toque=null;if(tq&&!V.longo){const {t,q,base}=tq;
+   if(t==='pend')return fichaPendencia(V,q);
    if(t==='point')return salvarMarca(V,{...base,x:q.x,y:q.y,size:6});if(t==='check')return salvarMarca(V,{...base,opacity:1,width:2,x:q.x,y:q.y,size:9});
    const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
   const r=V.risco;V.risco=null;if(!r)return;if(V.longo){desenharMarcas(V);return;}const ok=r.points?r.points.length>=2:Math.hypot(r.x2-r.x1,r.y2-r.y1)>.006;if(!ok){desenharMarcas(V);return;}salvarMarca(V,r);};
  ov.addEventListener('pointerup',fim);ov.addEventListener('pointercancel',()=>{V.risco=null;desenharMarcas(V);});}
+// V29.8.5: pendência marcada na planta — vira um registro no Controle de Qualidade, Segurança do Trabalho ou Pontos de Atenção
+// do programa (com local, prazo, responsável e foto) e uma nuvem vermelha no ponto da planta.
+const PENDK='__pendencia__',PEND_TIPOS=[['controle-qualidade','✅ Controle de qualidade'],['seguranca-trabalho','🦺 Segurança do trabalho'],['pontos-atencao','⚠️ Ponto de atenção']];
+async function reduzirImg(file,max=900){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Imagem inválida.'));i.src=url;});
+  const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>180000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q);}return d;}finally{URL.revokeObjectURL(url);}}
+function fichaPendencia(V,q){$('#pvCores')?.remove();const box=document.createElement('div');box.className='pv-cores pv-pend';box.id='pvCores';$('#pv').append(box);let foto=null,tipo=ls.get('lboCampoPendTipo','controle-qualidade');
+ const hj=new Date(Date.now()+7*864e5-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+ box.innerHTML='<h4>⚠ Nova pendência neste ponto</h4><div class="pv-pend-tipos">'+PEND_TIPOS.map(([k,r])=>'<button type="button" data-pt="'+k+'" class="'+(k===tipo?'sel':'')+'">'+r+'</button>').join('')+'</div>'
+  +'<div class="pv-leg-row"><input type="text" data-pf="titulo" maxlength="200" placeholder="Título — ex.: Porta P3 sem batente"></div>'
+  +'<div class="pv-leg-row"><textarea data-pf="descricao" rows="2" maxlength="2000" placeholder="O que está errado / o que fazer"></textarea></div>'
+  +'<div class="pv-pend-g"><label>Prioridade<select data-pf="prioridade"><option value="baixa">Baixa</option><option value="media">Média</option><option value="alta" selected>Alta</option><option value="critica">Crítica</option></select></label><label>Prazo<input type="date" data-pf="prazo" value="'+hj+'"></label></div>'
+  +'<div class="pv-leg-row"><input type="text" data-pf="responsavel" maxlength="120" placeholder="Responsável (opcional)" value="'+esc(ls.get('lboCampoPendResp',''))+'"></div>'
+  +'<label class="pv-pend-foto"><input type="file" accept="image/*" capture="environment" data-pfoto hidden><span data-pfl>📷 Tirar / escolher foto</span></label>'
+  +'<div class="pv-leg-ac"><button type="button" data-lx>Cancelar</button><button type="button" class="pri" data-ok>Salvar pendência</button></div>';
+ box.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{tipo=b.dataset.pt;box.querySelectorAll('[data-pt]').forEach(x=>x.classList.toggle('sel',x===b));});
+ box.querySelector('[data-pfoto]').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const l=box.querySelector('[data-pfl]');l.textContent='Preparando a foto…';try{foto=await reduzirImg(f);l.innerHTML='<img src="'+foto+'" alt=""> Foto anexada · toque para trocar';}catch(x){foto=null;l.textContent='📷 Não foi possível usar a foto. Tente outra.';}};
+ box.querySelector('[data-lx]').onclick=()=>box.remove();setTimeout(()=>box.querySelector('[data-pf="titulo"]')?.focus(),50);
+ box.querySelector('[data-ok]').onclick=()=>{const v=k=>String(box.querySelector('[data-pf="'+k+'"]')?.value||'').trim();if(!v('titulo'))return avisoPv('Escreva o título da pendência.');
+  const id='pend_'+String(S?.user?.id||'').slice(0,6)+'_'+Date.now().toString(36),pl=V.p,local=[pl.nome,pl.info].filter(Boolean).join(' · ');ls.set('lboCampoPendTipo',tipo);ls.set('lboCampoPendResp',v('responsavel'));
+  const obs=JSON.stringify({id,tipo,titulo:v('titulo').slice(0,200),descricao:v('descricao').slice(0,2000),prioridade:v('prioridade'),prazo:v('prazo'),responsavel:v('responsavel').slice(0,120),local:local.slice(0,200),planta:{id:pl.id,pg:V.pg,x:Math.round(q.x*1e4)/1e4,y:Math.round(q.y*1e4)/1e4},foto});
+  const f=fila();f.push({obra_id:obra.id,servico_id:PENDK,setor:1,data:hojeSem(),qtd:0,obs,autor_email:S?.user?.email||null,local:Date.now()});ls.set('lboCampoFila',f);box.remove();
+  const L=legendaV(V),cor=(L.find(x=>/pend/i.test(x.label))||{color:'#ef4444'}).color,r=.022;salvarMarca(V,{type:'cloud',page:V.pg,color:cor,opacity:.95,width:3,x1:Math.max(0,q.x-r),y1:Math.max(0,q.y-r*1.4),x2:Math.min(1,q.x+r),y2:Math.min(1,q.y+r*1.4)});
+  avisoPv('Pendência salva · vai para o '+(PEND_TIPOS.find(x=>x[0]===tipo)||['',''])[1].replace(/^\S+\s/,''));};}
 // V29.8.4: tocar e segurar sobre uma marcação abre Editar / Apagar (em qualquer ferramenta)
 function segurarParaEditar(V){const A=$('#pvA');let tm=0,ini=null;const parar=()=>{clearTimeout(tm);tm=0;};
  A.addEventListener('pointerdown',e=>{parar();V.longo=false;if(!e.isPrimary)return;ini={x:e.clientX,y:e.clientY};tm=setTimeout(()=>{tm=0;const ov=V.ov;if(!ov||PV!==V)return;const r=ov.getBoundingClientRect(),q={x:(ini.x-r.left)/r.width,y:(ini.y-r.top)/r.height};
@@ -763,7 +823,7 @@ function mostrarFila(){const f=fila(),n=nFotosFila;$('#fila').hidden=!f.length&&
 let enviando=false;
 async function enviar(){if(enviando)return;const f=fila();if(!f.length){mostrarFila();return;}enviando=true;
  try{const body=f.map(({local,chave,...r})=>({...r,id:'c'+S.user.id.slice(0,8)+'_'+local}));await api('lbo_campo_registros',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
-  regs=[...body.map(r=>({...r,criado_em:new Date().toISOString(),importado_em:null})),...regs];try{ls.set('lboCampoRegs_'+obra.id,regs);}catch(e){}ls.set('lboCampoFila',fila().filter(x=>!f.some(y=>y.local===x.local)));}
+  regs=[...body.map(r=>({...r,obs:r.servico_id===PENDK?String(r.obs||'').replace(/"foto":"data:[^"]*"/,'"foto":null'):r.obs,criado_em:new Date().toISOString(),importado_em:null})),...regs];try{ls.set('lboCampoRegs_'+obra.id,regs);}catch(e){}ls.set('lboCampoFila',fila().filter(x=>!f.some(y=>y.local===x.local)));}
  catch(e){/* sem conexão: fica na fila */}finally{enviando=false;mostrarFila();}}
 $('#filaBtn').onclick=()=>Promise.all([enviar(),enviarFotos()]).then(()=>{if(obra&&pac&&!$('#seqV'))servicos();});
 $('#sair').onclick=()=>{if((fila().length||nFotosFila)&&!confirm('Há registros ou fotos na fila. Sair mesmo assim? Eles continuam guardados neste celular.'))return;S=null;ls.set('lboCampoSessao',null);login();};
