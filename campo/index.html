@@ -85,11 +85,24 @@ label.cam{display:block;text-align:center;cursor:pointer;padding:14px;border-rad
 .pv-bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#070f1cf2;border-top:1px solid #ffffff14}.pv-bar span{min-width:64px;text-align:center;color:#c2cfdf;font-size:13.5px}
 .pv-msg{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#c2cfdf;font-size:15px}.pv-msg .bar{width:220px;margin:12px auto 0}.pv-msg .bar i{background:var(--ac)}
 .pv-pg{position:relative}.pv-in canvas.pv-ov{position:absolute;left:0;top:0;pointer-events:none;touch-action:none;background:transparent;box-shadow:none}.pv-in canvas.pv-ov.ativo{pointer-events:auto}
-.pv-tools{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#070f1cf2;border-top:1px solid #ffffff14;scrollbar-width:none}.pv-tools[hidden]{display:none}.pv-tools::-webkit-scrollbar{display:none}
-.pv .pv-tools button{flex:0 0 auto;min-width:42px;height:40px;padding:0 10px;font-size:17px}.pv .pv-tools button.on{background:var(--ac);border-color:var(--ac)}.pv .pv-tools .sep{flex:0 0 1px;background:#ffffff26;margin:4px 2px}
-.pv .pv-tools button.cor{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;max-width:170px}.pv-tools .cor i{flex:0 0 16px;height:16px;border-radius:4px;border:1px solid #fff8}.pv-tools .cor span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv-cores{position:absolute;left:10px;right:10px;bottom:118px;z-index:3;max-height:45vh;overflow:auto;background:#0f1b2e;border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px #000a}
+/* V29.8.4: ferramentas na lateral (mais espaço), ícones desenhados, preto e branco e legenda editável */
+.pv-mid{flex:1;min-height:0;display:flex;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.pv-mid .pv-area{flex:1;min-width:0}
+.pv-tools{flex:0 0 58px;display:flex;flex-direction:column;align-items:center;gap:5px;overflow-y:auto;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:#070f1cf2;border-right:1px solid #ffffff14;scrollbar-width:none}.pv-tools[hidden]{display:none}.pv-tools::-webkit-scrollbar{display:none}
+.pv .pv-tools button{flex:0 0 auto;width:44px;min-width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:12px;border:1px solid transparent;background:transparent;color:#dbe4ef}
+.pv .pv-tools button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pv .pv-tools button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 4px 12px #f9731655}
+.pv .pv-tools button.ok-t{color:#4ade80}.pv .pv-tools button.ok-t.on{color:#fff;background:#16a34a;border-color:#16a34a;box-shadow:0 4px 12px #16a34a55}
+.pv .pv-tools button.lig{background:#ffffff1f;border-color:#ffffff40;color:#fff}
+.pv-tools .sep{flex:0 0 1px;width:34px;background:#ffffff26;margin:3px 0}
+.pv .pv-tools button.cor{position:relative}.pv-tools .cor i{width:24px;height:24px;border-radius:7px;border:2px solid #fff;box-shadow:0 0 0 1px #0006}
+.pv-tools small{font-size:9.5px;color:var(--mut);text-align:center;line-height:1.1;max-width:54px;margin-top:-3px}
+.pv-in.pb canvas:not(.pv-ov){filter:grayscale(1) contrast(1.25) brightness(1.04)}
+.pv-cores{position:absolute;left:66px;right:10px;bottom:76px;z-index:3;max-height:60vh;overflow:auto;background:#0f1b2e;border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 10px 30px #000a}
 .pv .pv-cores button{display:flex;width:100%;height:auto;align-items:center;gap:10px;padding:10px;margin:2px 0;border:0;background:transparent;text-align:left;font-size:14px;font-weight:600}.pv-cores i{flex:0 0 20px;height:20px;border-radius:5px;border:1px solid #fff8}
+.pv .pv-cores button.sel{background:#ffffff14}.pv .pv-cores .ed{justify-content:center;color:#fdba74;border-top:1px solid #ffffff1a!important;border-radius:0 0 10px 10px;margin-top:4px}
+.pv-cores h4{margin:4px 6px 8px;font-size:14px}.pv-leg-row{display:flex;align-items:center;gap:8px;margin:0 4px 8px}.pv-leg-row input[type=color]{flex:0 0 42px;height:40px;padding:2px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d}
+.pv-leg-row input[type=text]{flex:1;min-width:0;height:40px;padding:0 10px;border-radius:9px;border:1px solid #ffffff2e;background:#ffffff0d;color:#fff;font:inherit;font-size:14px}
+.pv .pv-leg-row button{flex:0 0 40px;min-width:40px;height:40px;padding:0;color:#fca5a5}.pv-leg-ac{display:flex;gap:8px;margin:6px 4px 4px}.pv .pv-leg-ac button{flex:1}.pv .pv-leg-ac .pri{background:var(--ac);border-color:var(--ac)}
 .pv-aviso{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:3;max-width:90%;padding:7px 12px;border-radius:999px;background:#000c;color:#fff;font-size:12.5px;pointer-events:none}
 /* V29.7.95: planejamento semanal no celular */
 .sem-sel{display:flex;gap:6px;margin:0 0 10px}.sem-sel button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font:inherit;font-weight:600;font-size:14px}.sem-sel button.on{background:var(--ac);border-color:var(--ac);color:#fff}
@@ -279,7 +292,7 @@ let PV=null;
 function fecharPlanta(){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV?.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();history.state?.pv&&history.back();}
 window.addEventListener('popstate',()=>{if(PV){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();}});
 async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{history.pushState({pv:1},'');}catch(e){}
- v.innerHTML='<div class="pv-top"><button id="pvX" aria-label="Voltar">‹</button><div><b>'+esc(p.nome)+'</b><small id="pvS">'+esc(p.info||'Planta')+'</small></div><button id="pvD" aria-label="Baixar PDF" disabled>⬇</button></div><div class="pv-area" id="pvA"><div class="pv-in" id="pvIn"></div><div class="pv-msg" id="pvM"><div>Abrindo a planta…<div class="bar"><i id="pvP" style="width:0"></i></div></div></div></div><div class="pv-tools" id="pvT" hidden></div><div class="pv-bar"><button id="pvAnt" disabled>‹</button><span id="pvPg">–</span><button id="pvProx" disabled>›</button><button id="pvMenos" aria-label="Diminuir">−</button><button id="pvAj">Ajustar</button><button id="pvMais" aria-label="Aumentar">+</button></div>';
+ v.innerHTML='<div class="pv-top"><button id="pvX" aria-label="Voltar">‹</button><div><b>'+esc(p.nome)+'</b><small id="pvS">'+esc(p.info||'Planta')+'</small></div><button id="pvD" aria-label="Baixar PDF" disabled>⬇</button></div><div class="pv-mid"><div class="pv-tools" id="pvT" hidden></div><div class="pv-area" id="pvA"><div class="pv-in'+(ls.get('lboCampoPB',false)?' pb':'')+'" id="pvIn"></div><div class="pv-msg" id="pvM"><div>Abrindo a planta…<div class="bar"><i id="pvP" style="width:0"></i></div></div></div></div></div><div class="pv-bar"><button id="pvAnt" disabled>‹</button><span id="pvPg">–</span><button id="pvProx" disabled>›</button><button id="pvMenos" aria-label="Diminuir">−</button><button id="pvAj">Ajustar</button><button id="pvMais" aria-label="Aumentar">+</button></div>';
  $('#pvX').onclick=fecharPlanta;const meu=PV={p,pg:1,zoom:1,doc:null,tarefa:null};
  try{const [lib,buf]=await Promise.all([libPdf(),baixarPlanta(p,(n,t)=>{const m=$('#pvM');if(!m||PV!==meu)return;$('#pvP').style.width=(t?Math.min(100,n/t*100):30)+'%';m.firstChild.firstChild.textContent='Baixando a planta… '+(n/1048576).toFixed(1).replace('.',',')+(t?' de '+(t/1048576).toFixed(1).replace('.',',')+' MB':' MB');})]);
   if(PV!==meu)return;meu.buf=buf;meu.doc=await lib.getDocument({data:new Uint8Array(buf.slice(0))}).promise;if(PV!==meu)return;
@@ -290,13 +303,29 @@ async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{his
     const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}catch(e){if(e?.name!=='AbortError')alert('Não foi possível salvar o PDF: '+(e.message||e));}};
   $('#pvAnt').onclick=()=>{if(meu.pg>1){meu.pg--;meu.zoom=1;desenharPg(meu);}};$('#pvProx').onclick=()=>{if(meu.pg<meu.doc.numPages){meu.pg++;meu.zoom=1;desenharPg(meu);}};
   $('#pvMais').onclick=()=>zoomPara(meu,meu.zoom*1.5);$('#pvMenos').onclick=()=>zoomPara(meu,meu.zoom/1.5);$('#pvAj').onclick=()=>{meu.zoom=1;desenharPg(meu);};
-  gestosPlanta(meu);meu.tool='pan';meu.cor='';carregarMarcas(meu);barraMarcas(meu);await desenharPg(meu);}
+  gestosPlanta(meu);segurarParaEditar(meu);meu.tool='pan';meu.cor='';carregarMarcas(meu);barraMarcas(meu);await desenharPg(meu);}
  catch(e){if(PV!==meu)return;const m=$('#pvM');if(m)m.innerHTML='<div><b style="color:var(--bad)">Não foi possível abrir a planta.</b><p>'+esc(e.message||e)+'</p><button id="pvV">Voltar</button></div>';const b=$('#pvV');if(b)b.onclick=fecharPlanta;}}
 // ---------- V29.7.94: marcações na planta (as mesmas ferramentas do Acompanhamento de Obra) ----------
 // O celular mostra as marcações publicadas pelo programa e envia as novas como registros leves do Campo ("__marcacao__");
 // o programa traz para a planta ao abrir o Acompanhamento de Obra. Desenhos são coordenadas (poucos KB), nada de imagem.
 const MK='__marcacao__';
-const FERR=[['pan','✋','Mover'],['highlight','▰','Marca-texto'],['pen','✎','Livre'],['line','╱','Linha'],['arrow','➜','Seta'],['rect','▭','Retângulo'],['circle','○','Círculo'],['cloud','☁','Nuvem'],['polygon','⬠','Polígono'],['point','•','Ponto'],['text','T','Texto'],['postit','▣','Post-it'],['eraser','⌫','Apagar as minhas']];
+const FERR=[['pan','Mover a planta'],['check','✓ OK — item conferido'],['highlight','Marca-texto'],['pen','Desenho livre'],['line','Linha'],['arrow','Seta'],['rect','Retângulo'],['circle','Círculo'],['cloud','Nuvem de revisão'],['polygon','Polígono (área)'],['point','Ponto'],['text','Texto'],['postit','Post-it'],['eraser','Apagar as minhas']];
+const ICO_PL={pan:'<path d="M8 12V6.5a1.5 1.5 0 0 1 3 0V11V5a1.5 1.5 0 0 1 3 0v6V6.5a1.5 1.5 0 0 1 3 0V14c0 4-2.7 7-6.5 7-2.6 0-4.2-1.3-5.6-3.6L3.6 15a1.5 1.5 0 0 1 2.4-1.8L8 15"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="m7.8 12.4 2.9 2.9 5.6-6"/>',
+ highlight:'<path d="m14.5 4.5 5 5L11 18H6v-5z"/><path d="M4 21h16" stroke-width="3" stroke-opacity=".55"/>',
+ pen:'<path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="m14 6.5 3 3"/>',
+ line:'<path d="M5 19 19 5"/><circle cx="5" cy="19" r="1.6" fill="currentColor"/><circle cx="19" cy="5" r="1.6" fill="currentColor"/>',
+ arrow:'<path d="M5 19 18 6"/><path d="M10 6h8v8"/>',
+ rect:'<rect x="4" y="6" width="16" height="12" rx="1.5"/>',circle:'<circle cx="12" cy="12" r="8"/>',
+ cloud:'<path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 17.6 9 4.5 4.5 0 0 1 17 18z"/>',
+ polygon:'<path d="m7 4 10 2 3 8-6 6-9-3-1-8z"/><circle cx="7" cy="4" r="1.4" fill="currentColor"/><circle cx="20" cy="14" r="1.4" fill="currentColor"/>',
+ point:'<circle cx="12" cy="12" r="5" fill="currentColor"/>',text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+ postit:'<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 9h8M8 12.5h5"/>',
+ eraser:'<path d="m4 15 9-10 7 6-8 9H8z"/><path d="M9 11l6 5M12 20h8"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ pb:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/>',
+ ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+const icone=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO_PL[n]||'')+'</svg>';
 const LEG_PADRAO=[{color:'#facc15',label:'Executado'},{color:'#84cc16',label:'Em andamento'},{color:'#fb923c',label:'A executar'},{color:'#ec4899',label:'Revisado / conferido'},{color:'#ef4444',label:'Pendência'}];
 const minhasKey=()=>'lboCampoMarcas_'+obra.id;
 function minhas(){return ls.get(minhasKey(),[]);}
@@ -307,15 +336,36 @@ async function carregarMarcas(V){const k='lboCampoPl_'+obra.id;let d=ls.get(k,nu
 async function buscarMarcas(V){const k='lboCampoPl_'+obra.id;try{const r=await doc('lbo_obras/'+obra.id+'/campo_pacote/plantas?mask.fieldPaths=conteudo');if(r&&PV===V){const d=json(r.conteudo);const ant=JSON.stringify(V.marc);try{ls.set(k,d);}catch(e){}V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};limparImportadas();if(JSON.stringify(V.marc)!==ant){desenharMarcas(V);barraMarcas(V);}}}catch(e){}}
 function idsPublicados(){const d=ls.get('lboCampoPl_'+obra.id,null),ids=new Set();for(const pl of Object.values(d?.plantas||{}))for(const L of Object.values(pl.ann||{}))for(const a of L||[])if(a?.id)ids.add(a.id);return ids;}
 function limparImportadas(){const ids=idsPublicados(),m=minhas();const fica=m.filter(x=>x.del||!ids.has(x.annId));if(fica.length!==m.length)ls.set(minhasKey(),fica);}
-function legendaV(V){const L=(V.marc?.legenda||[]).filter(x=>x&&x.color&&x.label&&!x.colors);return L.length?L:LEG_PADRAO;}
+const legKey=V=>'lboCampoLeg_'+obra.id+'_'+V.p.id;
+function legendaV(V){const pub=(V.marc?.legenda||[]).filter(x=>x&&x.color&&x.label&&!x.colors),loc=ls.get(legKey(V),null);
+ if(loc?.itens?.length){if(JSON.stringify(pub.map(x=>[x.label,x.color]))===JSON.stringify(loc.itens.map(x=>[x.label,x.color]))||Date.now()-(loc.em||0)>7*864e5)ls.set(legKey(V),null);else return loc.itens;}
+ return pub.length?pub:LEG_PADRAO;}
+// V29.8.4: editar a legenda no celular (nome e cor de cada serviço); vai para o programa como um registro leve do Campo
+function editarLegenda(V){$('#pvCores')?.remove();let itens=legendaV(V).map(x=>({label:x.label,color:x.color}));const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';$('#pv').append(box);
+ const pinta=()=>{box.innerHTML='<h4>Editar legenda</h4>'+itens.map((x,i)=>'<div class="pv-leg-row"><input type="color" value="'+esc(x.color)+'" data-lc="'+i+'"><input type="text" maxlength="60" value="'+esc(x.label)+'" data-ll="'+i+'" placeholder="Serviço"><button type="button" data-ld="'+i+'" aria-label="Tirar">✕</button></div>').join('')
+  +'<div class="pv-leg-ac"><button type="button" data-la>＋ Item</button></div><div class="pv-leg-ac"><button type="button" data-lx>Cancelar</button><button type="button" class="pri" data-ls>Salvar</button></div>';
+  box.querySelectorAll('[data-lc]').forEach(e=>e.oninput=()=>{itens[+e.dataset.lc].color=e.value;});box.querySelectorAll('[data-ll]').forEach(e=>e.oninput=()=>{itens[+e.dataset.ll].label=e.value;});
+  box.querySelectorAll('[data-ld]').forEach(e=>e.onclick=()=>{itens.splice(+e.dataset.ld,1);pinta();});
+  box.querySelector('[data-la]').onclick=()=>{const cs=['#22c55e','#3b82f6','#a855f7','#14b8a6','#f43f5e','#eab308'];itens.push({label:'',color:cs[itens.length%cs.length]});pinta();box.querySelector('[data-ll="'+(itens.length-1)+'"]')?.focus();};
+  box.querySelector('[data-lx]').onclick=()=>box.remove();
+  box.querySelector('[data-ls]').onclick=()=>{const ok=itens.map(x=>({label:String(x.label||'').trim().slice(0,60),color:/^#[0-9a-f]{6}$/i.test(x.color)?x.color:'#64748b'})).filter(x=>x.label);if(!ok.length)return avisoPv('Deixe pelo menos um item na legenda.');
+   ls.set(legKey(V),{itens:ok,em:Date.now()});const l2=Date.now(),f=fila();f.push({obra_id:obra.id,servico_id:MK,setor:1,data:new Date().toISOString().slice(0,10),qtd:0,obs:JSON.stringify({p:V.p.id,legenda:ok}),autor_email:S?.user?.email||null,local:l2});ls.set('lboCampoFila',f);
+   box.remove();if(!ok.some(x=>x.color===V.cor))V.cor=ok[0].color;barraMarcas(V);desenharMarcas(V);mostrarFila();enviar();avisoPv('Legenda salva · vai para o programa');};};
+ pinta();}
 function barraMarcas(V){const T=$('#pvT');if(!T||PV!==V)return;T.hidden=false;const L=legendaV(V);if(!V.cor||!L.some(x=>x.color===V.cor))V.cor=L[0].color;const c=L.find(x=>x.color===V.cor);
- T.innerHTML=FERR.map(([t,ic,n])=>'<button type="button" data-ft="'+t+'" title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(V.tool===t?'on':'')+'">'+ic+'</button>').join('')
-  +'<span class="sep"></span><button type="button" class="cor" id="pvCor" title="Cor / serviço da legenda"><i style="background:'+esc(c.color)+'"></i><span>'+esc(c.label)+'</span></button>'
-  +'<button type="button" id="pvDesf" title="Desfazer a minha última marcação" aria-label="Desfazer">↶</button>'+(V.tool==='polygon'&&(V.poli?.points?.length||0)>=3?'<button type="button" id="pvFecha" title="Fechar o polígono">✓</button>':'');
- T.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{V.tool=b.dataset.ft;V.poli=null;V.risco=null;if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');barraMarcas(V);desenharMarcas(V);if(V.tool!=='pan')avisoPv(V.tool==='eraser'?'Toque numa marcação sua para apagar':V.tool==='polygon'?'Toque os cantos; ✓ fecha o polígono':'Desenhe com um dedo · ✋ para mover a planta');});
- $('#pvCor').onclick=()=>{const old=$('#pvCores');if(old){old.remove();return;}const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';box.innerHTML=L.map(x=>'<button type="button" data-cc="'+esc(x.color)+'"><i style="background:'+esc(x.color)+'"></i>'+esc(x.label)+'</button>').join('');$('#pv').append(box);
-  box.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{V.cor=b.dataset.cc;box.remove();barraMarcas(V);});};
+ const pb=!!ls.get('lboCampoPB',false);
+ T.innerHTML=FERR.map(([t,n])=>'<button type="button" data-ft="'+t+'" title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(V.tool===t?'on ':'')+(t==='check'?'ok-t':'')+'">'+icone(t)+'</button>'+(t==='check'?'<span class="sep"></span>':'')).join('')
+  +'<span class="sep"></span><button type="button" class="cor" id="pvCor" title="Cor / serviço da legenda: '+esc(c.label)+'" aria-label="Legenda"><i style="background:'+esc(c.color)+'"></i></button><small>'+esc(c.label)+'</small>'
+  +'<button type="button" id="pvDesf" title="Desfazer a minha última marcação" aria-label="Desfazer">'+icone('undo')+'</button>'
+  +'<button type="button" id="pvPB" class="'+(pb?'lig':'')+'" title="Planta em preto e branco" aria-label="Preto e branco">'+icone('pb')+'</button>'
+  +(V.tool==='polygon'&&(V.poli?.points?.length||0)>=3?'<button type="button" id="pvFecha" class="on" title="Fechar o polígono">'+icone('ok')+'</button>':'');
+ T.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{V.tool=b.dataset.ft;V.poli=null;V.risco=null;
+  if(V.tool==='check'){const o=legendaV(V).find(x=>/confer|ok|conclu|revisad/i.test(x.label));if(o)V.cor=o.color;}
+  if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');barraMarcas(V);desenharMarcas(V);if(V.tool!=='pan')avisoPv(V.tool==='eraser'?'Toque numa marcação sua para apagar':V.tool==='polygon'?'Toque os cantos; ✓ fecha o polígono':V.tool==='check'?'Toque em cada item conferido (porta, luminária…) para marcar ✓ OK':'Desenhe com um dedo · ✋ para mover a planta');});
+ $('#pvCor').onclick=()=>{const old=$('#pvCores');if(old){old.remove();return;}const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';box.innerHTML=L.map(x=>'<button type="button" class="'+(x.color===V.cor?'sel':'')+'" data-cc="'+esc(x.color)+'"><i style="background:'+esc(x.color)+'"></i>'+esc(x.label)+'</button>').join('')+'<button type="button" class="ed" data-ed>✎ Editar legenda</button>';$('#pv').append(box);
+  box.querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{V.cor=b.dataset.cc;box.remove();barraMarcas(V);});box.querySelector('[data-ed]').onclick=()=>editarLegenda(V);};
  $('#pvDesf').onclick=()=>{const m=minhas().filter(x=>x.p===V.p.id&&!x.del);const u=m.at(-1);if(!u)return avisoPv('Nenhuma marcação sua para desfazer.');apagarMinha(V,u.annId);};
+ $('#pvPB').onclick=()=>{const n=!ls.get('lboCampoPB',false);ls.set('lboCampoPB',n);$('#pvIn')?.classList.toggle('pb',n);barraMarcas(V);avisoPv(n?'Planta em preto e branco · as marcações continuam coloridas':'Planta colorida');};
  const f=$('#pvFecha');if(f)f.onclick=()=>{const a=V.poli;V.poli=null;if(a&&a.points.length>=3)salvarMarca(V,a);barraMarcas(V);};
  if(V.ov)V.ov.classList.toggle('ativo',V.tool!=='pan');}
 let avisoT=0;function avisoPv(t){let e=$('#pvAv');if(!e){e=document.createElement('div');e.id='pvAv';e.className='pv-aviso';$('#pvA')?.append(e);}if(!e)return;e.textContent=t;e.hidden=false;clearTimeout(avisoT);avisoT=setTimeout(()=>{e.hidden=true;},2600);}
@@ -339,6 +389,7 @@ function desenhaMarca(ctx,a,w,h,z,V){if(!a)return;ctx.save();ctx.globalAlpha=a.o
    ctx.globalAlpha=a.opacity??1;ctx.strokeStyle=cor;fz();ctx.stroke();if(a._aberto)for(const q of pts){ctx.beginPath();ctx.arc(...P(q),5,0,Math.PI*2);ctx.fill();}}}
  else if(t==='cloud'){nuvemPath(ctx,Math.min(a.x1,a.x2)*w,Math.min(a.y1,a.y2)*h,Math.abs(a.x2-a.x1)*w,Math.abs(a.y2-a.y1)*h,Math.max(8,ctx.lineWidth*1.6));ctx.stroke();}
  else if(t==='point'){const r=Math.max(3,Math.min(14,+a.size||+a.width||6))*z;ctx.beginPath();ctx.arc(a.x*w,a.y*h,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,z);ctx.stroke();}
+ else if(t==='check'){const r=Math.max(Math.max(5,Math.min(22,+a.size||9))*z,(+a.size||9)*.8*Math.min(window.devicePixelRatio||1,3)),cx=a.x*w,cy=a.y*h;ctx.globalAlpha=Math.max(.75,a.opacity??1);ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,z*1.2);ctx.stroke();ctx.lineWidth=Math.max(1.6,r*.26);ctx.beginPath();ctx.moveTo(cx-r*.45,cy+r*.02);ctx.lineTo(cx-r*.1,cy+r*.36);ctx.lineTo(cx+r*.48,cy-r*.34);ctx.stroke();}
  else if(t==='text'){ctx.font='700 '+Math.max(8,(+a.fontSize||14)*z)+'px Arial';ctx.fillText(a.text||'',a.x*w,a.y*h);}
  else if(t==='postit'){const x=(a.x||0)*w,y=(a.y||0)*h,ww=Math.max(90,(+a.w||.18)*w),hh=Math.max(62,(+a.h||.12)*h);ctx.globalAlpha=Math.max(.72,Math.min(.96,a.opacity??.9));ctx.fillRect(x,y,ww,hh);ctx.globalAlpha=1;ctx.fillStyle='#2f2a16';const f=Math.max(10,(+a.fontSize||14)*z);ctx.font='600 '+f+'px Arial';
   const mx=Math.max(10,Math.floor(ww/(f*.58)));let ln='';const ls_=[];String(a.text||'').split(/\s+/).forEach(p=>{const t2=(ln+' '+p).trim();if(t2.length>mx&&ln){ls_.push(ln);ln=p;}else ln=t2;});if(ln)ls_.push(ln);ls_.slice(0,5).forEach((l,i)=>ctx.fillText(l,x+10*z,y+f+8*z+i*f*1.18));}
@@ -347,19 +398,45 @@ function desenhaMarca(ctx,a,w,h,z,V){if(!a)return;ctx.save();ctx.globalAlpha=a.o
   it.forEach((q,i)=>{const yy=y+pad+th+i*rh+f*.12,b=Math.max(8*z,f*.82);ctx.fillStyle=(q.colors&&q.colors[0])||q.color||'#64748b';ctx.fillRect(x+pad,yy,b,b);ctx.fillStyle='#26384d';ctx.font='600 '+f*.92+'px Arial';ctx.fillText(q.label||'',x+pad+b+f*.7,yy+b*.82);});}
  if(a._minha&&V){ctx.globalAlpha=1;ctx.setLineDash([4,4]);ctx.lineWidth=1;ctx.strokeStyle='#0ea5e9';const bb=caixa(a);if(bb)ctx.strokeRect(bb[0]*w-4,bb[1]*h-4,(bb[2]-bb[0])*w+8,(bb[3]-bb[1])*h+8);}
  ctx.restore();}
-function caixa(a){let xs=[],ys=[];if(a.points){xs=a.points.map(q=>q.x);ys=a.points.map(q=>q.y);}else if(a.x1!=null){xs=[a.x1,a.x2];ys=[a.y1,a.y2];}else if(a.x!=null){xs=[a.x,a.x+(a.type==='postit'?(+a.w||.18):.03)];ys=[a.y-(a.type==='text'?.03:0),a.y+(a.type==='postit'?(+a.h||.12):.02)];}if(!xs.length)return null;return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}
+function caixa(a){if(a.type==='check'||a.type==='point')return [a.x-.012,a.y-.012,a.x+.012,a.y+.012];let xs=[],ys=[];if(a.points){xs=a.points.map(q=>q.x);ys=a.points.map(q=>q.y);}else if(a.x1!=null){xs=[a.x1,a.x2];ys=[a.y1,a.y2];}else if(a.x!=null){xs=[a.x,a.x+(a.type==='postit'?(+a.w||.18):.03)];ys=[a.y-(a.type==='text'?.03:0),a.y+(a.type==='postit'?(+a.h||.12):.02)];}if(!xs.length)return null;return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];}
 function eventosMarcas(V,ov){const pt=e=>{const r=ov.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
  ov.classList.toggle('ativo',V.tool&&V.tool!=='pan');
  ov.addEventListener('pointerdown',e=>{if(!V.tool||V.tool==='pan')return;e.preventDefault();const q=pt(e),t=V.tool,base={type:t,page:V.pg,color:V.cor,opacity:.9,width:3};
   if(t==='eraser'){const alvo=marcasDaPagina(V).reverse().find(a=>(a._minha||a.campo?.autor===S?.user?.email)&&(b=>b&&q.x>=b[0]-.02&&q.x<=b[2]+.02&&q.y>=b[1]-.02&&q.y<=b[3]+.02)(caixa(a)));if(!alvo)return avisoPv('Toque numa marcação feita por você.');apagarMinha(V,alvo.id,alvo._minha?null:alvo);return;}
-  if(t==='point')return salvarMarca(V,{...base,x:q.x,y:q.y,size:6});
-  if(t==='text'||t==='postit'){const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
+  if(['point','check','text','postit'].includes(t)){V.toque={t,q,base};return;}
+  if(false){const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
   if(t==='polygon'){V.poli=V.poli||{...base,opacity:.9,points:[]};V.poli.points.push(q);desenharMarcas(V);if(V.poli.points.length===3)barraMarcas(V);return;}
   try{ov.setPointerCapture(e.pointerId);}catch(x){}
   V.risco=t==='pen'||t==='highlight'?{...base,opacity:t==='highlight'?.42:.9,width:t==='highlight'?14:3,points:[q]}:{...base,width:t==='arrow'?3:3,x1:q.x,y1:q.y,x2:q.x,y2:q.y};desenharMarcas(V);});
  ov.addEventListener('pointermove',e=>{const r=V.risco;if(!r)return;e.preventDefault();const q=pt(e);if(r.points){const u=r.points.at(-1);if(Math.hypot(q.x-u.x,q.y-u.y)>.002)r.points.push(q);}else{r.x2=q.x;r.y2=q.y;}desenharMarcas(V);});
- const fim=()=>{const r=V.risco;V.risco=null;if(!r)return;const ok=r.points?r.points.length>=2:Math.hypot(r.x2-r.x1,r.y2-r.y1)>.006;if(!ok){desenharMarcas(V);return;}salvarMarca(V,r);};
+ const fim=()=>{const tq=V.toque;V.toque=null;if(tq&&!V.longo){const {t,q,base}=tq;
+   if(t==='point')return salvarMarca(V,{...base,x:q.x,y:q.y,size:6});if(t==='check')return salvarMarca(V,{...base,opacity:1,width:2,x:q.x,y:q.y,size:9});
+   const tx=prompt(t==='text'?'Texto na planta:':'Texto do post-it:');if(!tx||!tx.trim())return;return salvarMarca(V,t==='text'?{...base,x:q.x,y:q.y,text:tx.trim().slice(0,200),fontSize:14,width:2}:{...base,x:Math.min(.82,q.x),y:Math.min(.86,q.y),w:.18,h:.12,text:tx.trim().slice(0,300),fontSize:14,opacity:.9});}
+  const r=V.risco;V.risco=null;if(!r)return;if(V.longo){desenharMarcas(V);return;}const ok=r.points?r.points.length>=2:Math.hypot(r.x2-r.x1,r.y2-r.y1)>.006;if(!ok){desenharMarcas(V);return;}salvarMarca(V,r);};
  ov.addEventListener('pointerup',fim);ov.addEventListener('pointercancel',()=>{V.risco=null;desenharMarcas(V);});}
+// V29.8.4: tocar e segurar sobre uma marcação abre Editar / Apagar (em qualquer ferramenta)
+function segurarParaEditar(V){const A=$('#pvA');let tm=0,ini=null;const parar=()=>{clearTimeout(tm);tm=0;};
+ A.addEventListener('pointerdown',e=>{parar();V.longo=false;if(!e.isPrimary)return;ini={x:e.clientX,y:e.clientY};tm=setTimeout(()=>{tm=0;const ov=V.ov;if(!ov||PV!==V)return;const r=ov.getBoundingClientRect(),q={x:(ini.x-r.left)/r.width,y:(ini.y-r.top)/r.height};
+   const alvo=marcasDaPagina(V).reverse().find(a=>a.type!=='legendbox'&&(b=>b&&q.x>=b[0]-.02&&q.x<=b[2]+.02&&q.y>=b[1]-.02&&q.y<=b[3]+.02)(caixa(a)));if(!alvo)return;
+   V.longo=true;V.risco=null;V.toque=null;desenharMarcas(V);try{navigator.vibrate?.(30);}catch(x){}menuMarca(V,alvo);},550);},true);
+ A.addEventListener('pointermove',e=>{if(tm&&ini&&Math.hypot(e.clientX-ini.x,e.clientY-ini.y)>10)parar();},true);
+ ['pointerup','pointercancel'].forEach(k=>A.addEventListener(k,parar,true));A.addEventListener('touchstart',e=>{if(e.touches.length>1)parar();},{passive:true});
+ A.addEventListener('contextmenu',e=>e.preventDefault());}
+const NOME_T={pen:'Desenho livre',highlight:'Marca-texto',line:'Linha',arrow:'Seta',rect:'Retângulo',square:'Quadrado',circle:'Círculo',triangle:'Triângulo',cloud:'Nuvem',polygon:'Polígono',point:'Ponto',check:'✓ OK',text:'Texto',postit:'Post-it'};
+function menuMarca(V,a){$('#pvCores')?.remove();const minha=!!(a._minha||a.campo?.autor===S?.user?.email),L=legendaV(V);let cor=a.color,tam=+a.size||9;
+ const box=document.createElement('div');box.className='pv-cores';box.id='pvCores';$('#pv').append(box);
+ const sv=(a.services||[]).map(x=>x.label).join(' + ')||L.find(x=>x.color===a.color)?.label||'';
+ if(!minha){box.innerHTML='<h4>'+esc(NOME_T[a.type]||'Marcação')+'</h4><p style="margin:0 8px 10px;color:var(--mut);font-size:13px">'+(sv?'Legenda: <b style="color:#fff">'+esc(sv)+'</b><br>':'')+'Esta marcação foi feita '+(a.campo?.autor?'por '+esc(a.campo.autor):'no programa')+'. Só quem fez pode editar.</p><div class="pv-leg-ac"><button type="button" data-lx>Fechar</button></div>';box.querySelector('[data-lx]').onclick=()=>box.remove();return;}
+ const txt=['text','postit'].includes(a.type),tamOk=['check','point'].includes(a.type);
+ box.innerHTML='<h4>Editar '+esc(NOME_T[a.type]||'marcação')+'</h4>'+L.map(x=>'<button type="button" data-ec="'+esc(x.color)+'" class="'+(x.color===cor?'sel':'')+'"><i style="background:'+esc(x.color)+'"></i>'+esc(x.label)+'</button>').join('')
+  +(txt?'<div class="pv-leg-row"><input type="text" data-et maxlength="300" value="'+esc(a.text||'')+'" placeholder="Texto"></div>':'')
+  +(tamOk?'<div class="pv-leg-row"><span style="font-size:13px;color:var(--mut)">Tamanho</span><input type="range" data-es min="5" max="22" value="'+tam+'" style="flex:1"></div>':'')
+  +'<div class="pv-leg-ac"><button type="button" data-ea style="color:#fca5a5">Apagar</button><button type="button" data-lx>Cancelar</button><button type="button" class="pri" data-ok>Salvar</button></div>';
+ box.querySelectorAll('[data-ec]').forEach(b=>b.onclick=()=>{cor=b.dataset.ec;box.querySelectorAll('[data-ec]').forEach(x=>x.classList.toggle('sel',x===b));});
+ box.querySelector('[data-lx]').onclick=()=>box.remove();
+ box.querySelector('[data-ea]').onclick=()=>{box.remove();apagarMinha(V,a.id,a._minha?null:a);};
+ box.querySelector('[data-ok]').onclick=()=>{const {id,_minha,campo,services,...b}=a;const novo={...b,color:cor};if(txt){const t=box.querySelector('[data-et]').value.trim();if(!t)return avisoPv('Escreva o texto ou use Apagar.');novo.text=t.slice(0,a.type==='text'?200:300);}
+  if(tamOk)novo.size=+box.querySelector('[data-es]').value;box.remove();if(JSON.stringify(novo)===JSON.stringify(b))return;apagarMinha(V,a.id,a._minha?null:a);salvarMarca(V,novo);avisoPv('Marcação alterada · vai para o programa');};}
 function reduzirPts(pts,max){if(pts.length<=max)return pts;const st=pts.length/max,out=[];for(let i=0;i<max;i++)out.push(pts[Math.floor(i*st)]);out.push(pts.at(-1));return out;}
 function salvarMarca(V,a0){const local=Date.now(),annId='campo_c'+String(S?.user?.id||'').slice(0,8)+'_'+local;const lg=legendaV(V).find(x=>x.color===a0.color);
  const a=JSON.parse(JSON.stringify({...a0,points:a0.points?reduzirPts(a0.points,400):undefined,services:lg?[{label:lg.label,color:lg.color}]:undefined},(k,v)=>typeof v==='number'?Math.round(v*1e4)/1e4:v));
