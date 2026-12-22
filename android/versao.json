@@ -1,7 +1,7 @@
 {
- "versao": "29.8.4",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.4/LBO_Campo_29.8.4.apk",
+ "versao": "29.8.5",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.5/LBO_Campo_29.8.5.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-22T14:50:56.516Z",
- "notas": "Plantas no celular com ferramentas na lateral, ícones novos, ✓ OK de conferência, preto e branco, editar legenda e segurar para editar"
+ "data": "2026-12-22T20:34:53.634Z",
+ "notas": "Cópias diárias das obras, telas da obra no novo visual, diário e pendências pelo celular, painel comercial, proposta vira projeto, previsão de caixa e zoom com Ctrl+rodinha"
 }
