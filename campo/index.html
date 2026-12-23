@@ -407,7 +407,11 @@ let avisoT=0;function avisoPv(t){let e=$('#pvAv');if(!e){e=document.createElemen
 function marcasDaPagina(V){const pg=String(V.pg),pub=(V.marc?.ann?.[pg]||[]).slice(),ids=new Set(pub.map(a=>a.id)),apag=new Set(minhas().filter(x=>x.del).map(x=>x.del));
  const meu=minhas().filter(x=>!x.del&&x.p===V.p.id&&String(x.pg)===pg&&!ids.has(x.annId)).map(x=>({...x.a,id:x.annId,_minha:1}));return [...pub.filter(a=>!apag.has(a.id)),...meu];}
 function desenharMarcas(V){const ov=V.ov;if(!ov||PV!==V)return;const ctx=ov.getContext('2d');ctx.clearRect(0,0,ov.width,ov.height);const z=V.esc||1,L=legendaV(V);
- for(const a of marcasDaPagina(V))desenhaMarca(ctx,a,ov.width,ov.height,z,V);if(V.risco)desenhaMarca(ctx,V.risco,ov.width,ov.height,z,V);if(V.poli)desenhaMarca(ctx,{...V.poli,type:'polygon',_aberto:1},ov.width,ov.height,z,V);}
+ for(const a of marcasDaPagina(V))desenhaMarca(ctx,a,ov.width,ov.height,z,V);
+ // V29.8.8: pendências do Supervisor nesta planta — ! vermelho em aberto, ✓ verde quando resolvida no programa
+ for(const q of (V.marc?.pend||[]))if(String(q.pg)===String(V.pg)){const r=Math.max(9,11*Math.min(window.devicePixelRatio||1,3)),cx=q.x*ov.width+r*1.6,cy=q.y*ov.height-r*1.6;ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fillStyle=q.st==='ok'?'#16a34a':q.st==='tr'?'#f59e0b':'#dc2626';ctx.fill();ctx.lineWidth=Math.max(1.5,r*.18);ctx.strokeStyle='#fff';ctx.stroke();
+  if(q.st==='ok'){ctx.lineWidth=Math.max(2,r*.28);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(cx-r*.45,cy+r*.02);ctx.lineTo(cx-r*.1,cy+r*.36);ctx.lineTo(cx+r*.48,cy-r*.34);ctx.stroke();}
+  else{ctx.fillStyle='#fff';ctx.font='900 '+Math.round(r*1.3)+'px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(q.st==='tr'?'…':'!',cx,cy+r*.05);}ctx.restore();}if(V.risco)desenhaMarca(ctx,V.risco,ov.width,ov.height,z,V);if(V.poli)desenhaMarca(ctx,{...V.poli,type:'polygon',_aberto:1},ov.width,ov.height,z,V);}
 function nuvemPath(ctx,x,y,w,h,r){const ww=Math.max(6,w),hh=Math.max(6,h),rr=Math.max(6,Math.min(22,r||Math.min(ww,hh)/6)),top=Math.max(2,Math.round(ww/(rr*1.6))),side=Math.max(2,Math.round(hh/(rr*1.6)));ctx.beginPath();ctx.moveTo(x,y);
  for(let i=0;i<top;i++)ctx.quadraticCurveTo(x+(i+.5)*ww/top,y-rr,x+(i+1)*ww/top,y);for(let i=0;i<side;i++)ctx.quadraticCurveTo(x+ww+rr,y+(i+.5)*hh/side,x+ww,y+(i+1)*hh/side);
  for(let i=0;i<top;i++)ctx.quadraticCurveTo(x+ww-(i+.5)*ww/top,y+hh+rr,x+ww-(i+1)*ww/top,y+hh);for(let i=0;i<side;i++)ctx.quadraticCurveTo(x-rr,y+hh-(i+.5)*hh/side,x,y+hh-(i+1)*hh/side);}
