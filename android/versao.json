@@ -1,7 +1,7 @@
 {
- "versao": "29.8.12",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.12/LBO_Campo_29.8.12.apk",
+ "versao": "29.8.15",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.15/LBO_Campo_29.8.15.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-24T16:23:36.250Z",
- "notas": "Formas de pagamento padrão em Configurações, lembrete de proposta parada, contrato da proposta aprovada, resumo semanal no Portal do cliente e publicação mais rápida"
+ "data": "2026-12-24T19:05:25.285Z",
+ "notas": "Horas por projeto com cronômetro, lucro por projeto, cobrança com PIX, nome de quem criou o projeto nos cards e rolagem corrigida em telas pequenas"
 }
