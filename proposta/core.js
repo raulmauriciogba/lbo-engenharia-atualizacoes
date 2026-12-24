@@ -31,6 +31,8 @@
   out.priceItems=(v.priceItems||[]).map(x=>({label:String(x?.label||'').trim().slice(0,120),cents:Math.round(Number(x?.cents))})).filter(x=>x.label);if(out.priceItems.some(x=>!Number.isSafeInteger(x.cents)||x.cents<0||x.cents>1e12))throw Error('Valor por disciplina inválido.');
   if(out.priceMode==='disciplinas'){if(!out.priceItems.length)out.priceMode='global';else{const soma=out.priceItems.reduce((a,x)=>a+x.cents,0);if(soma!==out.priceCents)throw Error('A soma dos valores por disciplina ('+money(soma)+') difere dos honorários totais ('+money(out.priceCents)+').');}}
   if(v.honorCalc&&typeof v.honorCalc==='object'&&!Array.isArray(v.honorCalc)){const t=JSON.stringify(v.honorCalc);if(t.length>30000)throw Error('Cálculo de honorários muito grande.');out.honorCalc=JSON.parse(t);}}
+ // V29.9.0: formas de pagamento oferecidas na proposta online e a escolhida pelo cliente (deixa de valer se o valor for mudado depois)
+ if(v.kind==='proposal'){const fs=normalizarFormas(v.payOptions,true);if(Object.keys(fs).length)out.payOptions=fs;const e=v.payChosen;if(e&&typeof e==='object'&&formaDe(e.id)&&Number(e.cents)===out.priceCents)out.payChosen={id:e.id,nome:String(e.nome||'').slice(0,120),n:Math.max(1,Math.min(24,Math.round(Number(e.n)||1))),cents:out.priceCents,por:String(e.por||'').slice(0,120),em:String(e.em||'').slice(0,40)};}
  if(JSON.stringify(out).length>200000)throw Error('Documento muito grande.');return out;
  }
 
@@ -73,6 +75,50 @@
  function mensaisIguais(n){n=Math.max(1,Math.min(24,Math.round(Number(n)||1)));const b=Math.floor(10000/n)/100;return Array.from({length:n},(_,i)=>({label:'Parcela '+(i+1)+'/'+n,pct:i===n-1?Math.round((100-b*(n-1))*100)/100:b,days:i*30}));}
  const date=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')?s.split('-').reverse().join('/'):'Não informado';
  const money=c=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format((c||0)/100);
+ // ---------- V29.9.0: formas de pagamento que o cliente escolhe na proposta online ----------
+ // Catálogo do LBO: cada escritório liga as suas e ajusta desconto, entrada, quantidade de parcelas e acréscimo (Configurações ou antes de publicar).
+ // campos: d = desconto %, e = entrada %, m = até quantas parcelas, s = sem acréscimo até, a = acréscimo % no total acima disso, i = intervalo em dias
+ const FORMAS=[
+  {id:'pix_avista',g:'À vista',nome:'PIX à vista',campos:'d',def:{d:0}},{id:'ted_avista',g:'À vista',nome:'Transferência (TED) à vista',campos:'d',def:{d:0}},{id:'boleto_avista',g:'À vista',nome:'Boleto à vista',campos:'d',def:{d:0}},
+  {id:'debito',g:'À vista',nome:'Cartão de débito',campos:'d',def:{d:0}},{id:'dinheiro',g:'À vista',nome:'Dinheiro',campos:'d',def:{d:0}},
+  {id:'credito',g:'Cartão',nome:'Cartão de crédito',campos:'msa',def:{m:12,s:3,a:0},pri:30},{id:'link',g:'Cartão',nome:'Link de pagamento (cartão à distância)',campos:'msa',def:{m:12,s:1,a:0},pri:30},
+  {id:'pix_parc',g:'Parcelado',nome:'PIX parcelado',campos:'msai',min:2,def:{m:6,s:6,a:0,i:30}},{id:'boleto_parc',g:'Parcelado',nome:'Boleto parcelado',campos:'msai',min:2,def:{m:6,s:6,a:0,i:30}},
+  {id:'ted_parc',g:'Parcelado',nome:'Transferência parcelada',campos:'msai',min:2,def:{m:6,s:6,a:0,i:30}},{id:'cheque_parc',g:'Parcelado',nome:'Cheques pré-datados',campos:'msai',min:2,def:{m:4,s:4,a:0,i:30}},
+  {id:'quinzenal',g:'Parcelado',nome:'Parcelas quinzenais',campos:'msa',min:2,def:{m:6,s:6,a:0,i:15}},
+  {id:'entrada_parc',g:'Com entrada',nome:'Entrada + parcelas',campos:'emsai',def:{e:30,m:5,s:5,a:0,i:30}},{id:'entrada_entrega',g:'Com entrada',nome:'Entrada + saldo na entrega',campos:'ed',tipo:'entrega',def:{e:50,d:0}},
+  {id:'entrada_etapas',g:'Com entrada',nome:'Entrada + saldo por etapa entregue',campos:'ed',tipo:'etapas',def:{e:30,d:0}},
+  {id:'etapas',g:'Pela entrega',nome:'Por etapa entregue',campos:'d',tipo:'etapas',def:{d:0}},{id:'entrega',g:'Pela entrega',nome:'Tudo na entrega dos projetos',campos:'d',tipo:'entrega',def:{d:0}},
+  {id:'financiamento',g:'Outras',nome:'Financiamento bancário',campos:'d',pri:30,def:{d:0}},{id:'proposta',g:'Outras',nome:'Condição descrita na proposta',campos:'',tipo:'proposta',def:{}},
+  ...['1','2','3'].map(n=>({id:'outra'+n,g:'Outras',nome:'',livre:true,campos:'demsai',def:{d:0,e:0,m:1,s:24,a:0,i:30}}))];
+ const LIM={d:[0,90],e:[1,95],m:[1,23],s:[1,24],a:[0,200],i:[1,365]};
+ const formaDe=id=>FORMAS.find(f=>f.id===id);
+ // só o que é conhecido, dentro dos limites; {id:{on,d,e,m,s,a,i,nome}}
+ function normalizarFormas(v,soLigadas){const out={};if(!v||typeof v!=='object'||Array.isArray(v))return out;for(const f of FORMAS){const x=v[f.id];if(!x||typeof x!=='object')continue;const r={on:x.on===true};if(soLigadas&&!r.on)continue;
+   for(const k of f.campos){const [a,b]=f.livre&&k==='e'?[0,95]:LIM[k];let n=Number(String(x[k]??f.def[k]).replace(',','.'));if(!Number.isFinite(n))n=f.def[k];n=Math.max(a,Math.min(b,n));r[k]=/[da]/.test(k)?Math.round(n*100)/100:Math.round(n);}
+   if(f.livre){r.nome=String(x.nome||'').trim().slice(0,80);if(r.on&&!r.nome)r.on=false;if(soLigadas&&!r.on)continue;}if(f.min&&r.m<f.min)r.m=f.min;out[f.id]=r;}return out;}
+ const nomeForma=(id,c)=>formaDe(id)?.livre?(c?.nome||'Outra forma'):formaDe(id)?.nome||id;
+ function dividir(total,n){const b=Math.floor(total/n);return Array.from({length:n},(_,i)=>i===n-1?total-b*(n-1):b);}
+ // calcula uma forma para esta proposta: valor final e as parcelas (que fecham no centavo); null = não se aplica
+ function calcForma(d,id,cfg,n){const f=formaDe(id),P=Number(d?.priceCents)||0;if(!f||!(P>0))return null;const c={...f.def,...(cfg||{})};
+  if(f.tipo==='proposta'){if(!d.installments?.length)return null;const ps=parcelas(d).map(p=>({label:p.label,days:p.days,cents:p.cents}));return {id,nome:f.nome,n:ps.length,min:ps.length,max:ps.length,cents:P,desconto:0,acrescimo:0,parcelas:ps};}
+  const tem=k=>f.campos.includes(k),min=f.min||1,max=tem('m')?Math.max(min,c.m):1;n=tem('m')?Math.max(min,Math.min(max,Math.round(Number(n)||min))):1;
+  const ent=tem('e')?Number(c.e)||0:0,desc=tem('d')&&(!f.livre||n===1&&!ent)?Number(c.d)||0:0,acr=tem('a')&&n>c.s?Number(c.a)||0:0,total=Math.round(P*(1-desc/100)*(1+acr/100)),E=Math.round(total*ent/100),resto=total-E,ps=[];
+  if(ent)ps.push({label:'Entrada',days:0,cents:E});const prazo=Math.max(1,Number(d.deadlineDays)||30);
+  if(f.tipo==='entrega')ps.push({label:ent?'Saldo na entrega':'Na entrega dos projetos',days:prazo,cents:resto});
+  else if(f.tipo==='etapas'){const it=d.schedule?.itens||[];if(it.length<2||it.length>23)return null;const cr=cronograma(it),vs=cr.map(l=>Number((d.priceItems||[]).find(x=>x.label===l.d)?.cents)||0),sv=vs.reduce((a,b)=>a+b,0),usa=vs.every(v=>v>0);let soma=0;
+   cr.forEach((l,i)=>{const v=i===cr.length-1?resto-soma:Math.floor(resto*(usa?vs[i]/sv:1/cr.length));soma+=v;ps.push({label:'Entrega: '+l.d,days:l.ate,cents:v});});}
+  else{const i=f.id==='quinzenal'?15:tem('i')?c.i:30,pri=ent?i:f.pri||0;dividir(resto,n).forEach((v,k)=>ps.push({label:n===1?(ent?'Saldo':'Pagamento único'):'Parcela '+(k+1)+'/'+n,days:pri+k*i,cents:v}));}
+  if(ps.some(p=>!(p.cents>0)))return null;return {id,nome:nomeForma(id,c),n,min,max,cents:total,desconto:desc,acrescimo:acr,parcelas:ps};}
+ // formas ligadas que valem para esta proposta
+ const formasDaProposta=(d,ops)=>Object.entries(normalizarFormas(ops,true)).map(([id,c])=>({id,cfg:c,calc:calcForma(d,id,c)})).filter(x=>x.calc);
+ // aceite: a escolha viaja no texto do evento ("Forma de pagamento: … [fp:id:n:centavos]"), sem mudar as regras do Firebase
+ const textoEscolha=c=>'Forma de pagamento: '+c.nome+(c.max>1?' em '+c.n+'x':'')+' — '+money(c.cents)+' [fp:'+c.id+':'+c.n+':'+c.cents+']';
+ function lerEscolha(t){const [l,...r]=String(t||'').split('\n'),m=/^Forma de pagamento: (.{1,200}) \[fp:([a-z_0-9]{1,30}):(\d{1,2}):(\d{1,13})\]$/.exec(l);return m&&formaDe(m[2])?{texto:m[1],id:m[2],n:Number(m[3]),cents:Number(m[4]),obs:r.join('\n').trim()}:{obs:String(t||'')};}
+ // aplica a escolha: valor, valor por disciplina e parcelas passam a ser os da forma escolhida (o que havia antes fica guardado)
+ function aplicarForma(d,id,n,quem){const c=calcForma(d,id,(d.payOptions||{})[id],n);if(!c)throw Error('Esta forma de pagamento não vale mais para a proposta.');const out={...d,priceCents:c.cents,installments:c.parcelas.map(p=>({...p,tipo:'valor'}))};
+  if(porDisc(d)){let s=0;out.priceItems=d.priceItems.map((x,i)=>{const v=i===d.priceItems.length-1?c.cents-s:Math.floor(x.cents*c.cents/d.priceCents);s+=v;return {...x,cents:v};});}
+  out.payment='Forma escolhida pelo cliente: '+c.nome+(c.max>1?' em '+c.n+'x':'')+(c.desconto?' (desconto de '+String(c.desconto).replace('.',',')+'%)':c.acrescimo?' (acréscimo de '+String(c.acrescimo).replace('.',',')+'%)':'')+'.';
+  out.payChosen={id:c.id,nome:c.nome,n:c.n,cents:c.cents,por:String(quem?.nome||'').slice(0,120),em:String(quem?.em||'').slice(0,40)};return out;}
  // ---------- V29.7.101: proposta/ata/aditivo em layout moderno; proposta com a composição do valor (como na calculadora de honorários) ----------
  const HON=()=>{try{if(typeof globalThis!=='undefined'&&globalThis.LBOHonorarios)return globalThis.LBOHonorarios;if(typeof require==='function')return require('./honorarios.js');}catch(e){}return null;};
  const num2=v=>(Number(v)||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -184,5 +230,5 @@
   const core=X+'<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+x(d.title)+'</dc:title><dc:creator>'+x(ctx.company?.name||'LBO Engenharia')+'</dc:creator><dc:language>pt-BR</dc:language></cp:coreProperties>';
   const files=[{name:'[Content_Types].xml',data:tipos},{name:'_rels/.rels',data:rels},{name:'docProps/core.xml',data:core},{name:'word/document.xml',data:doc},{name:'word/styles.xml',data:estilos},{name:'word/footer1.xml',data:rodape},{name:'word/_rels/document.xml.rels',data:docRels}];
   if(logo)files.push({name:'word/media/logo.'+logo.ext,data:logo.bytes});return files;}
- return {sanitize,body,print,css,esc,money,date,docx,parcelas,conferirParcelas,presetParcelas,mensaisIguais,prazoTotal,cronograma,fasesPrazo,MODELOS,textoModelos};
+ return {FORMAS,normalizarFormas,calcForma,formasDaProposta,textoEscolha,composicao,lerEscolha,aplicarForma,nomeForma,sanitize,body,print,css,esc,money,date,docx,parcelas,conferirParcelas,presetParcelas,mensaisIguais,prazoTotal,cronograma,fasesPrazo,MODELOS,textoModelos};
 });
