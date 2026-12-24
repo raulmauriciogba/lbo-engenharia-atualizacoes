@@ -6,6 +6,7 @@
    - Colaborador: lê os projetos liberados para ele (lbo_projetos_conteudo) e registra o andamento das etapas — o responsável
      recebe no programa, como já acontece hoje.
    - Conversa: lbo_projeto_msgs (a mesma do programa). Ponto: lbo_escritorio_ponto (entrada e saída pela hora do servidor).
+   Horas nos projetos (V29.9.0): campo/horas.js.
    Sem financeiro no celular. */
 (function(){'use strict';
  if(window.__lboEscCelular)return;window.__lboEscCelular=true;
@@ -71,7 +72,7 @@
     st.aviso=grants.length?'':'Nenhum projeto liberado para você ainda. O Proprietário ou o Gestor libera em Equipe › Projetos permitidos.';}
    d.projetos.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
    st.dados=d;st.erro='';ls.set(K('dados_'+e),d);
-   recentes().catch(()=>{});}
+   recentes().catch(()=>{});window.lboHorasCel?.carregar();}
   catch(x){st.erro=x.message;const c=ls.get(K('dados_'+e),null);if(c){st.dados=c;st.erro='Sem conexão: mostrando os dados salvos em '+new Date(c.em).toLocaleString('pt-BR')+'.';}}
   finally{st.carregando=false;desenhar();}}
  // ---------- conversas: mensagens dos últimos dias (para o número de novas) ----------
@@ -83,12 +84,14 @@
  const totalNovas=()=>(st.dados?.projetos||[]).reduce((n,p)=>n+novas(p.id),0);
  // ---------- gravações ----------
  const chaveDe=id=>{id=String(id||'');if(/^[\w-]{1,200}$/.test(id))return id;let h=0;for(const c of id)h=(Math.imul(h,31)+c.charCodeAt(0))|0;return 'h'+(h>>>0).toString(36)+'-'+id.replace(/[^\w-]/g,'').slice(0,60);};
+ // contador do escritório: avisa os computadores que há novidade
+ const metaVersao=(e,nome,agora)=>({update:{name:nomeDoc('lbo_escritorio_registros/'+e+'_meta_versao'),fields:fv({escritorio_id:e,tipo:'meta',chave:'versao',reg_id:'versao',dados:'',por_id:S.user.id,por_nome:nome,dia:'',atualizado_em:agora}).mapValue.fields},updateMask:{fieldPaths:['escritorio_id','tipo','chave','reg_id','dados','por_id','por_nome','dia','atualizado_em']},updateTransforms:[{fieldPath:'seq',increment:{integerValue:'1'}}]});
  // Proprietário/Gestor: grava o registro como o programa (versão-base + contador do escritório); se alguém gravou antes, relê e aplica de novo
  async function gravarRegistro(tipo,regId,alterar){const e=st.esc.e,uid=S.user.id,chave=chaveDe(regId),path='lbo_escritorio_registros/'+e+'_'+tipo+'_'+chave;
   for(let tent=0;tent<2;tent++){const atual=await lerDoc(path);if(!atual||atual.apagado)throw Error('Este registro não existe mais no escritório. Atualize a tela.');
    const o=JSON.parse(atual.dados);alterar(o);const agora=new Date().toISOString(),nome=st.dados?.eu?.nome||S.user.email;
    const w=[{update:{name:nomeDoc(path),fields:fv({escritorio_id:e,tipo,chave,reg_id:String(atual.reg_id||regId).slice(0,250),dados:JSON.stringify(o),versao:(Number(atual.versao)||0)+1,atualizado_em:agora,dia:agora.slice(0,10),por_id:uid,por_nome:nome,apagado:false}).mapValue.fields},currentDocument:{updateTime:atual.__ut}},
-    {update:{name:nomeDoc('lbo_escritorio_registros/'+e+'_meta_versao'),fields:fv({escritorio_id:e,tipo:'meta',chave:'versao',reg_id:'versao',dados:'',por_id:uid,por_nome:nome,dia:'',atualizado_em:agora}).mapValue.fields},updateMask:{fieldPaths:['escritorio_id','tipo','chave','reg_id','dados','por_id','por_nome','dia','atualizado_em']},updateTransforms:[{fieldPath:'seq',increment:{integerValue:'1'}}]}];
+    metaVersao(e,nome,agora)];
    try{await commit(w);return o;}catch(x){if(tent===0&&(x.status===400||x.status===409||/FAILED_PRECONDITION/.test(x.code||x.message)))continue;throw x;}}}
  function aplicaEtapa(s,status){if(status==='Concluído'&&s.status!=='Concluído'){if(!s.plannedEndDate)s.plannedEndDate=s.endDate||'';s.endDate=hojeISO();s.completedAt=hojeISO();}
   else if(status!=='Concluído'&&s.status==='Concluído'){s.endDate=s.plannedEndDate||s.endDate;s.completedAt='';}s.status=status;}
@@ -188,7 +191,7 @@ body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-se
   if(!d&&st.carregando)corpo='<p class="m">Carregando o escritório…</p>';
   else if(!d)corpo=msg('e',st.erro||'Não foi possível carregar.')+'<button class="p" data-esc="atualizar">Tentar de novo</button>';
   else corpo=(st.erro?msg('w',st.erro):'')+(st.aviso?msg('w',st.aviso):'')+(st.carregando?'<p class="m">Atualizando…</p>':'')+({mesa:telaMesa,projetos:telaProjetos,conversas:telaConversas,ponto:telaPonto}[st.aba]||telaMesa)();
-  app.innerHTML=topo()+abas()+corpo;try{window.contaTopo?.();}catch(x){}if(st.aba==='ponto'&&d)carregarPonto();}
+  const digitando=document.activeElement?.hasAttribute?.('data-hr-o');app.innerHTML=topo()+abas()+corpo;if(digitando){const i=$('[data-hr-o]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}}try{window.contaTopo?.();}catch(x){}if(st.aba==='ponto'&&d)carregarPonto();}
  function itensMesa(todas){const d=st.dados,out=[];
   for(const p of d.projetos){for(const e of p.etapas)if(e.meu&&(todas||e.status!=='Concluído'))out.push({k:'Etapa',t:e.nome,sub:p.nome+(e.disciplina?' · '+e.disciplina:''),proj:p.nome,disc:e.disciplina||'',prazo:e.fim,st:e.status,pid:p.id,eid:e.id});
    for(const t of p.tarefas)if(t.meu&&(todas||t.status!=='Concluída'))out.push({k:'Tarefa',t:t.titulo,sub:p.nome,proj:p.nome,disc:'',prazo:t.prazo,st:t.status,pid:p.id,tid:t.id});}
@@ -205,7 +208,7 @@ body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-se
   const n={todas:it.length,atrasadas:it.filter(f.atrasadas).length,hoje:it.filter(f.hoje).length,semana:it.filter(f.semana).length,concluidas:todos.filter(x=>/Conclu/.test(x.st||'')).length};
   let fl=st.filtro||ls.get(K('filtro'),'todas');if(!FIL[fl])fl='todas';st.filtro=fl;
   const kp=(k,cls,ic,r,v,fil)=>'<button type="button" class="esc-kpi '+cls+(fil&&fl===fil?' on':'')+'" '+(fil?'data-filtro="'+fil+'"':'data-aba="conversas"')+'><span class="bo">'+ico(ic)+'</span><span><small>'+r+'</small><b>'+v+'</b></span></button>';
-  let html='<div class="esc-kpis">'+kp('a',n.atrasadas?'atr':'','alerta','Atrasadas',n.atrasadas,'atrasadas')+kp('h','','cal','Hoje',n.hoje,'hoje')+kp('s','sem','calg','Esta semana',n.semana,'semana')+kp('c','con','balao','Conversas pendentes',conv,'')+'</div>'
+  let html=(window.lboHorasCel?.painel()||'')+'<div class="esc-kpis">'+kp('a',n.atrasadas?'atr':'','alerta','Atrasadas',n.atrasadas,'atrasadas')+kp('h','','cal','Hoje',n.hoje,'hoje')+kp('s','sem','calg','Esta semana',n.semana,'semana')+kp('c','con','balao','Conversas pendentes',conv,'')+'</div>'
    +'<div class="esc-chips">'+Object.entries(FIL).map(([k,[r,ic]])=>'<button type="button" data-filtro="'+k+'" class="'+(fl===k?'on':'')+'">'+ico(ic)+r+(k==='concluidas'&&!n[k]?'':' ('+n[k]+')')+'</button>').join('')+'</div>';
   const sec=(r,sub,l)=>l.length?'<div class="esc-sec">'+r+' ('+l.length+')<small>'+sub+'</small></div>'+l.map(linhaItem).join(''):'';
   if(fl==='concluidas'){const l=todos.filter(x=>/Conclu/.test(x.st||''));return html+(l.length?sec('Concluídas','Etapas e tarefas já entregues.',l):'<div class="esc-vaz">Nada concluído ainda.</div>');}
@@ -221,7 +224,7 @@ body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-se
    return '<button type="button" class="esc-it" data-proj="'+esc(p.id)+'"><span class="tx"><b>'+esc(p.nome)+'</b><small>'+esc([p.codigo,p.cliente,p.status].filter(Boolean).join(' · '))+(tot?' · '+ok+'/'+tot+' etapas':'')+(n?' · 💬 '+n+' nova(s)':'')+'</small>'+(tot?'<div class="esc-prog"><i style="width:'+pc+'%"></i></div>':'')+'</span>›</button>';}).join('');}
  function telaProjeto(p){const grupos=new Map();for(const e of p.etapas){const k=e.disciplina||'Etapas';if(!grupos.has(k))grupos.set(k,[]);grupos.get(k).push(e);}
   const n=novas(p.id);
-  return '<button class="back" data-proj="">‹ Projetos</button><div class="card"><h2>'+esc(p.nome)+'</h2><p class="m">'+esc([p.codigo,p.cliente,p.status].filter(Boolean).join(' · '))+'</p><button class="p sec" data-chat="'+esc(p.id)+'">💬 Conversa do projeto'+(n?' ('+n+' nova'+(n>1?'s':'')+')':'')+'</button></div>'
+  return '<button class="back" data-proj="">‹ Projetos</button><div class="card"><h2>'+esc(p.nome)+'</h2><p class="m">'+esc([p.codigo,p.cliente,p.status].filter(Boolean).join(' · '))+'</p><button class="p sec" data-chat="'+esc(p.id)+'">💬 Conversa do projeto'+(n?' ('+n+' nova'+(n>1?'s':'')+')':'')+'</button></div>'+(p.vazio?'':window.lboHorasCel?.painelProjeto(p)||'')
    +[...grupos].map(([g,l])=>'<div class="esc-sec">'+esc(g)+'</div>'+l.map(e=>'<button type="button" class="esc-it" data-item="'+esc(JSON.stringify({pid:p.id,eid:e.id}))+'"><span class="tx"><b>'+esc(e.nome)+'</b><small>'+esc([e.inicio||e.fim?br(e.inicio)+' → '+br(e.fim):'',e.responsavel].filter(Boolean).join(' · '))+(e.nota?' · “'+esc(e.nota)+'”':'')+'</small></span>'+pill(e.status,e.fim)+'</button>').join('')).join('')
    +(p.tarefas.length?'<div class="esc-sec">Tarefas</div>'+p.tarefas.map(t=>'<button type="button" class="esc-it" data-item="'+esc(JSON.stringify({pid:p.id,tid:t.id}))+'"><span class="tx"><b>'+esc(t.titulo)+'</b><small>'+esc([t.responsavel||'Sem responsável',t.prazo?'até '+br(t.prazo):''].filter(Boolean).join(' · '))+'</small></span>'+pill(t.status,t.prazo)+'</button>').join(''):'')
    +(p.vazio?'<p class="m">O responsável ainda não publicou as etapas deste projeto. Elas aparecem quando ele abrir o projeto no LBO dele.</p>':'');}
@@ -294,5 +297,5 @@ body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-se
  if(typeof orig==='function'){window.mostrarObras=function(){st.tela='';const r=orig.apply(this,arguments);injetar();if(S&&!st.escs)garantirEscs().then(injetar);return r;};}
  new MutationObserver(()=>{if(st.tela==='esc'&&st.esc)ls.set(K('aba'),st.aba);}).observe(app,{childList:true});
  if(S)garantirEscs().then(injetar);
- window.lboEscCelular={st,carregar,abrir,escritorios,gravarRegistro,mudarEtapa,mudarTarefa,enviarMsg,mensagens,ponto,itensMesa,chaveDe};
+ window.lboEscCelular={st,carregar,abrir,escritorios,gravarRegistro,mudarEtapa,mudarTarefa,enviarMsg,mensagens,ponto,itensMesa,chaveDe,consultaN,commit,nomeDoc,metaVersao,desenhar,aviso};
 })();
