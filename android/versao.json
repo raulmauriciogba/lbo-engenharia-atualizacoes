@@ -1,7 +1,7 @@
 {
- "versao": "29.8.8",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.8/LBO_Campo_29.8.8.apk",
+ "versao": "29.8.9",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.9/LBO_Campo_29.8.9.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-23T03:04:29.070Z",
- "notas": "Tarefas da equipe na Minha Mesa, pendência resolvida vira ✓ verde no celular e relatório de conferências ✓ OK"
+ "data": "2026-12-24T02:54:02.935Z",
+ "notas": "Painel do dia, resumo semanal para o cliente, busca Ctrl+K, avisos no celular, forma de pagamento na proposta online e correções de segurança"
 }
