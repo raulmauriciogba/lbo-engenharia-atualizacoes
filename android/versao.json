@@ -1,7 +1,7 @@
 {
- "versao": "29.8.15",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.15/LBO_Campo_29.8.15.apk",
+ "versao": "29.8.16",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.16/LBO_Campo_29.8.16.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-24T19:05:25.285Z",
- "notas": "Horas por projeto com cronômetro, lucro por projeto, cobrança com PIX, nome de quem criou o projeto nos cards e rolagem corrigida em telas pequenas"
+ "data": "2026-12-24T20:49:52.471Z",
+ "notas": "Horas pelo celular, avisos de planta nova e comentário com o app fechado, abertura mais rápida, estilos organizados e módulo de alvenaria estrutural"
 }
