@@ -1,7 +1,7 @@
 {
- "versao": "29.8.23",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.23/LBO_Campo_29.8.23.apk",
+ "versao": "29.9.0",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.0/LBO_Campo_29.9.0.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-25T19:42:46.119Z",
- "notas": "Compras por serviço do orçamento, telas novas de medição, acompanhamento, qualidade, segurança, checklist e Linha de Balanço, e botão de tema claro/escuro"
+ "data": "2026-12-25T21:37:35.046Z",
+ "notas": "Menu em cima estilo Ribbon, relatório com seções e quadros escolhidos, Claude no relatório, setas na sequência de serviços, custo da obra, verificação de serviços, Arquivos novo, juros pelo IPCA e QR Code do PIX"
 }
