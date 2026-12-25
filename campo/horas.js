@@ -22,8 +22,9 @@
  const doc_=ym=>'lbo_escritorio_registros/'+st.esc.e+'_horas_'+C.chaveDe(idReg(ym)),idReg=ym=>uid().replace(/[^\w-]/g,'_')+'_'+ym;
  // só as minhas (a regra do Firebase deixa ler o próprio registro)
  const online=async()=>{const m=new Map();for(const r of await C.consultaN('lbo_escritorio_registros',[['escritorio_id',st.esc.e],['tipo','horas'],['autor_id',uid()]]))m.set(r.reg_id||r.chave,r);return m;};
- let enviando=null,erro='';
- function enviar(){return enviando||(enviando=enviar1().finally(()=>{enviando=null;}));}
+ let enviando=null,denovo=false,erro='';
+ // pediram para enviar no meio de outro envio (que pode falhar sem internet): tenta mais uma vez no fim
+ function enviar(){if(enviando){denovo=true;return enviando;}return enviando=enviar1().finally(()=>{enviando=null;if(denovo){denovo=false;if(fila().length)enviar();}});}
  async function enviar1(){if(!st.esc||!S||!navigator.onLine)return;const e=st.esc.e,chaveFila=K('fila'),chaveRegs=K('regs');
   try{for(let volta=0;volta<6;volta++){const F=ls.get(chaveFila,[]);if(!F.length)break;const ym=F[0].ym,ops=F.filter(o=>o.ym===ym),id=idReg(ym),path=doc_(ym),atual=(await online()).get(id);
     let o=null;try{o=atual&&!atual.apagado&&atual.dados?JSON.parse(atual.dados):null;}catch(x){throw Error('O registro de horas deste mês está ilegível. Abra o programa no computador.');}
