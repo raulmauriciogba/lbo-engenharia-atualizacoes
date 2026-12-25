@@ -23,7 +23,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 2
 .dlg{padding:22px}.dlg h2{margin:0 0 6px;font-size:19px}.dlg p{margin:0 0 12px;color:var(--mut);font-size:14px}
 .dlg label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}.dlg input,.dlg textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:15px}
 .dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.dlg .acts button{min-height:42px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:#fff;font:inherit;font-weight:700;cursor:pointer}.dlg .acts .p{background:var(--ac);border-color:var(--ac);color:#fff}
-.erro{color:#b91c1c!important}
+.erro{color:#b91c1c!important}.priv{margin:14px 6px 0;text-align:center;color:var(--mut);font-size:12.5px}.priv button{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
 .aviso{margin:0 0 14px;padding:13px 16px;border-radius:12px;background:#fff7e6;border:1px solid #f5c26b;color:#7a4b00;font-size:14.5px;font-weight:600}.barra .vencida{background:#94a3b8!important;color:#fff!important;box-shadow:none!important;cursor:not-allowed}
 .formas{margin-top:18px;padding:22px;background:var(--card);border-radius:18px;box-shadow:0 18px 50px #0f1f3322}.formas h2{margin:0;font-size:19px}.formas>p{margin:4px 0 14px;color:var(--mut);font-size:14px}.formas.falta{outline:3px solid var(--ac)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -32,7 +32,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 2
 .fdet table{width:100%;border-collapse:collapse;font-size:14px}.fdet td{padding:6px 0;border-top:1px solid var(--bd)}.fdet td:last-child{text-align:right;font-weight:700;white-space:nowrap}.fdet .tot td{border-top:2px solid var(--ink);font-weight:800}
 .esc{padding:10px 12px;border-radius:10px;background:#fff7f0;border:1px solid #ffd3b0;font-size:14px;margin-bottom:4px}
 @media(max-width:640px){main{margin-top:12px;padding:0 8px}.office-document-paper{padding:20px 16px!important}.od-v2 .od-duas,.od-v2 .od-assin{grid-template-columns:1fr!important}.od-v2 .od-top{flex-direction:column;align-items:flex-start!important}.od-v2 .od-tipo{text-align:left!important}.od-v2 .od-tab{font-size:11px}.od-v2 .od-tab td:not(:first-child){white-space:nowrap}.od-v2 .od-tab th,.od-v2 .od-tab td{padding:6px 7px!important}.od-v2 .od-mem{white-space:normal!important}.barra button{font-size:14px}}
-@media print{.topo,.barra,.formas,.aviso,dialog{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.folha{box-shadow:none;border-radius:0}@page{size:A4;margin:12mm}}
+@media print{.topo,.barra,.formas,.aviso,.priv,dialog{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.folha{box-shadow:none;border-radius:0}@page{size:A4;margin:12mm}}
 </style><style id="docCss"></style></head><body>
 <header class="topo" id="topo" hidden><b id="tt">Proposta<small></small></b><button type="button" id="pdf">⬇ PDF</button></header>
 <main id="app"><div class="estado"><h1>Carregando…</h1><p>Só um instante.</p></div></main>
@@ -47,6 +47,21 @@ const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const tok=(new URLSearchParams(location.search).get('p')||'').replace(/[^A-Za-z0-9]/g,'').slice(0,40);
 let sessao=sessionStorage.getItem('lboPropSessao');if(!sessao){sessao=Math.random().toString(36).slice(2,12)+Date.now().toString(36);try{sessionStorage.setItem('lboPropSessao',sessao);}catch(e){}}
+// V29.8.21: cada navegador ganha um código sorteado (não é IP nem MAC), para o escritório saber que é o mesmo aparelho voltando.
+{let ap=ls.get('lboPropAparelho');if(!/^[a-z0-9]{8}$/.test(ap||'')){const a=new Uint8Array(8);crypto.getRandomValues(a);ap=Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');ls.set('lboPropAparelho',ap);if(ls.get('lboPropAparelho')!==ap)ap='';}if(ap)sessao=('d'+ap+'.'+sessao.replace(/^d[a-z0-9]{8}\./,'')).slice(0,40);}
+// Aberta pelo botão Abrir do programa: é o próprio escritório, e este navegador deixa de contar como acesso do cliente.
+{const u=new URLSearchParams(location.search);if(u.get('escritorio')==='1'){ls.set('lboPropEscritorio','1');u.delete('escritorio');history.replaceState(null,'',location.pathname+'?'+u);}}
+const DOESC=ls.get('lboPropEscritorio')==='1';
+async function info(){const o={},u=navigator.userAgent,lim=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+ try{const h=await lim(navigator.userAgentData?.getHighEntropyValues?.(['model','platformVersion'])||null,800);if(h?.model)o.modelo=h.model;if(h?.platformVersion&&/Android/.test(u))o.versao=h.platformVersion.split('.')[0];}catch(e){}
+ if(!o.modelo){const m=u.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);if(m&&m[1].length>1&&!/^(wv|Mobile|Tablet)$/.test(m[1]))o.modelo=m[1];else if(/iPhone|iPad/.test(u))o.modelo=/iPad/.test(u)?'iPad':'iPhone';}
+ if(!o.versao){const m=u.match(/(?:iPhone )?OS (\d+)[_.]\d+/)||u.match(/Android (\d+)/);if(m&&!/Mac OS X/.test(m[0]))o.versao=m[1];}
+ try{const r=await lim(fetch('/api/aparelho',{cache:'no-store'}),2000);if(r?.ok){const x=await lim(r.json(),1000);if(x){if(x.cidade)o.cidade=x.cidade+(x.uf?'/'+x.uf:'');if(x.rede)o.rede=x.rede;}}}catch(e){}
+ return JSON.stringify(Object.fromEntries(Object.entries(o).map(([k,v])=>[k,String(v).slice(0,64)])));}
+function registrar(){if(DOESC){const p=document.createElement('p');p.className='priv';p.innerHTML='Aberta pelo escritório: os acessos deste navegador não são contados. <button type="button">Voltar a contar</button>';p.querySelector('button').onclick=()=>{try{localStorage.removeItem('lboPropEscritorio');}catch(e){}location.reload();};$('#app').append(p);return;}
+ const p=document.createElement('p');p.className='priv';p.textContent='Quem enviou este link vê quando ele é aberto, o tipo do aparelho e a cidade aproximada.';$('#app').append(p);
+ let foi=false;const abriu=(t,k)=>{if(foi)return;foi=true;evento('abriu',{comentario:t||''},k).catch(()=>{});},saiu=()=>{if(document.visibilityState==='hidden')abriu('',true);};
+ document.addEventListener('visibilitychange',saiu);addEventListener('pagehide',()=>abriu('',true));info().then(t=>abriu(t),()=>abriu(''));}
 const inicio=Date.now();let enviouTempo=false,ativo=0,visivelDesde=Date.now();
 function disp(){const u=navigator.userAgent,m=/Mobi|Android|iPhone|iPad/i.test(u)?'Celular':'Computador',n=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navegador',s=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad|Mac OS/.test(u)?(/(iPhone|iPad)/.test(u)?'iOS':'Mac'):/Linux/.test(u)?'Linux':'';return (m+' · '+n+(s?' · '+s:'')).slice(0,60);}
 function val(v){if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};return {stringValue:String(v??'')};}
@@ -73,7 +88,7 @@ async function abrir(){
  if(ja&&vAceita&&vAceita!==VERSAO&&!fechada)aviso('Esta proposta foi atualizada depois do seu aceite. Confira e aceite de novo.');
  else if(!ja&&!fechada&&vencida(c.d.validity)){const b=$('#aceitar');b.textContent='Proposta vencida';b.disabled=true;b.className='vencida';$('#formas')?.remove();aviso('A validade desta proposta terminou em '+C.date(c.d.validity)+'. Use "Tenho uma dúvida" para pedir uma atualização ao escritório.');}
  if(ja&&(!vAceita||vAceita===VERSAO||fechada))marcarAceita(ja,ls.get('lboPropForma_'+tok));
- evento('abriu').catch(()=>{});
+ registrar();
 }
 // V29.9.0: contrato para ler e aceitar pelo celular. O aceite leva nome, CPF e o código (SHA-256) do texto lido; a hora é a do servidor.
 async function abrirContrato(c){const K=window.LBOContrato,C=window.LBOOfficeDocuments,G='lboContrato_'+tok,hash=await K.codigo(c.texto);let ac=null;try{ac=JSON.parse(ls.get(G)||'null');}catch(e){}const outro=ac&&ac.hash!==hash;if(outro)ac=null;
@@ -84,7 +99,7 @@ async function abrirContrato(c){const K=window.LBOContrato,C=window.LBOOfficeDoc
  b.onclick=()=>dialogo('<h2>Aceitar o contrato</h2><p>Informe os dados de quem assina. Se o contrato é de uma empresa, use os do representante.</p><label>Nome completo</label><input name="nome" required maxlength="120" autocomplete="name"><label>CPF</label><input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><label>Observação (opcional)</label><textarea name="obs" rows="2" maxlength="1500"></textarea><label class="li"><input type="checkbox" name="li"><span>Li o contrato inteiro, concordo com todas as cláusulas e admito este aceite eletrônico como válido.</span></label><p class="msg"></p><p style="font-size:12px;margin:8px 0 0">Seu nome, CPF, a data e o tipo do aparelho são enviados só ao escritório, como prova do aceite.</p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">✓ Aceitar</button></div>',
   async f=>{const nome=f.nome.value.trim().replace(/\s+/g,' '),cpf=f.cpf.value.replace(/\D/g,'');if(!/\S+ \S+/.test(nome))throw Error('Informe o nome completo.');if(!K.cpfOk(cpf))throw Error('Confira o CPF.');if(!f.li.checked)throw Error('Marque que você leu e concorda com o contrato.');
    await evento('aceite',{nome,comentario:K.textoAceite(hash,cpf,f.obs.value.trim())});ac={nome,cpf,em:new Date().toISOString(),disp:disp(),hash,local:true};ls.set(G,JSON.stringify(ac));$('.aviso')?.remove();desenha();feito();$('.ct .ac')?.scrollIntoView({behavior:'smooth',block:'center'});});
- evento('abriu').catch(()=>{});}
+ registrar();}
 // V29.9.0: o cliente escolhe uma das formas de pagamento que o escritório liberou nesta proposta (e em quantas vezes)
 let FORMA=null,TEMFORMAS=false,VERSAO='';
 function vencida(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const x=new Date(),z=n=>String(n).padStart(2,'0');return v<x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
@@ -98,7 +113,7 @@ function montarFormas(C,d){let ops=[];try{ops=d.payChosen?[]:C.formasDaProposta(
   $('#fdet').className='fdet';$('#fdet').innerHTML=h+'<table>'+c.parcelas.map(p=>'<tr><td>'+esc(p.label)+'</td><td style="color:var(--mut);font-weight:400;white-space:normal">'+(p.days?p.days+' dias após a aprovação':'na aprovação')+'</td><td>'+C.money(p.cents)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td>'+C.money(c.cents)+'</td></tr></table>';const f=$('#fn');if(f)f.onchange=()=>det(o,Number(f.value));};
  s.querySelectorAll('[name=fp]').forEach(r=>r.onchange=()=>{s.classList.remove('falta');s.querySelectorAll('.fop').forEach(l=>l.classList.toggle('on',l.contains(r)));det(ops[Number(r.value)],1);});}
 function marcarAceita(nome,forma){const s=$('#formas');if(s)s.innerHTML='<h2>Forma de pagamento</h2><p style="margin-bottom:0">'+esc(forma||'O escritório confirma com você.')+'</p>';const b=$('#aceitar');b.textContent='✓ Aceita'+(nome?' por '+nome:'');b.className='feito';b.disabled=true;}
-function tempo(){if(enviouTempo)return;const seg=Math.round((ativo+(document.visibilityState==='visible'?Date.now()-visivelDesde:0))/1000);if(seg<3)return;enviouTempo=true;evento('tempo',{seg},true).catch(()=>{enviouTempo=false;});}
+function tempo(){if(enviouTempo||DOESC)return;const seg=Math.round((ativo+(document.visibilityState==='visible'?Date.now()-visivelDesde:0))/1000);if(seg<3)return;enviouTempo=true;evento('tempo',{seg},true).catch(()=>{enviouTempo=false;});}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){ativo+=Date.now()-visivelDesde;tempo();}else{visivelDesde=Date.now();enviouTempo=false;ativo=0;}});
 addEventListener('pagehide',tempo);
 $('#pdf').onclick=()=>print();
