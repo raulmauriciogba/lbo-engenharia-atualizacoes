@@ -1,7 +1,7 @@
 {
- "versao": "29.8.22",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.22/LBO_Campo_29.8.22.apk",
+ "versao": "29.8.23",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.23/LBO_Campo_29.8.23.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-25T18:34:26.142Z",
- "notas": "Assistente de Licitação novo com PDF e Word, relatório da obra com gráficos, reajustes e configurações com novo visual, tela da proposta em partes e aparelhos que abriram a proposta online"
+ "data": "2026-12-25T19:42:46.119Z",
+ "notas": "Compras por serviço do orçamento, telas novas de medição, acompanhamento, qualidade, segurança, checklist e Linha de Balanço, e botão de tema claro/escuro"
 }
