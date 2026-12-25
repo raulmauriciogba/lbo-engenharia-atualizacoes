@@ -1,7 +1,7 @@
 {
- "versao": "29.8.19",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.19/LBO_Campo_29.8.19.apk",
+ "versao": "29.8.20",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.8.20/LBO_Campo_29.8.20.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-25T03:46:04.279Z",
- "notas": "Salvar mais rápido, Trocar obra salva e sai, cobrança de parcelas vencidas, aceite do contrato pelo celular e controle de notas fiscais"
+ "data": "2026-12-25T16:35:23.912Z",
+ "notas": "Avanço da obra igual em todas as telas, Dashboard por área, primeiros passos da obra, curvas numa tela só e telas da obra mais organizadas"
 }
