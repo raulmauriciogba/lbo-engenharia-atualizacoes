@@ -35,10 +35,10 @@ dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 2
 @media print{.topo,.barra,.formas,.aviso,dialog{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.folha{box-shadow:none;border-radius:0}@page{size:A4;margin:12mm}}
 </style><style id="docCss"></style></head><body>
 <header class="topo" id="topo" hidden><b id="tt">Proposta<small></small></b><button type="button" id="pdf">⬇ PDF</button></header>
-<main id="app"><div class="estado"><h1>Carregando a proposta…</h1><p>Só um instante.</p></div></main>
+<main id="app"><div class="estado"><h1>Carregando…</h1><p>Só um instante.</p></div></main>
 <div class="barra" id="barra" hidden><button type="button" id="duvida">💬 Tenho uma dúvida</button><button type="button" class="aceitar" id="aceitar">✓ Aceitar proposta</button></div>
 <dialog id="dlg"><form class="dlg" method="dialog" id="form"></form></dialog>
-<script src="core.js"></script>
+<script src="core.js"></script><script src="contrato.js"></script>
 <script>
 'use strict';
 const FB_KEY='AIzaSyCrsI2esZMITVDb-mhZs11HqoAV2g43fhM',FB_PROJ='lbo-engenharia',DB='projects/'+FB_PROJ+'/databases/(default)/documents';
@@ -57,12 +57,13 @@ async function evento(tipo,extra={},keep){const id=(sessao+'_'+tipo+'_'+Date.now
 function fv(v){if(!v)return null;if('stringValue' in v)return v.stringValue;if('integerValue' in v)return Number(v.integerValue);if('booleanValue' in v)return v.booleanValue;if('timestampValue' in v)return v.timestampValue;return null;}
 function estado(t,p){$('#app').innerHTML='<div class="estado"><h1>'+esc(t)+'</h1><p>'+esc(p)+'</p></div>';}
 async function abrir(){
- if(tok.length<24){estado('Link incompleto','Confira se o link da proposta foi copiado inteiro.');return;}
+ if(tok.length<24){estado('Link incompleto','Confira se o link foi copiado inteiro.');return;}
  let r;try{r=await fetch(FS+'/lbo_propostas_online/'+tok+'?key='+FB_KEY);}catch(e){estado('Sem conexão','Verifique a internet e abra o link de novo.');return;}
- if(r.status===404||r.status===403){estado('Proposta indisponível','Esta proposta não está mais publicada. Fale com o escritório que enviou o link.');return;}
+ if(r.status===404||r.status===403){estado('Documento indisponível','Este link não está mais no ar. Fale com o escritório que enviou o link.');return;}
  if(!r.ok){estado('Não foi possível abrir','Tente de novo em alguns minutos.');return;}
- const doc=await r.json(),f=doc.fields||{};if(fv(f.ativo)===false){estado('Proposta indisponível','Esta proposta foi retirada pelo escritório.');return;}
+ const doc=await r.json(),f=doc.fields||{};if(fv(f.ativo)===false){estado('Documento indisponível','Este documento foi retirado pelo escritório.');return;}
  window.__esc=fv(f.escritorio_id)||'';let c;try{c=JSON.parse(fv(f.conteudo)||'null');}catch(e){c=null;}
+ if(c?.tipo==='contrato'&&c.texto&&window.LBOContrato&&window.LBOOfficeDocuments)return abrirContrato(c);
  if(!c||!c.d||!window.LBOOfficeDocuments){estado('Proposta ilegível','Peça ao escritório para publicar de novo.');return;}
  const C=window.LBOOfficeDocuments;$('#docCss').textContent=C.css;
  $('#app').innerHTML='<div class="folha">'+C.body(c.d,c.ctx||{})+'</div>';montarFormas(C,c.d);
@@ -74,6 +75,16 @@ async function abrir(){
  if(ja&&(!vAceita||vAceita===VERSAO||fechada))marcarAceita(ja,ls.get('lboPropForma_'+tok));
  evento('abriu').catch(()=>{});
 }
+// V29.9.0: contrato para ler e aceitar pelo celular. O aceite leva nome, CPF e o código (SHA-256) do texto lido; a hora é a do servidor.
+async function abrirContrato(c){const K=window.LBOContrato,C=window.LBOOfficeDocuments,G='lboContrato_'+tok,hash=await K.codigo(c.texto);let ac=null;try{ac=JSON.parse(ls.get(G)||'null');}catch(e){}const outro=ac&&ac.hash!==hash;if(outro)ac=null;
+ const st=document.createElement('style');st.textContent='.ct{padding:34px 40px;font-size:11.5pt;line-height:1.6;color:#14202e}'+K.css('.ct ')+'.ct .as{display:none}.li{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important;font-size:14px!important;line-height:1.45}.dlg .li input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--ac)}@media(max-width:640px){.ct{padding:22px 18px;font-size:16px}.ct p{text-align:left}.ct .ac dl{grid-template-columns:1fr}.ct .ac dd{margin-bottom:5px}}@media print{.ct{padding:0}@page{margin:18mm 18mm 16mm}}';document.head.append(st);
+ const desenha=()=>{$('#app').innerHTML='<div class="folha ct">'+K.corpo(c.texto,{...c.x,aceite:ac,semAssinatura:true},C)+'</div>';};desenha();if(outro)aviso('Este contrato foi alterado depois do seu aceite. Leia de novo e aceite a versão atual.');
+ document.title='Contrato · '+(c.x?.escritorio||'');$('#tt').innerHTML=esc(c.x?.escritorio||'Contrato')+'<small>Contrato · '+esc(c.titulo||'')+'</small>';$('#topo').hidden=false;$('#barra').hidden=false;
+ const b=$('#aceitar'),feito=()=>{b.textContent='✓ Contrato aceito';b.className='feito';b.disabled=true;};b.textContent='✓ Aceitar contrato';if(ac)feito();
+ b.onclick=()=>dialogo('<h2>Aceitar o contrato</h2><p>Informe os dados de quem assina. Se o contrato é de uma empresa, use os do representante.</p><label>Nome completo</label><input name="nome" required maxlength="120" autocomplete="name"><label>CPF</label><input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00"><label>Observação (opcional)</label><textarea name="obs" rows="2" maxlength="1500"></textarea><label class="li"><input type="checkbox" name="li"><span>Li o contrato inteiro, concordo com todas as cláusulas e admito este aceite eletrônico como válido.</span></label><p class="msg"></p><p style="font-size:12px;margin:8px 0 0">Seu nome, CPF, a data e o tipo do aparelho são enviados só ao escritório, como prova do aceite.</p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">✓ Aceitar</button></div>',
+  async f=>{const nome=f.nome.value.trim().replace(/\s+/g,' '),cpf=f.cpf.value.replace(/\D/g,'');if(!/\S+ \S+/.test(nome))throw Error('Informe o nome completo.');if(!K.cpfOk(cpf))throw Error('Confira o CPF.');if(!f.li.checked)throw Error('Marque que você leu e concorda com o contrato.');
+   await evento('aceite',{nome,comentario:K.textoAceite(hash,cpf,f.obs.value.trim())});ac={nome,cpf,em:new Date().toISOString(),disp:disp(),hash,local:true};ls.set(G,JSON.stringify(ac));$('.aviso')?.remove();desenha();feito();$('.ct .ac')?.scrollIntoView({behavior:'smooth',block:'center'});});
+ evento('abriu').catch(()=>{});}
 // V29.9.0: o cliente escolhe uma das formas de pagamento que o escritório liberou nesta proposta (e em quantas vezes)
 let FORMA=null,TEMFORMAS=false,VERSAO='';
 function vencida(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const x=new Date(),z=n=>String(n).padStart(2,'0');return v<x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
