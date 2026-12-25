@@ -34,7 +34,7 @@
  // V29.9.0: formas de pagamento oferecidas na proposta online e a escolhida pelo cliente (deixa de valer se o valor for mudado depois)
  if(v.kind==='proposal'){const fs=normalizarFormas(v.payOptions,true);if(Object.keys(fs).length)out.payOptions=fs;const e=v.payChosen;if(e&&typeof e==='object'&&formaDe(e.id)&&Number(e.cents)===out.priceCents)out.payChosen={id:e.id,nome:String(e.nome||'').slice(0,120),n:Math.max(1,Math.min(24,Math.round(Number(e.n)||1))),cents:out.priceCents,por:String(e.por||'').slice(0,120),em:String(e.em||'').slice(0,40)};}
  // contrato gerado da proposta aprovada (texto ajustado pelo escritório)
- if(v.kind==='proposal'&&v.contract&&typeof v.contract==='object'){const t=String(v.contract.texto||'').trim();if(t.length>40000)throw Error('Contrato muito longo.');if(t)out.contract={texto:t,em:String(v.contract.em||'').slice(0,40)};}
+ if(v.kind==='proposal'&&v.contract&&typeof v.contract==='object'){const t=String(v.contract.texto||'').trim();if(t.length>40000)throw Error('Contrato muito longo.');if(t){out.contract={texto:t,em:String(v.contract.em||'').slice(0,40)};if(v.contract.online)out.contract.online=true;const a=v.contract.aceite;if(a&&/^[0-9a-f]{64}$/.test(a.hash||'')&&/^\d{11}$/.test(a.cpf||'')&&a.nome)out.contract.aceite={nome:String(a.nome).slice(0,120),cpf:a.cpf,em:String(a.em||'').slice(0,40),disp:String(a.disp||'').slice(0,60),hash:a.hash,...(a.obs?{obs:String(a.obs).slice(0,1800)}:{})};}}
  if(JSON.stringify(out).length>200000)throw Error('Documento muito grande.');return out;
  }
 
