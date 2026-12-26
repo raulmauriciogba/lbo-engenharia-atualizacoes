@@ -41,8 +41,10 @@
   return [...out.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));}
  const gere=()=>['owner','manager'].includes(st.esc?.perm);
  // ---------- carregar os dados do escritório ----------
- async function carregar(){const e=st.esc.e,uid=S.user.id;st.carregando=true;desenhar();
-  try{const d={projetos:[],tarefasSoltas:[],eu:{id:'',nome:''},em:Date.now()};
+ async function carregar(forcar){const e=st.esc.e,uid=S.user.id;st.carregando=true;desenhar();
+  try{// V29.13.0: 1 leitura (o contador do escritório) diz se o cadastro mudou; sem mudança, vale o que está guardado no celular (por até 1 dia)
+   let seq=null;if(gere()){try{const m=await lerDoc('lbo_escritorio_registros/'+e+'_meta_versao');seq=m?.seq!=null?Number(m.seq):null;}catch(x){}const c=ls.get(K('dados_'+e),null);if(forcar!==true&&seq!=null&&c&&c.seq===seq&&Date.now()>=c.em&&Date.now()-c.em<864e5){st.dados=c;st.erro='';st.aviso='';recentes().catch(()=>{});window.lboHorasCel?.carregar();return;}}
+   const d={projetos:[],tarefasSoltas:[],eu:{id:'',nome:''},em:Date.now(),seq};
    let membro=st.esc.membro;if(!membro){try{membro=await lerDoc('lbo_escritorio_membros/'+e+'_'+uid);}catch(x){}}
    d.eu.nome=membro?.nome||S.user.email.split('@')[0];
    if(gere()){
@@ -77,9 +79,9 @@
   finally{st.carregando=false;desenhar();}}
  // ---------- conversas: mensagens dos últimos dias (para o número de novas) ----------
  st.recentes=[];
- async function recentes(){const e=st.esc.e,ids=new Set((st.dados?.projetos||[]).map(p=>p.id)),out=[];
-  for(const dia of [diaUTC(0),diaUTC(1),diaUTC(2),diaUTC(3),diaUTC(4),diaUTC(5),diaUTC(6)]){try{for(const m of await consultaN('lbo_projeto_msgs',[['escritorio_id',e],['dia',dia]]))if(ids.has(String(m.projeto_id))&&!m.apagada)out.push(m);}catch(x){break;}}
-  st.recentes=out;desenhar();}
+ async function recentes(){const e=st.esc.e,ids=new Set((st.dados?.projetos||[]).map(p=>p.id)),out=[],G=ls.get(K('msgs_'+e),{}),N={},hj=diaUTC(0);// os dias que já passaram ficam guardados: só o de hoje é buscado de novo
+  for(const dia of [diaUTC(0),diaUTC(1),diaUTC(2),diaUTC(3),diaUTC(4),diaUTC(5),diaUTC(6)]){try{const l=dia<hj&&Array.isArray(G[dia])?G[dia]:(await consultaN('lbo_projeto_msgs',[['escritorio_id',e],['dia',dia]])).map(({__ut,...m})=>m);if(dia<hj)N[dia]=l;for(const m of l)if(ids.has(String(m.projeto_id))&&!m.apagada)out.push(m);}catch(x){break;}}
+  ls.set(K('msgs_'+e),N);if(st.esc?.e!==e)return;st.recentes=out;desenhar();}
  function novas(pid){const v=visto()[pid]||'';return st.recentes.filter(m=>String(m.projeto_id)===pid&&m.autor_id!==S.user.id&&String(m.criado_em)>v).length;}
  const totalNovas=()=>(st.dados?.projetos||[]).reduce((n,p)=>n+novas(p.id),0);
  // ---------- gravações ----------
@@ -276,7 +278,7 @@ body .esc-it .esc-st{margin-left:10px;padding:6px 12px;font-size:13px;justify-se
   const a=b.dataset.esc;if(!a)return;
   if(a==='inicio'){st.tela='';obras();return;}
   if(a==='trocar'){listaEscritorios();return;}
-  if(a==='atualizar'){carregar();pontoCarregado=0;return;}
+  if(a==='atualizar'){ls.set(K('msgs_'+st.esc.e),{});carregar(true);pontoCarregado=0;return;}
   if(a==='ponto'){b.disabled=true;try{const r=await ponto();aviso(r==='entrada'?'Entrada registrada.':'Saída registrada.');await carregarPonto(true);}catch(x){st.erro=/permiss/i.test(x.message)?'Não foi possível registrar: confira se a data e a hora do celular estão automáticas.':x.message;desenhar();}}});
  app.addEventListener('submit',async e=>{if(e.target.id!=='escEnv')return;e.preventDefault();const f=e.target,t=f.t.value;if(!t.trim())return;f.querySelector('button').disabled=true;
   try{const m=await enviarMsg(st.chat,t);(st.msgs=st.msgs||[]).push(m);marcarVisto(st.chat,m.criado_em);desenhar();window.scrollTo(0,document.body.scrollHeight);}
