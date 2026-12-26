@@ -175,7 +175,7 @@ async function fsReq(url,body,method,_retry){if(!S)throw Error('Entre novamente.
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
  if(!r.ok){const m=String(j?.error?.message||j?.[0]?.error?.message||t);const st=j?.error?.status||'';const e=Error(r.status===403||/PERMISSION/.test(st)?'Sua conta não tem permissão nesta obra (precisa ser dono, executor, supervisor ou premium).':r.status===404?'Não encontrado.':m||('Erro '+r.status));e.status=r.status;e.code=st;throw e;}
  return j;}
-async function consulta(parent,col,where){const sq={from:[{collectionId:col}]};if(where)sq.where={fieldFilter:{field:{fieldPath:where[0]},op:'EQUAL',value:fv(where[1])}};
+async function consulta(parent,col,where,op){const sq={from:[{collectionId:col}]};if(where)sq.where=op==='vazio'?{unaryFilter:{op:'IS_NULL',field:{fieldPath:where[0]}}}:{fieldFilter:{field:{fieldPath:where[0]},op:op||'EQUAL',value:fv(where[1])}};
  const res=await fsReq((parent?FS+'/'+parent:FS)+':runQuery',{structuredQuery:sq});return (res||[]).filter(x=>x.document).map(x=>({...ff(x.document.fields),__name:x.document.name}));}
 async function doc(path){try{const d=await fsReq(FS+'/'+path);return ff(d.fields);}catch(e){if(e.status===404||e.status===403)return null;throw e;}}
 const json=v=>{if(typeof v==='string'&&/^[\[{]/.test(v.trim())){try{return JSON.parse(v)}catch(e){}}return v;};
@@ -191,7 +191,8 @@ async function api(path,opt={}){
  let m=/^lbo_campo_pacotes\?select=conteudo,atualizado_em&obra_id=eq\.([^&]+)$/.exec(path);
  if(m){const p=await doc('lbo_obras/'+decodeURIComponent(m[1])+'/campo_pacote/atual');return p?[{conteudo:json(p.conteudo),atualizado_em:p.atualizado_em}]:[];}
  m=/^lbo_campo_registros\?select=[^&]+&obra_id=eq\.([^&]+)/.exec(path);
- if(m){const rows=await consulta('lbo_obras/'+decodeURIComponent(m[1]),'campo_registros');return rows.map(({__name,...r})=>r).sort((a,b)=>String(b.criado_em||'').localeCompare(String(a.criado_em||''))).slice(0,300);}
+ if(m){ // V29.9.3: só os dos últimos 8 dias e os que o programa ainda não importou (antes vinham todos os registros da obra)
+  const o='lbo_obras/'+decodeURIComponent(m[1]),[a,b]=await Promise.all([consulta(o,'campo_registros',['criado_em',new Date(Date.now()-8*864e5).toISOString()],'GREATER_THAN_OR_EQUAL'),consulta(o,'campo_registros',['importado_em'],'vazio')]),rows=[...new Map([...a,...b].map(r=>[r.__name,r])).values()];return rows.map(({__name,...r})=>r).sort((a,b)=>String(b.criado_em||'').localeCompare(String(a.criado_em||''))).slice(0,300);}
  if(path==='lbo_campo_registros'&&opt.method==='POST'){
   for(const r0 of JSON.parse(opt.body)){const id=String(r0.id||crypto.randomUUID()).replace(/[^A-Za-z0-9_-]/g,'_');const r={...r0,id,autor:uid,criado_em:new Date().toISOString(),importado_em:null};
    try{await fsReq(FS+':commit',{writes:[{update:{name:'projects/'+FB_PROJ+'/databases/(default)/documents/lbo_obras/'+r.obra_id+'/campo_registros/'+id,fields:fv(r).mapValue.fields},currentDocument:{exists:false}}]});}
@@ -241,7 +242,9 @@ function mostrarObras(rows,aviso){if(LINK&&!aviso&&rows.some(r=>r.obra_id===LINK
  const oo=$('#obOrd');if(oo)oo.onchange=()=>{FILTRO.ord=oo.value;ls.set('lboCampoOrd',oo.value);mostrarObras(rows);};}
 async function abrirObra(id,acao){app.innerHTML='<p class="m">Carregando…</p>';$('#conta').hidden=true;$('#net').hidden=true;
  try{const [p]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(id));if(!p)throw Error('Obra não encontrada.');pac=p.conteudo;obra={id,nome:pac.obra?.nome||'Obra'};ls.set('lboCampoPac_'+id,pac);
-  regs=await api('lbo_campo_registros?select=servico_id,setor,data,qtd,autor_email,criado_em,importado_em,sub_id,pct&obra_id=eq.'+encodeURIComponent(id)+'&order=criado_em.desc&limit=300');ls.set('lboCampoRegs_'+id,regs);}
+  // abriu esta obra há menos de 5 minutos: a lista guardada já serve (o que foi enviado deste celular entra nela na hora)
+  const kR='lboCampoRegsEm_'+id,em=Number(ls.get(kR,0)),tem=ls.get('lboCampoRegs_'+id,null),dono=S.user?.id||'';if(Array.isArray(tem)&&ls.get(kR+'_u','')===dono&&Date.now()-em<3e5&&Date.now()>=em)regs=tem;
+  else{regs=await api('lbo_campo_registros?select=servico_id,setor,data,qtd,autor_email,criado_em,importado_em,sub_id,pct&obra_id=eq.'+encodeURIComponent(id)+'&order=criado_em.desc&limit=300');ls.set('lboCampoRegs_'+id,regs);ls.set(kR,Date.now());ls.set(kR+'_u',dono);}}
  catch(e){pac=ls.get('lboCampoPac_'+id,null);regs=ls.get('lboCampoRegs_'+id,[]);if(!pac){app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras()">Voltar</button>';return;}obra={id,nome:pac.obra?.nome||'Obra'};}
  if(LINK&&LINK.o===id){const k=LINK;sessionStorage.removeItem('lboCampoLink');fotos(k.l,k.a);return;}
  processarAvisos(id,pac.obra?.nome,pac);if(acao==='pl'){plantas();return;}if(acao==='sem'){semanal();return;}if(acao==='pend'){pendenciasObra();return;}
@@ -373,7 +376,7 @@ function minhas(){return ls.get(minhasKey(),[]);}
 async function carregarMarcas(V){const k='lboCampoPl_'+obra.id;let d=ls.get(k,null);V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};desenharMarcas(V);barraMarcas(V);
  await buscarMarcas(V);
  // V29.7.95: enquanto a planta está aberta, o que o programa desenha aparece aqui sozinho (consulta leve a cada 30 s)
- clearInterval(V.poll);V.poll=setInterval(()=>{if(PV!==V){clearInterval(V.poll);return;}if(navigator.onLine&&!document.hidden&&!V.risco&&!V.poli)buscarMarcas(V);},30000);}
+ clearInterval(V.poll);V.poll=setInterval(()=>{if(PV!==V){clearInterval(V.poll);return;}if(navigator.onLine&&!document.hidden&&!V.risco&&!V.poli)buscarMarcas(V);},120000);}
 async function buscarMarcas(V){const k='lboCampoPl_'+obra.id;try{const r=await doc('lbo_obras/'+obra.id+'/campo_pacote/plantas?mask.fieldPaths=conteudo');if(r&&PV===V){const d=json(r.conteudo);const ant=JSON.stringify(V.marc);try{ls.set(k,d);}catch(e){}V.marc=d?.plantas?.[V.p.id]||{ann:{},legenda:[]};limparImportadas();if(JSON.stringify(V.marc)!==ant){desenharMarcas(V);barraMarcas(V);}}}catch(e){}}
 function idsPublicados(){const d=ls.get('lboCampoPl_'+obra.id,null),ids=new Set();for(const pl of Object.values(d?.plantas||{}))for(const L of Object.values(pl.ann||{}))for(const a of L||[])if(a?.id)ids.add(a.id);return ids;}
 function limparImportadas(){const ids=idsPublicados(),m=minhas();const fica=m.filter(x=>x.del||!ids.has(x.annId));if(fica.length!==m.length)ls.set(minhasKey(),fica);}
@@ -833,7 +836,7 @@ function mostrarFila(){const f=fila(),n=nFotosFila;$('#fila').hidden=!f.length&&
 let enviando=false;
 async function enviar(){if(enviando)return;const f=fila();if(!f.length){mostrarFila();return;}enviando=true;
  try{const body=f.map(({local,chave,...r})=>({...r,id:'c'+S.user.id.slice(0,8)+'_'+local}));await api('lbo_campo_registros',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(body)});
-  regs=[...body.map(r=>({...r,obs:/^__(pendencia|fvs|checklist)__$/.test(r.servico_id)?String(r.obs||'').replace(/"(foto|f|ass)":"data:[^"]*"/g,'"$1":null'):r.obs,criado_em:new Date().toISOString(),importado_em:null})),...regs];try{ls.set('lboCampoRegs_'+obra.id,regs);}catch(e){}ls.set('lboCampoFila',fila().filter(x=>!f.some(y=>y.local===x.local)));}
+  regs=[...body.map(r=>({...r,obs:/^__(pendencia|fvs|checklist)__$/.test(r.servico_id)?String(r.obs||'').replace(/"(foto|f|ass)":"data:[^"]*"/g,'"$1":null'):r.obs,criado_em:new Date().toISOString(),importado_em:null})),...regs];try{ls.set('lboCampoRegs_'+obra.id,regs);}catch(e){}ls.set('lboCampoFila',fila().filter(x=>!f.some(y=>y.local===x.local)));for(const o of new Set(body.map(r=>r.obra_id)))if(o!==obra?.id)ls.set('lboCampoRegsEm_'+o,0);}
  catch(e){/* sem conexão: fica na fila */}finally{enviando=false;mostrarFila();}}
 $('#filaBtn').onclick=()=>Promise.all([enviar(),enviarFotos()]).then(()=>{if(obra&&pac&&!$('#seqV'))servicos();});
 $('#sair').onclick=()=>{if((fila().length||nFotosFila)&&!confirm('Há registros ou fotos na fila. Sair mesmo assim? Eles continuam guardados neste celular.'))return;window.lboAvisosCel?.sair();S=null;ls.set('lboCampoSessao',null);login();};
@@ -854,7 +857,7 @@ function processarAvisos(id,nome,p){if(!S||!p)return 0;const K=avK('visto_'+id),
  novo.com=novo.com.slice(-400);ls.set(K,novo);if(out.length){const lim=Date.now()-30*864e5;ls.set(avK('lista'),[...out.reverse(),...L].filter(a=>Date.parse(a.em)>lim).slice(0,80));if(document.visibilityState==='hidden')notificar(out);}
  const ag=ls.get(avK('agenda'),{});ag[id]={nome:nome||'Obra',conf:Object.fromEntries((p.semanal?.semanas||[]).flatMap(s=>s.dias).filter(d=>d>=hj).map(d=>[d,confDoDia(id,p,d)]).filter(x=>x[1])),pend:(p.pend||[]).filter(q=>q.p&&q.p>=hj).map(q=>({p:q.p,t:q.t}))};ls.set(avK('agenda'),ag);agendar();sinoAtualizar();return out.length;}
 let avLendo=false,avEm=0;
-async function conferirAvisos(){if(!S||avLendo||!navigator.onLine||Date.now()-avEm<240000)return;avLendo=true;avEm=Date.now();
+async function conferirAvisos(){if(!S||avLendo||!navigator.onLine||Date.now()-avEm<600000)return;avLendo=true;avEm=Date.now();
  try{const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');const vers=ls.get(avK('vers'),{}),ids=new Set(rows.map(r=>r.obra_id)),ag=ls.get(avK('agenda'),{});for(const k of Object.keys(ag))if(!ids.has(k))delete ag[k];ls.set(avK('agenda'),ag);
   for(const r of rows.slice(0,12)){let p=ls.get('lboCampoPac_'+r.obra_id,null);if(!p||vers[r.obra_id]!==r.atualizado_em){const [x]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(r.obra_id));if(!x)continue;p=x.conteudo;ls.set('lboCampoPac_'+r.obra_id,p);vers[r.obra_id]=r.atualizado_em;ls.set(avK('vers'),vers);}
    processarAvisos(r.obra_id,r.obra?.nome||p.obra?.nome,p);}}
