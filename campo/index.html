@@ -24,7 +24,7 @@ main{padding:14px 16px 90px;max-width:1040px;margin:0 auto}
 body .esc-ent{position:relative;overflow:hidden;gap:18px;padding:18px 20px;margin:0 0 22px;border-radius:16px;border:1px solid #f9731688;background:linear-gradient(110deg,#1a1d2c 0%,#141a28 55%,#f9731633 100%);box-shadow:0 10px 30px #0007}
 body .esc-ent .ic{flex:0 0 62px;height:62px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:linear-gradient(180deg,#f9731633,#f9731611);border:1px solid #f9731666}
 body .esc-ent>span:nth-child(2){flex:1;min-width:0;border-left:1px solid #ffffff22;padding-left:16px}body .esc-ent b{font-size:21px}body .esc-ent small{font-size:14px;color:#c2cfdf}.esc-ent-seta{color:var(--ac);font-size:22px}
-.obras-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.obras-h .ic{flex:0 0 44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#f973161f;border:1px solid #f9731655;font-size:22px}
+.obras-at{margin-left:auto;padding:8px 12px;border:1px solid var(--bd);border-radius:11px;background:none;color:inherit;font:inherit;font-size:13.5px;font-weight:600;line-height:1.25}.obras-at small{display:block;font-size:11px;font-weight:400;opacity:.75}.obras-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.obras-h .ic{flex:0 0 44px;height:44px;border-radius:11px;display:grid;place-items:center;background:#f973161f;border:1px solid #f9731655;font-size:22px}
 .obras-h h2{margin:0;font-size:24px}.obras-h p{margin:0;color:var(--mut);font-size:13.5px}.obras-h>div:nth-child(2){flex:1;min-width:180px}
 .obras-f{display:flex;gap:8px;flex-wrap:wrap}.obras-f input{width:190px;padding:9px 12px;border-radius:10px;font-size:14px}.obras-f select{width:auto;padding:9px 12px;border-radius:10px;font-size:14px}
 .ob{display:grid;grid-template-columns:200px 1fr;gap:18px;padding:16px;margin:0 0 14px;border-radius:18px;border:1px solid var(--bd);background:linear-gradient(180deg,#112038,#0d1829);box-shadow:0 10px 30px #0006}
@@ -208,9 +208,23 @@ function login(err,ok){$('#t').textContent='LBO no Celular';$('#sair').hidden=tr
  $('#esq').onclick=async()=>{const em=$('#f').e.value.trim();if(!em){login('Digite o seu e-mail e toque de novo em "Esqueci a senha".');return;}try{await esqueci(em);login(null,'Se o e-mail estiver cadastrado, chegará um link para criar uma nova senha.');}catch(x){login(x.message);}};}
 // V28.9.15: a versão do app aparece na lista de obras, para conferir se o celular está com a mais nova.
 function versaoApp(){const [plat,ver]=(document.querySelector('meta[name="lbo-app"]')?.content||'').split(' ');return plat==='android'&&ver?'<p class="m" id="verApp" style="text-align:center;margin-top:18px;opacity:.75">LBO Campo para Android · versão '+esc(ver)+'</p>':'';}
-async function obras(){$('#sair').hidden=false;$('#t').textContent='LBO no Celular';app.innerHTML='<p class="m">Carregando obras…</p>';
- try{const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');ls.set('lboCampoObras',rows);mostrarObras(rows);}
- catch(e){const rows=ls.get('lboCampoObras',null);if(rows){mostrarObras(rows,'Sem conexão: mostrando a última lista salva.');}else app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras()">Tentar de novo</button>';}}
+// V29.13.0: listas guardadas no celular, para gastar menos leituras do Firebase. A lista de obras vale por 10 minutos (o botão Atualizar busca na hora);
+// a obra só é baixada de novo quando foi publicada outra vez; dos registros vem só o que mudou desde a última consulta (tudo de novo uma vez por dia).
+const LISTA_MS=6e5,euId=()=>S?.user?.id||'',guardaObras=rows=>{ls.set('lboCampoObras',rows);ls.set('lboCampoObrasEm',{em:Date.now(),u:euId()});};
+function obrasGuardadas(){const e=ls.get('lboCampoObrasEm',null),r=ls.get('lboCampoObras',null);return Array.isArray(r)&&e&&e.u===euId()&&Date.now()>=e.em&&Date.now()-e.em<LISTA_MS?r:null;}
+function guardaPac(id,p,ver){ls.set('lboCampoPacVer_'+id,null);ls.set('lboCampoPac_'+id,p);ls.set('lboCampoPacVer_'+id,ver+'|'+euId()+'|'+String(p?.gerado_em||''));}
+function pacGuardado(id){const r=obrasGuardadas()?.find(x=>x.obra_id===id),p=r?.atualizado_em&&ls.get('lboCampoPac_'+id,null);return p&&ls.get('lboCampoPacVer_'+id,null)===r.atualizado_em+'|'+euId()+'|'+String(p.gerado_em||'')?p:null;}
+async function regsDaObra(id){const k='lboCampoRegsEm_'+id,tem=ls.get('lboCampoRegs_'+id,null),t0=Date.now(),em=Number(ls.get(k,0)),tudo=Number(ls.get(k+'_t',0)),meu=Array.isArray(tem)&&ls.get(k+'_u','')===euId()&&t0>=em;
+ if(meu&&t0-em<3e5)return tem;let l;
+ if(meu&&em&&t0-tudo<864e5&&tem.every(r=>r.id)){// 1 hora de folga: o relógio dos aparelhos pode estar diferente
+  const o='lbo_obras/'+id,d=new Date(em-36e5).toISOString(),[a,b]=await Promise.all([consulta(o,'campo_registros',['criado_em',d],'GREATER_THAN_OR_EQUAL'),consulta(o,'campo_registros',['importado_em',d],'GREATER_THAN_OR_EQUAL')]);
+  const m=new Map(tem.map(r=>[String(r.id),r]));for(const {__name,...r} of [...a,...b])m.set(String(r.id||__name.split('/').pop()),{...r,id:r.id||__name.split('/').pop()});const lim=new Date(t0-8*864e5).toISOString();
+  l=[...m.values()].filter(r=>!r.importado_em||String(r.criado_em||'')>=lim).sort((x,y)=>String(y.criado_em||'').localeCompare(String(x.criado_em||''))).slice(0,300);}
+ else{l=await api('lbo_campo_registros?select=servico_id,setor,data,qtd,autor_email,criado_em,importado_em,sub_id,pct&obra_id=eq.'+encodeURIComponent(id)+'&order=criado_em.desc&limit=300');ls.set(k+'_t',t0);}
+ ls.set('lboCampoRegs_'+id,l);ls.set(k,t0);ls.set(k+'_u',euId());return l;}
+async function obras(forcar){$('#sair').hidden=false;$('#t').textContent='LBO no Celular';app.innerHTML='<p class="m">Carregando obras…</p>';
+ try{const g=forcar===true||LINK?null:obrasGuardadas();if(g){mostrarObras(g);return;}const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');guardaObras(rows);mostrarObras(rows);}
+ catch(e){const rows=ls.get('lboCampoObras',null);if(rows){mostrarObras(rows,'Sem conexão: mostrando a última lista salva.');}else app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras(true)">Tentar de novo</button>';}}
 // V29.7.47: tela inicial no visual novo — cabeçalho com a conta, Escritório Digital em destaque e um cartão por obra
 const ICO={eta:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".6"/></svg>',
  nuv:'<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a5 5 0 01-.6-9.96A6 6 0 0118 8a4.5 4.5 0 01-.5 10z"/><path d="M9.5 13l2 2 3.5-4"/></svg>',
@@ -233,18 +247,17 @@ function mostrarObras(rows,aviso){if(LINK&&!aviso&&rows.some(r=>r.obra_id===LINK
  contaTopo();$('#t').textContent='';
  const q=FILTRO.q.trim().toLowerCase(),lista=rows.filter(r=>!q||String(r.obra?.nome||'').toLowerCase().includes(q)).sort((a,b)=>FILTRO.ord==='nome'?String(a.obra?.nome||'').localeCompare(String(b.obra?.nome||''),'pt-BR'):FILTRO.ord==='pct'?(+b.obra?.pct||0)-(+a.obra?.pct||0):String(b.atualizado_em||'').localeCompare(String(a.atualizado_em||'')));
  app.innerHTML=(aviso?msg('w',aviso):'')+'<section class="hero"><div class="tag">LBO CAMPO</div><h1>Escritório Digital</h1><p>Gerencie obras, atualizações de campo e rotinas do escritório.</p></section>'
-  +'<div class="obras-h"><span class="ic">⛑️</span><div><h2>Obras</h2><p>Acompanhe e acesse as obras em andamento.</p></div>'+(rows.length>1?'<div class="obras-f"><input id="obQ" type="search" placeholder="🔍 Procurar obra" value="'+esc(FILTRO.q)+'"><select id="obOrd"><option value="rec"'+(FILTRO.ord==='rec'?' selected':'')+'>Mais recentes</option><option value="nome"'+(FILTRO.ord==='nome'?' selected':'')+'>Nome (A–Z)</option><option value="pct"'+(FILTRO.ord==='pct'?' selected':'')+'>Mais avançadas</option></select></div>':'')+'</div>'
+  +'<div class="obras-h"><span class="ic">⛑️</span><div><h2>Obras</h2><p>Acompanhe e acesse as obras em andamento.</p></div><button type="button" id="obAt" class="obras-at" title="Buscar o que mudou agora">⟳ Atualizar<small>'+esc((h=>h?'conferido '+h:'')(haQuanto(new Date(ls.get('lboCampoObrasEm',null)?.em||0).getFullYear()>2000?new Date(ls.get('lboCampoObrasEm',null).em).toISOString():'')))+'</small></button>'+(rows.length>1?'<div class="obras-f"><input id="obQ" type="search" placeholder="🔍 Procurar obra" value="'+esc(FILTRO.q)+'"><select id="obOrd"><option value="rec"'+(FILTRO.ord==='rec'?' selected':'')+'>Mais recentes</option><option value="nome"'+(FILTRO.ord==='nome'?' selected':'')+'>Nome (A–Z)</option><option value="pct"'+(FILTRO.ord==='pct'?' selected':'')+'>Mais avançadas</option></select></div>':'')+'</div>'
   +(rows.length?(lista.length?lista.map(cartaoObra).join(''):'<p class="m">Nenhuma obra com esse nome.</p>'):'<div class="card"><p class="m">Nenhuma obra liberada para o celular. No programa, abra a obra e use Linha de Balanço → Mais ações → Campo (celular) → Publicar para o celular.</p></div>')
   +'<p class="rod2">LBO Engenharia · Portal do Campo</p>'+versaoApp();
  app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>abrirObra(b.dataset.o));
  app.querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>abrirObra(b.dataset.id,b.dataset.oa));
+ $('#obAt').onclick=()=>obras(true);
  const qi=$('#obQ');if(qi)qi.oninput=()=>{FILTRO.q=qi.value;const pos=qi.selectionStart;mostrarObras(rows);const n=$('#obQ');n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}};
  const oo=$('#obOrd');if(oo)oo.onchange=()=>{FILTRO.ord=oo.value;ls.set('lboCampoOrd',oo.value);mostrarObras(rows);};}
 async function abrirObra(id,acao){app.innerHTML='<p class="m">Carregando…</p>';$('#conta').hidden=true;$('#net').hidden=true;
- try{const [p]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(id));if(!p)throw Error('Obra não encontrada.');pac=p.conteudo;obra={id,nome:pac.obra?.nome||'Obra'};ls.set('lboCampoPac_'+id,pac);
-  // abriu esta obra há menos de 5 minutos: a lista guardada já serve (o que foi enviado deste celular entra nela na hora)
-  const kR='lboCampoRegsEm_'+id,em=Number(ls.get(kR,0)),tem=ls.get('lboCampoRegs_'+id,null),dono=S.user?.id||'';if(Array.isArray(tem)&&ls.get(kR+'_u','')===dono&&Date.now()-em<3e5&&Date.now()>=em)regs=tem;
-  else{regs=await api('lbo_campo_registros?select=servico_id,setor,data,qtd,autor_email,criado_em,importado_em,sub_id,pct&obra_id=eq.'+encodeURIComponent(id)+'&order=criado_em.desc&limit=300');ls.set('lboCampoRegs_'+id,regs);ls.set(kR,Date.now());ls.set(kR+'_u',dono);}}
+ try{pac=pacGuardado(id);if(!pac){const [p]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(id));if(!p)throw Error('Obra não encontrada.');pac=p.conteudo;guardaPac(id,pac,p.atualizado_em);}obra={id,nome:pac.obra?.nome||'Obra'};
+  regs=await regsDaObra(id);}
  catch(e){pac=ls.get('lboCampoPac_'+id,null);regs=ls.get('lboCampoRegs_'+id,[]);if(!pac){app.innerHTML=msg('e',e.message)+'<button class="p" onclick="obras()">Voltar</button>';return;}obra={id,nome:pac.obra?.nome||'Obra'};}
  if(LINK&&LINK.o===id){const k=LINK;sessionStorage.removeItem('lboCampoLink');fotos(k.l,k.a);return;}
  processarAvisos(id,pac.obra?.nome,pac);if(acao==='pl'){plantas();return;}if(acao==='sem'){semanal();return;}if(acao==='pend'){pendenciasObra();return;}
@@ -858,8 +871,8 @@ function processarAvisos(id,nome,p){if(!S||!p)return 0;const K=avK('visto_'+id),
  const ag=ls.get(avK('agenda'),{});ag[id]={nome:nome||'Obra',conf:Object.fromEntries((p.semanal?.semanas||[]).flatMap(s=>s.dias).filter(d=>d>=hj).map(d=>[d,confDoDia(id,p,d)]).filter(x=>x[1])),pend:(p.pend||[]).filter(q=>q.p&&q.p>=hj).map(q=>({p:q.p,t:q.t}))};ls.set(avK('agenda'),ag);agendar();sinoAtualizar();return out.length;}
 let avLendo=false,avEm=0;
 async function conferirAvisos(){if(!S||avLendo||!navigator.onLine||Date.now()-avEm<600000)return;avLendo=true;avEm=Date.now();
- try{const rows=await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc');const vers=ls.get(avK('vers'),{}),ids=new Set(rows.map(r=>r.obra_id)),ag=ls.get(avK('agenda'),{});for(const k of Object.keys(ag))if(!ids.has(k))delete ag[k];ls.set(avK('agenda'),ag);
-  for(const r of rows.slice(0,12)){let p=ls.get('lboCampoPac_'+r.obra_id,null);if(!p||vers[r.obra_id]!==r.atualizado_em){const [x]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(r.obra_id));if(!x)continue;p=x.conteudo;ls.set('lboCampoPac_'+r.obra_id,p);vers[r.obra_id]=r.atualizado_em;ls.set(avK('vers'),vers);}
+ try{const rows=obrasGuardadas()||await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc').then(r=>{guardaObras(r);return r;});const vers=ls.get(avK('vers'),{}),ids=new Set(rows.map(r=>r.obra_id)),ag=ls.get(avK('agenda'),{});for(const k of Object.keys(ag))if(!ids.has(k))delete ag[k];ls.set(avK('agenda'),ag);
+  for(const r of rows.slice(0,12)){let p=pacGuardado(r.obra_id)||(vers[r.obra_id]===r.atualizado_em?ls.get('lboCampoPac_'+r.obra_id,null):null);if(!p){const [x]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(r.obra_id));if(!x)continue;p=x.conteudo;guardaPac(r.obra_id,p,x.atualizado_em);vers[r.obra_id]=r.atualizado_em;ls.set(avK('vers'),vers);}
    processarAvisos(r.obra_id,r.obra?.nome||p.obra?.nome,p);}}
  catch(e){/* sem conexão: tenta na próxima */}finally{avLendo=false;}}
 // avisos do sistema (só no app do Android)
