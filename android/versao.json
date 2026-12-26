@@ -1,7 +1,7 @@
 {
- "versao": "29.9.4",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.4/LBO_Campo_29.9.4.apk",
+ "versao": "29.9.5",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.5/LBO_Campo_29.9.5.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-26T02:04:52.187Z",
- "notas": "Aba Obra no menu, composições em cartões compactos, Last Planner só com as semanas escolhidas, propriedades da disciplina mais compacta, selos dos projetos mais visíveis e menos consumo do Firebase"
+ "data": "2026-12-26T02:58:04.631Z",
+ "notas": "Erro de login não apaga mais o acesso offline, aviso do limite do Firebase na entrada e cópia diária de obras antigas"
 }
