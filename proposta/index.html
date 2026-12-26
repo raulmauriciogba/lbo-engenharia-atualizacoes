@@ -8,7 +8,7 @@
      Publicada com o LBO no Celular: node tools/publicar-campo.cjs (PUBLICAR_CAMPO.bat). -->
 <style>
 :root{--bg:#eef2f7;--card:#fff;--ink:#0f1f33;--mut:#64748b;--bd:#dbe3ec;--ac:#ff7a1a;--ok:#16a34a;color-scheme:light}
-*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px 18px;padding-top:max(10px,env(safe-area-inset-top));background:#0f1f33f2;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff}
 .topo b{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.topo small{display:block;color:#cbd5e1;font-weight:500;font-size:12px}
 .topo button{border:1px solid #ffffff40;background:#ffffff12;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -31,6 +31,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 2
 .fdet{margin-top:14px;padding:14px 16px;border-radius:14px;background:#f6f8fb;border:1px solid var(--bd)}.fdet label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700;font-size:14px;margin-bottom:8px}.fdet select{max-width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:10px;font:inherit;font-size:15px;background:#fff}
 .fdet table{width:100%;border-collapse:collapse;font-size:14px}.fdet td{padding:6px 0;border-top:1px solid var(--bd)}.fdet td:last-child{text-align:right;font-weight:700;white-space:nowrap}.fdet .tot td{border-top:2px solid var(--ink);font-weight:800}
 .esc{padding:10px 12px;border-radius:10px;background:#fff7f0;border:1px solid #ffd3b0;font-size:14px;margin-bottom:4px}
+/* PIX */.pix{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;padding:16px;border-radius:14px;background:#fff;border:2px solid var(--ac)}.pix .q{flex:0 0 190px;margin:0 auto}.pix .q svg,.pix .q img{display:block;width:100%;height:auto;border-radius:8px}.pix .i{flex:1 1 240px;min-width:0}.pix h3{margin:0 0 4px;font-size:16px}.pix p{margin:0 0 8px;font-size:13.5px;color:var(--mut)}.pix .v{font-size:22px;font-weight:800;color:var(--ink);margin:0 0 4px}.pix code{display:block;max-height:58px;overflow:auto;padding:8px 10px;border-radius:9px;background:#f1f5f9;font:12px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.pix button{min-height:44px;margin-top:9px;padding:0 18px;border:0;border-radius:11px;background:var(--ac);color:#fff;font:inherit;font-weight:800;cursor:pointer}
 @media(max-width:640px){main{margin-top:12px;padding:0 8px}.office-document-paper{padding:20px 16px!important}.od-v2 .od-duas,.od-v2 .od-assin{grid-template-columns:1fr!important}.od-v2 .od-top{flex-direction:column;align-items:flex-start!important}.od-v2 .od-tipo{text-align:left!important}.od-v2 .od-tab{font-size:11px}.od-v2 .od-tab td:not(:first-child){white-space:nowrap}.od-v2 .od-tab th,.od-v2 .od-tab td{padding:6px 7px!important}.od-v2 .od-mem{white-space:normal!important}.barra button{font-size:14px}}
 @media print{.topo,.barra,.formas,.aviso,.priv,dialog{display:none!important}body{background:#fff}main{margin:0;max-width:none;padding:0}.folha{box-shadow:none;border-radius:0}@page{size:A4;margin:12mm}}
 </style><style id="docCss"></style></head><body>
@@ -38,7 +39,7 @@ dialog{border:0;border-radius:18px;padding:0;max-width:460px;width:calc(100% - 2
 <main id="app"><div class="estado"><h1>Carregando…</h1><p>Só um instante.</p></div></main>
 <div class="barra" id="barra" hidden><button type="button" id="duvida">💬 Tenho uma dúvida</button><button type="button" class="aceitar" id="aceitar">✓ Aceitar proposta</button></div>
 <dialog id="dlg"><form class="dlg" method="dialog" id="form"></form></dialog>
-<script src="core.js"></script><script src="contrato.js"></script>
+<script src="core.js"></script><script src="contrato.js"></script><script src="qr.js"></script><script src="pix.js"></script><script src="briefing.js"></script>
 <script>
 'use strict';
 const FB_KEY='AIzaSyCrsI2esZMITVDb-mhZs11HqoAV2g43fhM',FB_PROJ='lbo-engenharia',DB='projects/'+FB_PROJ+'/databases/(default)/documents';
@@ -65,7 +66,7 @@ function registrar(){if(DOESC){const p=document.createElement('p');p.className='
 const inicio=Date.now();let enviouTempo=false,ativo=0,visivelDesde=Date.now();
 function disp(){const u=navigator.userAgent,m=/Mobi|Android|iPhone|iPad/i.test(u)?'Celular':'Computador',n=/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'Navegador',s=/Windows/.test(u)?'Windows':/Android/.test(u)?'Android':/iPhone|iPad|Mac OS/.test(u)?(/(iPhone|iPad)/.test(u)?'iOS':'Mac'):/Linux/.test(u)?'Linux':'';return (m+' · '+n+(s?' · '+s:'')).slice(0,60);}
 function val(v){if(typeof v==='number')return Number.isInteger(v)?{integerValue:String(v)}:{doubleValue:v};return {stringValue:String(v??'')};}
-async function evento(tipo,extra={},keep){const id=(sessao+'_'+tipo+'_'+Date.now().toString(36)).slice(0,80);
+async function evento(tipo,extra={},keep){const id=(sessao+'_'+tipo+(extra.i?extra.i:'')+'_'+Date.now().toString(36)).slice(0,80);
  const fields={token:val(tok),escritorio_id:val(window.__esc||''),tipo:val(tipo),seg:val(Math.max(0,Math.min(86400,Math.round(extra.seg||0)))),disp:val(disp()),sessao:val(sessao),nome:val(String(extra.nome||'').slice(0,120)),comentario:val(String(extra.comentario||'').slice(0,2000))};
  const body={writes:[{update:{name:DB+'/lbo_propostas_eventos/'+id,fields},updateTransforms:[{fieldPath:'em',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]};
  const r=await fetch(FS+':commit?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:!!keep});if(!r.ok)throw Error('Não foi possível enviar agora. Confira a internet e tente de novo.');}
@@ -79,9 +80,10 @@ async function abrir(){
  const doc=await r.json(),f=doc.fields||{};if(fv(f.ativo)===false){estado('Documento indisponível','Este documento foi retirado pelo escritório.');return;}
  window.__esc=fv(f.escritorio_id)||'';let c;try{c=JSON.parse(fv(f.conteudo)||'null');}catch(e){c=null;}
  if(c?.tipo==='contrato'&&c.texto&&window.LBOContrato&&window.LBOOfficeDocuments)return abrirContrato(c);
+ if(c?.tipo==='briefing'&&c.modelo&&window.LBOBriefing)return abrirBriefing(c,String(fv(f.publicado_em)||''));
  if(!c||!c.d||!window.LBOOfficeDocuments){estado('Proposta ilegível','Peça ao escritório para publicar de novo.');return;}
  const C=window.LBOOfficeDocuments;$('#docCss').textContent=C.css;
- $('#app').innerHTML='<div class="folha">'+C.body(c.d,c.ctx||{})+'</div>';montarFormas(C,c.d);
+ $('#app').innerHTML='<div class="folha">'+C.body(c.d,c.ctx||{})+'</div>';PIX=c.pix&&c.pix.chave&&c.pix.nome?c.pix:null;DOC=c.d;montarFormas(C,c.d);
  document.title=(c.d.title||'Proposta')+' · '+(c.ctx?.company?.name||'Proposta');
  $('#tt').innerHTML=esc(c.ctx?.company?.name||'Proposta')+'<small>'+esc(c.d.title||'')+'</small>';$('#topo').hidden=false;$('#barra').hidden=false;
  VERSAO=String(fv(f.publicado_em)||'');const ja=ls.get('lboPropAceite_'+tok),vAceita=ls.get('lboPropVersao_'+tok),fechada=c.d.status==='Aprovada'||!!c.d.payChosen;
@@ -90,6 +92,16 @@ async function abrir(){
  if(ja&&(!vAceita||vAceita===VERSAO||fechada))marcarAceita(ja,ls.get('lboPropForma_'+tok));
  registrar();
 }
+// V29.11.0: briefing do cliente. O rascunho fica neste aparelho até enviar; as respostas vão em partes e a última fecha o envio.
+function abrirBriefing(c,ver){const K=window.LBOBriefing,G='lboBriefing_'+tok,st=document.createElement('style');st.textContent=K.css+'.bfc{padding:26px 30px 28px}.bfl{display:block;max-height:64px;max-width:200px;object-fit:contain;margin:0 0 16px}.bfok{padding:44px 28px;text-align:center}.bfok h1{margin:0 0 8px;font-size:23px}.bfok p{margin:0 auto 18px;max-width:440px;color:var(--mut)}.bfok button{min-height:46px;padding:0 20px;border:1px solid var(--bd);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}main.bfm-m{max-width:760px;margin-bottom:40px}@media(max-width:640px){.bfc{padding:20px 18px 22px}}';document.head.append(st);
+ $('#app').classList.add('bfm-m');document.title='Briefing · '+(c.x?.escritorio||'');$('#tt').innerHTML=esc(c.x?.escritorio||'Briefing')+'<small>Briefing · '+esc(c.titulo||'')+'</small>';$('#topo').hidden=false;$('#pdf').hidden=true;
+ let g=null;try{g=JSON.parse(ls.get(G)||'null');}catch(e){}const m=K.limpar(c.modelo),salva=o=>{g={...(g||{}),...o};ls.set(G,JSON.stringify(g));},caixa=()=>{const h=$('#bfcx')||(()=>{const x=document.createElement('div');x.id='bfcx';x.className='folha';$('#app').innerHTML='';$('#app').append(x);return x;})();return h;};
+ const logo=/^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(c.x?.logo||'')?'<img class="bfl" src="'+c.x.logo+'" alt="">':'';
+ function pronto(){caixa().innerHTML='<div class="bfok"><h1>✓ Respostas enviadas</h1><p>Obrigado'+(g?.nome?', '+esc(g.nome.split(' ')[0]):'')+'! O escritório já recebeu. Se lembrar de algo, você pode mudar as respostas por este mesmo link.</p><button type="button">Rever ou mudar respostas</button></div>';$('#bfcx button').onclick=()=>form(0);}
+ function form(passo){caixa().innerHTML='<div class="bfc">'+logo+'<div></div></div>';K.montar($('.bfc>div'),{modelo:m,resp:K.limparResp(m,{...(c.resp||{}),...(g?.resp||{})}),nome:g?.nome||c.x?.cliente||'',passo,intro:'Suas respostas ajudam a fazer o projeto do seu jeito. Pode parar e continuar depois neste aparelho.',rolar:()=>scrollTo({top:0}),
+  aoMudar:(resp,p)=>salva({resp,passo:p}),enviar:async({nome,resp})=>{if(DOESC)throw Error('Este navegador está marcado como do escritório. Para testar, use “Voltar a contar” no fim da página.');const a=new Uint8Array(8);crypto.getRandomValues(a);const id=Array.from(a,b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join(''),l=K.partes(resp,id);
+   for(let i=0;i<l.length;i++)await evento(i===l.length-1?'aceite':'duvida',{nome,comentario:l[i],i:i+1});salva({resp,nome,passo:0,enviado:new Date().toISOString()});scrollTo({top:0});pronto();}});}
+ if(g?.enviado&&!g.passo)pronto();else form(g?.passo||0);registrar();}
 // V29.9.0: contrato para ler e aceitar pelo celular. O aceite leva nome, CPF e o código (SHA-256) do texto lido; a hora é a do servidor.
 async function abrirContrato(c){const K=window.LBOContrato,C=window.LBOOfficeDocuments,G='lboContrato_'+tok,hash=await K.codigo(c.texto);let ac=null;try{ac=JSON.parse(ls.get(G)||'null');}catch(e){}const outro=ac&&ac.hash!==hash;if(outro)ac=null;
  const st=document.createElement('style');st.textContent='.ct{padding:34px 40px;font-size:11.5pt;line-height:1.6;color:#14202e}'+K.css('.ct ')+'.ct .as{display:none}.li{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important;font-size:14px!important;line-height:1.45}.dlg .li input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--ac)}@media(max-width:640px){.ct{padding:22px 18px;font-size:16px}.ct p{text-align:left}.ct .ac dl{grid-template-columns:1fr}.ct .ac dd{margin-bottom:5px}}@media print{.ct{padding:0}@page{margin:18mm 18mm 16mm}}';document.head.append(st);
@@ -101,18 +113,23 @@ async function abrirContrato(c){const K=window.LBOContrato,C=window.LBOOfficeDoc
    await evento('aceite',{nome,comentario:K.textoAceite(hash,cpf,f.obs.value.trim())});ac={nome,cpf,em:new Date().toISOString(),disp:disp(),hash,local:true};ls.set(G,JSON.stringify(ac));$('.aviso')?.remove();desenha();feito();$('.ct .ac')?.scrollIntoView({behavior:'smooth',block:'center'});});
  registrar();}
 // V29.9.0: o cliente escolhe uma das formas de pagamento que o escritório liberou nesta proposta (e em quantas vezes)
-let FORMA=null,TEMFORMAS=false,VERSAO='';
+let FORMA=null,TEMFORMAS=false,VERSAO='',DOC=null;
 function vencida(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return false;const x=new Date(),z=n=>String(n).padStart(2,'0');return v<x.getFullYear()+'-'+z(x.getMonth()+1)+'-'+z(x.getDate());}
 function aviso(t){const p=document.createElement('p');p.className='aviso';p.textContent=t;$('#app').prepend(p);}
+// V29.10.1: QR Code e copia e cola do PIX do escritório, com o valor do primeiro pagamento da forma escolhida
+let PIX=null;const ehPix=o=>/^pix_/.test(o.id)||/^outra/.test(o.id)&&/\bpix\b/i.test(o.nome||'');
+function blocoPix(c){if(!PIX||!c||!ehPix(c)||!window.lboPix||!window.lboQR)return '';const p=c.parcelas[0],C=window.LBOOfficeDocuments;let cod;try{cod=window.lboPix.copiaECola({...PIX,valor:p.cents/100,id:tok+'|'+c.id+'|'+c.n});}catch(e){return '';}
+ return '<div class="pix"><div class="q">'+(PIX.img?'<img src="'+esc(PIX.img)+'" alt="QR Code do PIX">':window.lboQR.svg(cod,{borda:2}))+'</div><div class="i"><h3>Pague com PIX</h3><p class="v">'+C.money(p.cents)+'</p><p>'+(c.parcelas.length>1?esc(p.label)+(p.days?', '+p.days+' dias após a aprovação':', na aprovação')+'. As outras parcelas o escritório envia depois. ':'')+'Aponte a câmera do aplicativo do banco ou copie o código. Recebedor: <b>'+esc(PIX.nome)+'</b>.'+(PIX.img?' Confira o valor antes de pagar.':'')+'</p><code>'+esc(cod)+'</code><button type="button" data-pix="'+esc(cod)+'">Copiar código PIX</button></div></div>';}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pix]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.pix);b.textContent='✓ Código copiado';}catch(x){const r=document.createRange();r.selectNodeContents(b.previousElementSibling);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Código selecionado: copie';}setTimeout(()=>{b.textContent='Copiar código PIX';},3500);});
 function montarFormas(C,d){let ops=[];try{ops=d.payChosen?[]:C.formasDaProposta(d,d.payOptions);}catch(e){}if(!ops.length)return;TEMFORMAS=true;
  const s=document.createElement('section');s.className='formas';s.id='formas';const resumo=o=>{const c=o.calc,m=C.calcForma(d,o.id,o.cfg,c.max);
   return c.desconto?'<em>'+C.money(c.cents)+' · '+String(c.desconto).replace('.',',')+'% de desconto</em>':c.max>1&&c.max>c.min?'em até '+c.max+'x de '+C.money(m.parcelas.at(-1).cents):c.parcelas.length>1?c.parcelas.length+' pagamentos · total '+C.money(c.cents):C.money(c.cents);};
  s.innerHTML='<h2>Como você prefere pagar?</h2><p>Escolha uma opção. Ela vai junto com o seu aceite.</p><div class="fgrid">'+ops.map((o,i)=>'<label class="fop"><input type="radio" name="fp" value="'+i+'"><b>'+esc(o.calc.nome)+'</b><span>'+resumo(o)+'</span></label>').join('')+'</div><div id="fdet"></div>';
  $('#app').append(s);
  const det=(o,n)=>{const c=FORMA=C.calcForma(d,o.id,o.cfg,n);let h='';if(c.max>c.min){h='<label>Em quantas vezes? <select id="fn">';for(let k=c.min;k<=c.max;k++){const x=C.calcForma(d,o.id,o.cfg,k);h+='<option value="'+k+'"'+(k===c.n?' selected':'')+'>'+k+'x de '+C.money(x.parcelas.at(-1).cents)+(x.acrescimo?' (com acréscimo)':'')+'</option>';}h+='</select></label>';}
-  $('#fdet').className='fdet';$('#fdet').innerHTML=h+'<table>'+c.parcelas.map(p=>'<tr><td>'+esc(p.label)+'</td><td style="color:var(--mut);font-weight:400;white-space:normal">'+(p.days?p.days+' dias após a aprovação':'na aprovação')+'</td><td>'+C.money(p.cents)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td>'+C.money(c.cents)+'</td></tr></table>';const f=$('#fn');if(f)f.onchange=()=>det(o,Number(f.value));};
+  $('#fdet').className='fdet';$('#fdet').innerHTML=h+'<table>'+c.parcelas.map(p=>'<tr><td>'+esc(p.label)+'</td><td style="color:var(--mut);font-weight:400;white-space:normal">'+(p.days?p.days+' dias após a aprovação':'na aprovação')+'</td><td>'+C.money(p.cents)+'</td></tr>').join('')+'<tr class="tot"><td colspan="2">Total</td><td>'+C.money(c.cents)+'</td></tr></table>'+blocoPix(c);const f=$('#fn');if(f)f.onchange=()=>det(o,Number(f.value));};
  s.querySelectorAll('[name=fp]').forEach(r=>r.onchange=()=>{s.classList.remove('falta');s.querySelectorAll('.fop').forEach(l=>l.classList.toggle('on',l.contains(r)));det(ops[Number(r.value)],1);});}
-function marcarAceita(nome,forma){const s=$('#formas');if(s)s.innerHTML='<h2>Forma de pagamento</h2><p style="margin-bottom:0">'+esc(forma||'O escritório confirma com você.')+'</p>';const b=$('#aceitar');b.textContent='✓ Aceita'+(nome?' por '+nome:'');b.className='feito';b.disabled=true;}
+function marcarAceita(nome,forma){const s=$('#formas');if(s)s.innerHTML='<h2>Forma de pagamento</h2><p style="margin-bottom:0">'+esc(forma||'O escritório confirma com você.')+'</p>'+(()=>{try{const x=JSON.parse(ls.get('lboPropPix_'+tok)||'null');return x&&DOC?blocoPix(window.LBOOfficeDocuments.calcForma(DOC,x.id,(DOC.payOptions||{})[x.id],x.n)):'';}catch(e){return '';}})();const b=$('#aceitar');b.textContent='✓ Aceita'+(nome?' por '+nome:'');b.className='feito';b.disabled=true;}
 function tempo(){if(enviouTempo||DOESC)return;const seg=Math.round((ativo+(document.visibilityState==='visible'?Date.now()-visivelDesde:0))/1000);if(seg<3)return;enviouTempo=true;evento('tempo',{seg},true).catch(()=>{enviouTempo=false;});}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){ativo+=Date.now()-visivelDesde;tempo();}else{visivelDesde=Date.now();enviouTempo=false;ativo=0;}});
 addEventListener('pagehide',tempo);
@@ -122,7 +139,7 @@ function dialogo(html,enviar){const d=$('#dlg'),f=$('#form');f.innerHTML=html;d.
 $('#aceitar').onclick=()=>{if(TEMFORMAS&&!FORMA){const s=$('#formas');s.classList.add('falta');s.scrollIntoView({behavior:'smooth',block:'center'});return;}
  const texto=FORMA?window.LBOOfficeDocuments.textoEscolha(FORMA):'',limpo=texto.replace(/^Forma de pagamento: | \[fp:.*$/g,'');
  dialogo('<h2>Aceitar a proposta</h2>'+(FORMA?'<div class="esc">Pagamento: <b>'+esc(limpo)+'</b></div>':'')+'<p>O escritório recebe o seu aceite e entra em contato para os próximos passos.</p><label>Seu nome</label><input name="nome" required maxlength="120" autocomplete="name"><label>Observação (opcional)</label><textarea name="obs" rows="3" maxlength="1700"></textarea><p class="msg"></p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">✓ Aceitar</button></div>',
- async f=>{const nome=f.nome.value.trim();if(!nome)throw Error('Informe seu nome.');await evento('aceite',{nome,comentario:[texto,f.obs.value.trim()].filter(Boolean).join('\n')});ls.set('lboPropAceite_'+tok,nome);ls.set('lboPropVersao_'+tok,VERSAO);if(limpo)ls.set('lboPropForma_'+tok,limpo);marcarAceita(nome,limpo);});};
+ async f=>{const nome=f.nome.value.trim();if(!nome)throw Error('Informe seu nome.');await evento('aceite',{nome,comentario:[texto,f.obs.value.trim()].filter(Boolean).join('\n')});ls.set('lboPropAceite_'+tok,nome);ls.set('lboPropVersao_'+tok,VERSAO);if(limpo)ls.set('lboPropForma_'+tok,limpo);if(FORMA)ls.set('lboPropPix_'+tok,JSON.stringify({id:FORMA.id,n:FORMA.n}));marcarAceita(nome,limpo);});};
 $('#duvida').onclick=()=>dialogo('<h2>Enviar uma dúvida</h2><p>Escreva sua pergunta. O escritório vê no programa e responde pelo seu contato.</p><label>Seu nome</label><input name="nome" maxlength="120" autocomplete="name"><label>Sua dúvida</label><textarea name="obs" rows="4" maxlength="2000" required></textarea><p class="msg"></p><div class="acts"><button type="button" data-c>Cancelar</button><button class="p">Enviar</button></div>',
  async f=>{const t=f.obs.value.trim();if(!t)throw Error('Escreva a dúvida.');await evento('duvida',{nome:f.nome.value.trim(),comentario:t});alert('Dúvida enviada. Obrigado!');});
 abrir();
