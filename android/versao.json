@@ -1,7 +1,7 @@
 {
- "versao": "29.9.6",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.6/LBO_Campo_29.9.6.apk",
+ "versao": "29.11.0",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.11.0/LBO_Campo_29.11.0.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-26T16:10:41.427Z",
- "notas": "Configurações do escritório protegidas: logo, padrão dos códigos e recibo não são mais trocados por dados em branco"
+ "data": "2026-12-26T18:09:27.727Z",
+ "notas": "Briefing do cliente por disciplina, PIX com QR Code na proposta, aceites salvos no Financeiro, Arquivos na nuvem mais limpo, painel das obras, revisões de pranchas e proteção do acesso e dos dados"
 }
