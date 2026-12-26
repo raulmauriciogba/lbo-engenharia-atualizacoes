@@ -1,7 +1,7 @@
 {
- "versao": "29.9.5",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.5/LBO_Campo_29.9.5.apk",
+ "versao": "29.9.6",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.6/LBO_Campo_29.9.6.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-26T02:58:04.631Z",
- "notas": "Erro de login não apaga mais o acesso offline, aviso do limite do Firebase na entrada e cópia diária de obras antigas"
+ "data": "2026-12-26T16:10:41.427Z",
+ "notas": "Configurações do escritório protegidas: logo, padrão dos códigos e recibo não são mais trocados por dados em branco"
 }
