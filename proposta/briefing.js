@@ -1,0 +1,198 @@
+/* V29.11.0 — Briefing do cliente: perguntas padrão por disciplina, formulário (o mesmo na página do cliente e no programa) e leitura das respostas.
+   modelo = {secoes:[{id,nome,disc:[pedaços do nome da disciplina; vazio = sempre],qs:[pergunta]}]}
+   pergunta = {id,t:texto,tp:tipo,ops,aj:ajuda,un:unidade,ob:obrigatória,outro:aceita "Outro",se:{id,v:[respostas]},off:desligada}
+   tipos: uma, varias, sn (Sim/Não), num, texto, longo, qtd (quantidade de cada opção). Publicado como proposta/briefing.js. */
+(function(root,fab){const api=fab();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.LBOBriefing=api;})(typeof window!=='undefined'?window:globalThis,function(){'use strict';
+ const NS='Não sei, quero orientação',TIPOS={uma:'Escolher uma opção',varias:'Escolher várias opções',sn:'Sim ou não',qtd:'Quantidade de cada item',num:'Número',texto:'Texto curto',longo:'Texto longo'};
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ const q=(id,tp,t,ops,x)=>({id,tp,t,...(ops?{ops:ops.split('|')}:{}),...(x||{})}),se=(id,...v)=>({se:{id,v}}),O={outro:true};
+ const MORA=se('g_uso','Casa térrea','Sobrado','Apartamento','Prédio residencial'),COM=se('g_uso','Comercial ou serviços','Galpão ou indústria');
+ function padrao(){return {secoes:[
+  {id:'geral',nome:'Sobre o projeto',disc:[],qs:[
+   q('g_uso','uma','O que vai ser construído?','Casa térrea|Sobrado|Apartamento|Prédio residencial|Comercial ou serviços|Galpão ou indústria',{...O,ob:true}),
+   q('g_obra','uma','É uma obra nova?','Construção nova|Reforma|Ampliação|Regularização do que já existe',{ob:true}),
+   q('g_pessoas','num','Quantas pessoas vão morar?',null,{...MORA,un:'pessoas'}),
+   q('g_perfil','varias','Na casa vai ter:','Crianças|Idosos|Pessoa com mobilidade reduzida|Animais de estimação',{...MORA,aj:'Marque só o que se aplica.'}),
+   q('g_ativ','texto','Qual é a atividade do local?',null,{...COM,aj:'Ex.: clínica, loja de roupas, oficina.'}),
+   q('g_func','num','Quantas pessoas vão usar o local por dia?',null,{...COM,un:'pessoas'}),
+   q('g_piscina','sn','Vai ter piscina?'),
+   q('g_etapas','sn','A obra vai ser feita em etapas?',null,{aj:'Ex.: primeiro o térreo, depois o andar de cima.'}),
+   q('g_fin','sn','A obra vai ser financiada por banco?',null,{aj:'O banco pede documentos próprios. É bom sabermos antes.'}),
+   q('g_invest','texto','Quanto pretende investir na obra?',null,{aj:'Um valor aproximado já ajuda a projetar dentro do que você quer gastar.'}),
+   q('g_prazo','texto','Quando quer começar a obra?'),
+   q('g_dec','texto','Quem vai aprovar o projeto?',null,{aj:'Nome de quem dá a palavra final.'}),
+   q('g_ref','longo','Tem fotos ou links do que gosta?',null,{aj:'Cole aqui links do Instagram, Pinterest ou de uma pasta sua.'})]},
+  {id:'terreno',nome:'Terreno e rua',disc:[],qs:[
+   q('t_end','texto','Endereço da obra',null,{aj:'Rua, número, bairro e cidade. Se preferir, cole o link do mapa.'}),
+   q('t_med','texto','Medidas do terreno',null,{aj:'Ex.: 10 m de frente por 25 m de fundo.'}),
+   q('t_rel','uma','Como é o terreno em relação à rua?','Plano|Sobe para os fundos|Desce para os fundos|Inclinado para o lado'),
+   q('t_esg','uma','Existe rede de esgoto na rua?','Sim|Não'),
+   q('t_agua','varias','De onde vem a água?','Rede da rua|Poço|Cisterna ou carro-pipa'),
+   q('t_ene','uma','A energia já está ligada no terreno?','Sim|Não, mas tem poste na rua|Não tem poste na rua'),
+   q('t_alaga','sn','A rua ou o terreno costuma alagar?'),
+   q('t_cond','sn','Fica em condomínio com regras próprias?'),
+   q('t_exist','sn','Já existe construção no terreno?'),
+   q('t_docs','varias','O que você já tem?','Escritura ou matrícula|IPTU|Levantamento topográfico|Sondagem do solo|Projeto aprovado|Plantas antigas')]},
+  {id:'arq',nome:'Ambientes e estilo',disc:['arquitet','interior','layout'],qs:[
+   q('a_amb','qtd','Quantos de cada ambiente?','Quarto|Suíte|Closet|Banheiro social|Lavabo|Sala de estar|Sala de jantar|Cozinha|Escritório|Área de serviço|Despensa|Varanda|Área gourmet|Quarto de hóspedes|Vaga de garagem',MORA),
+   q('a_ambc','longo','Quais ambientes o local precisa ter?',null,{...COM,aj:'Ex.: recepção, 3 salas, copa, 2 banheiros, depósito.'}),
+   q('a_area','num','Área construída desejada',null,{un:'m²'}),
+   q('a_estilo','uma','Qual estilo combina com você?','Moderno|Clássico|Rústico|Minimalista|Industrial',O),
+   q('a_coz','uma','Como quer a cozinha?','Integrada com a sala|Fechada|Meio aberta, com bancada',MORA),
+   q('a_cob','uma','Como quer a cobertura?','Telhado aparente|Telhado escondido (platibanda)|Laje aberta para usar'),
+   q('a_pe','sn','Quer pé-direito duplo ou mais alto na sala?',null,MORA),
+   q('a_gour','varias','O que quer na área gourmet?','Churrasqueira|Forno de pizza|Pia|Bancada com cooktop|Cervejeira ou freezer|Banheiro de apoio',MORA),
+   q('a_prio','varias','O que é mais importante para você?','Ambientes amplos|Privacidade|Ventilação natural|Luz natural|Economia na obra|Pouca manutenção|Fachada marcante'),
+   q('a_naoquer','longo','O que não quer de jeito nenhum?',null,{aj:'O que incomoda onde você está hoje?'})]},
+  {id:'estr',nome:'Estrutura',disc:['estrutur','fundac','alvenaria'],qs:[
+   q('s_sist','uma','Já tem preferência de estrutura?','Concreto armado|Alvenaria estrutural|Estrutura metálica|Madeira',O),
+   q('s_laje','uma','Tem preferência de laje?','Pré-moldada|Maciça|Nervurada'),
+   q('s_mais','sn','Pretende construir mais um andar no futuro?'),
+   q('s_vao','texto','Quer algum ambiente grande sem pilar no meio?',null,{aj:'Diga qual. Ex.: garagem, sala, salão.'}),
+   q('s_carga','varias','Vai ter algo pesado sobre a laje?','Caixa-d\'água grande|Piscina ou ofurô|Jardim|Placas solares|Máquinas pesadas|Cofre ou arquivo'),
+   q('s_sub','sn','Vai ter subsolo ou muro de contenção?'),
+   q('s_trinca','longo','A construção atual tem trincas ou infiltração?',null,{...se('g_obra','Reforma','Ampliação','Regularização do que já existe'),aj:'Conte onde aparecem e há quanto tempo.'})]},
+  {id:'quente',nome:'Banho, água quente e piscina',disc:['eletric','hidr','sanit'],qs:[
+   q('b_chuv','uma','Como vai ser o chuveiro?','Chuveiro elétrico|Boiler (água quente central)|Aquecedor a gás|Sem chuveiro',{ob:true}),
+   q('b_qchuv','num','Quantos chuveiros elétricos?',null,{...se('b_chuv','Chuveiro elétrico'),un:'chuveiros'}),
+   q('b_fonte','uma','Como quer aquecer a água do boiler?','Energia solar|Energia elétrica|Gás|Bomba de calor',se('b_chuv','Boiler (água quente central)')),
+   q('b_pts','varias','Onde quer água quente?','Chuveiros|Pia da cozinha|Lavatórios|Banheira|Área gourmet|Lavanderia',se('b_chuv','Boiler (água quente central)','Aquecedor a gás')),
+   q('b_banh','sn','Vai ter banheira ou hidromassagem?'),
+   q('b_pisc','uma','Quer aquecer a piscina?','Não|Aquecedor solar|Bomba de calor|Aquecedor elétrico|Aquecedor a gás|Só deixar preparado',se('g_piscina','Sim')),
+   q('b_pisx','varias','O que mais quer na piscina?','Cascata|Hidromassagem|Iluminação|Prainha|Borda infinita',se('g_piscina','Sim'))]},
+  {id:'ele',nome:'Elétrica e automação',disc:['eletric'],qs:[
+   q('e_auto','uma','Quer automação residencial?','Não|Sim|Só deixar a tubulação preparada'),
+   q('e_autoq','varias','O que quer automatizar?','Iluminação|Cortinas e persianas|Ar-condicionado|Som ambiente|TV e home theater|Portões e fechaduras|Câmeras e alarme|Comando por voz',se('e_auto','Sim','Só deixar a tubulação preparada')),
+   q('e_ar','qtd','Onde vai ter ar-condicionado?','Quartos e suítes|Sala|Cozinha|Escritório|Área gourmet|Outros ambientes',{aj:'Informe a quantidade de aparelhos.'}),
+   q('e_coz','varias','O que vai ter na cozinha?','Cooktop de indução ou elétrico|Fogão ou cooktop a gás|Forno elétrico|Micro-ondas|Lava-louças|Coifa ou depurador|Freezer|Adega ou cervejeira|Triturador de alimentos|Purificador de água'),
+   q('e_lav','varias','E na lavanderia?','Máquina de lavar|Secadora|Lava e seca|Passadeira a vapor'),
+   q('e_carro','uma','Quer ponto para carregar carro elétrico?','Não|Sim|Só deixar preparado'),
+   q('e_solar','uma','Quer energia solar?','Não|Sim|Só deixar preparado'),
+   q('e_seg','varias','O que quer de segurança?','Câmeras|Alarme|Cerca elétrica|Interfone|Vídeo porteiro|Fechadura eletrônica|Portão automático'),
+   q('e_rede','varias','Onde quer internet por cabo?','Sala|Quartos|Escritório|Área gourmet|Pontos de Wi-Fi no teto'),
+   q('e_lum','varias','Que iluminação prefere?','Spots embutidos|Sanca ou perfil de LED|Trilho|Pendentes|Arandelas|Luz no jardim|Sensor de presença'),
+   q('e_ger','sn','Quer gerador ou no-break?'),
+   q('e_maq','longo','Quais máquinas ou equipamentos vai usar?',null,{...COM,aj:'Se souber, informe a potência ou o modelo.'}),
+   q('e_lig','uma','Como é a ligação de energia hoje?','Ainda não tem|Monofásica (2 fios)|Bifásica (3 fios)|Trifásica (4 fios)'),
+   q('e_tom','longo','Algum lugar precisa de tomada especial ou a mais?')]},
+  {id:'agua',nome:'Água',disc:['hidr'],qs:[
+   q('h_cx','uma','Onde prefere a caixa-d\'água?','Sobre a laje ou forro|Em torre separada|Embaixo, com bomba'),
+   q('h_falta','sn','Costuma faltar água na região?'),
+   q('h_cist','sn','Quer cisterna?'),
+   q('h_chuva','sn','Quer aproveitar a água da chuva?'),
+   q('h_press','sn','Quer pressurizador para ter mais pressão no chuveiro?'),
+   q('h_vaso','uma','Que tipo de descarga prefere?','Caixa acoplada|Válvula na parede|Caixa embutida'),
+   q('h_ext','varias','Onde quer torneira do lado de fora?','Jardim|Garagem|Quintal|Área gourmet|Piscina|Calçada'),
+   q('h_gelad','varias','Onde mais precisa de ponto de água?','Geladeira com água na porta|Lava-louças|Filtro ou purificador|Ducha higiênica|Tanque|Horta ou irrigação'),
+   q('h_ind','sn','Precisa de hidrômetro separado?',null,{aj:'Ex.: duas casas ou lojas no mesmo terreno.'})]},
+  {id:'esg',nome:'Esgoto',disc:['sanit','esgoto'],qs:[
+   q('w_fossa','uma','Sem rede na rua, o que prefere para o esgoto?','Fossa séptica com sumidouro|Biodigestor',se('t_esg','Não',NS)),
+   q('w_esp','texto','Onde há espaço livre no terreno para a fossa?',null,se('t_esg','Não',NS)),
+   q('w_prof','texto','Sabe a profundidade da rede ou onde fica a ligação?',null,se('t_esg','Sim')),
+   q('w_exist','sn','Já existe fossa ou esgoto no terreno?'),
+   q('w_maq','sn','Vai ter lavanderia ou máquina de lavar no andar de cima?'),
+   q('w_ralo','uma','Que ralo prefere no box?','Ralo comum|Ralo linear|Ralo invisível'),
+   q('w_quint','varias','Onde precisa de ralo do lado de fora?','Garagem|Quintal|Área gourmet|Canil|Área da piscina'),
+   q('w_gord','sn','Vai ter cozinha grande ou que serve refeições?')]},
+  {id:'pluv',nome:'Água da chuva',disc:['pluvial','drenag','hidr'],qs:[
+   q('p_dest','uma','Para onde a água da chuva vai hoje?','Rua (sarjeta)|Rede de drenagem|Terreno ou jardim'),
+   q('p_viz','sn','Recebe água da chuva do vizinho?'),
+   q('p_piso','uma','O quintal vai ser:','Quase todo com piso|Quase todo com grama ou jardim|Metade de cada')]},
+  {id:'gas',nome:'Gás',disc:['gas','hidr'],qs:[
+   q('k_tipo','uma','Vai usar gás?','Não|Botijão|Central de gás|Gás natural da rua'),
+   q('k_pts','varias','Onde vai usar gás?','Fogão ou cooktop|Forno|Aquecedor de água|Churrasqueira|Aquecedor da piscina',se('k_tipo','Botijão','Central de gás','Gás natural da rua'))]},
+  {id:'clima',nome:'Climatização',disc:['climat','ar condicionado','ar-condicionado','hvac'],qs:[
+   q('c_tipo','uma','Que tipo de ar-condicionado prefere?','Split de parede|Cassete no teto|Embutido com dutos|Central'),
+   q('c_amb','longo','Quais ambientes vão ter ar-condicionado?'),
+   q('c_cond','texto','Onde as máquinas externas podem ficar?',null,{aj:'Ex.: na laje, no corredor lateral.'}),
+   q('c_uso','uma','Quando vai usar mais?','De dia|À noite|O dia todo'),
+   q('c_barulho','sn','O barulho da máquina incomoda em algum ambiente?')]},
+  {id:'ppci',nome:'Segurança contra incêndio',disc:['ppci','incendio','bombeiro'],qs:[
+   q('i_area','num','Área total da construção',null,{un:'m²'}),
+   q('i_pav','num','Quantos andares?'),
+   q('i_pub','num','Quantas pessoas cabem no local, no máximo?',null,{un:'pessoas'}),
+   q('i_avcb','uma','Já tem certificado dos bombeiros?','Sim, em dia|Sim, vencido|Não'),
+   q('i_risco','varias','O que vai ter no local?','Botijões ou central de gás|Líquidos inflamáveis|Tintas ou produtos químicos|Depósito de papel, tecido ou madeira|Cozinha industrial'),
+   q('i_eq','varias','O que já existe?','Extintores|Hidrantes|Alarme|Luz de emergência|Sprinklers|Placas')]},
+  {id:'pav',nome:'Pavimentação',disc:['paviment'],qs:[
+   q('v_uso','varias','O que vai passar no local?','Só pedestres|Carros|Caminhões|Máquinas pesadas'),
+   q('v_tipo','uma','Tem preferência de piso?','Bloco intertravado|Asfalto|Concreto|Paralelepípedo'),
+   q('v_area','num','Área aproximada',null,{un:'m²'})]},
+  {id:'orc',nome:'Orçamento da obra',disc:['orcament'],qs:[
+   q('o_pad','uma','Que padrão de acabamento quer?','Simples|Médio|Alto|Luxo'),
+   q('o_exec','uma','Quem vai fazer a obra?','Construtora|Empreiteiro|Eu contrato os profissionais|Ainda não sei'),
+   q('o_tem','longo','Já comprou ou vai fornecer algum material?')]}
+ ]};}
+ // ---------- regras ----------
+ const serve=(s,discs)=>!s.disc?.length||discs.some(d=>s.disc.some(x=>norm(d).includes(norm(x))));
+ function limpar(m){const ids=new Set(),t=(v,n)=>String(v??'').trim().slice(0,n),id=v=>/^[\w-]{1,40}$/.test(v||'')?v:'';const secoes=(Array.isArray(m?.secoes)?m.secoes:[]).slice(0,40).map(s=>({id:id(s?.id)||'s'+Math.random().toString(36).slice(2,8),nome:t(s?.nome,80)||'Perguntas',disc:(Array.isArray(s?.disc)?s.disc:[]).map(x=>t(x,60)).filter(Boolean).slice(0,30),...(s?.off?{off:true}:{}),
+   qs:(Array.isArray(s?.qs)?s.qs:[]).slice(0,80).map(p=>{const i=id(p?.id),tx=t(p?.t,300);if(!i||!tx||ids.has(i)||!TIPOS[p.tp])return null;ids.add(i);const ops=['uma','varias','qtd'].includes(p.tp)?[...new Set((Array.isArray(p.ops)?p.ops:[]).map(x=>t(x,120)).filter(Boolean))].slice(0,40):null;if(ops&&!ops.length)return null;
+     return {id:i,tp:p.tp,t:tx,...(ops?{ops}:{}),...(t(p.aj,300)?{aj:t(p.aj,300)}:{}),...(t(p.un,20)?{un:t(p.un,20)}:{}),...(p.ob?{ob:true}:{}),...(p.outro?{outro:true}:{}),...(p.off?{off:true}:{}),...(p.se&&id(p.se.id)&&Array.isArray(p.se.v)&&p.se.v.length?{se:{id:p.se.id,v:p.se.v.map(x=>t(x,120)).slice(0,40)}}:{})};}).filter(Boolean)}));return {secoes};}
+ // o que vai para o cliente: só as seções das disciplinas do projeto e as perguntas ligadas
+ const doProjeto=(m,discs)=>({secoes:m.secoes.filter(s=>!s.off&&serve(s,discs)).map(s=>({id:s.id,nome:s.nome,disc:s.disc,qs:s.qs.filter(p=>!p.off)})).filter(s=>s.qs.length)});
+ const todas=m=>m.secoes.flatMap(s=>s.qs);
+ const vazio=v=>v==null||v===''||(Array.isArray(v)?!v.length:typeof v==='object'?!Object.values(v).some(n=>n>0):false);
+ function aparece(p,m,r,n=0){if(!p.se)return true;const pai=todas(m).find(x=>x.id===p.se.id);if(!pai)return true;if(n>6||!aparece(pai,m,r,n+1))return false;const v=r[pai.id];return p.se.v.some(x=>Array.isArray(v)?v.includes(x):v&&typeof v==='object'?v[x]>0:v===x);}
+ const texto=(p,r)=>{const v=r[p.id];if(vazio(v))return '';const o=String(r[p.id+'_o']||'').trim(),t=x=>x==='Outro'&&o?'Outro: '+o:x;if(Array.isArray(v))return v.map(t).join(', ');if(typeof v==='object')return Object.entries(v).filter(([,n])=>n>0).map(([k,n])=>n+' × '+k).join(', ');return t(String(v))+(p.un&&p.tp==='num'?' '+p.un:'');};
+ // respostas vindas da internet: só o que o modelo conhece, no tipo certo
+ function limparResp(m,r){const out={},t=(v,n)=>String(v??'').slice(0,n).trim();if(!r||typeof r!=='object')return out;for(const s of m.secoes){const ob=t(r['obs_'+s.id],1500);if(ob)out['obs_'+s.id]=ob;for(const p of s.qs){const v=r[p.id];if(vazio(v))continue;const ops=new Set([...(p.ops||[]),...(p.tp==='sn'?['Sim','Não']:[]),NS,...(p.outro?['Outro']:[])]);
+   if(p.tp==='varias'){const l=Array.isArray(v)?v.filter(x=>ops.has(x)):[];if(l.length)out[p.id]=[...new Set(l)];}else if(p.tp==='qtd'){const o={};if(typeof v==='object'&&!Array.isArray(v))for(const k of p.ops){const n=Math.round(Number(v[k]));if(n>0&&n<1000)o[k]=n;}else if(v===NS)out[p.id]=NS;if(Object.keys(o).length)out[p.id]=o;}
+   else if(p.tp==='uma'||p.tp==='sn'){if(ops.has(v))out[p.id]=v;}else if(typeof v!=='object')out[p.id]=t(v,p.tp==='longo'?1500:300);if(p.outro&&t(r[p.id+'_o'],200))out[p.id+'_o']=t(r[p.id+'_o'],200);}}return out;}
+ // respostas organizadas: [{s, itens:[{p,v,ns}], faltam:[p], obs}]
+ function organizar(m,r){return m.secoes.map(s=>{const vis=s.qs.filter(p=>aparece(p,m,r));return {s,itens:vis.filter(p=>!vazio(r[p.id])).map(p=>({p,v:texto(p,r),ns:r[p.id]===NS})),faltam:vis.filter(p=>vazio(r[p.id])),obs:r['obs_'+s.id]||''};}).filter(x=>x.itens.length||x.faltam.length||x.obs);}
+ const conta=(m,r)=>organizar(m,r).reduce((a,x)=>({ok:a.ok+x.itens.length,falta:a.falta+x.faltam.length,ns:a.ns+x.itens.filter(i=>i.ns).length}),{ok:0,falta:0,ns:0});
+ // ---------- envio em partes (cada evento leva até 2.000 letras) ----------
+ function partes(resp,id){const t=JSON.stringify(resp).replace(/[\ud800-\udfff]/g,c=>'\\u'+c.charCodeAt(0).toString(16)),l=t.match(/[\s\S]{1,1850}/g)||['{}'];if(l.length>40)throw Error('As respostas ficaram grandes demais. Encurte os textos longos.');return l.map((x,i)=>'[bf:'+id+':'+(i+1)+'/'+l.length+']'+x);}
+ function juntar(eventos){const g=new Map();for(const e of eventos||[]){const x=/^\[bf:([a-z0-9]{6,12}):(\d{1,2})\/(\d{1,2})\]([\s\S]*)$/.exec(String(e.comentario||''));if(!x)continue;const k=x[1];if(!g.has(k))g.set(k,{n:+x[3],p:{},em:'',nome:'',fim:false});const o=g.get(k);o.p[+x[2]]=x[4];if(e.em>o.em)o.em=e.em;if(e.nome)o.nome=e.nome;if(e.tipo==='aceite')o.fim=true;}
+  return [...g.values()].filter(o=>o.fim&&Object.keys(o.p).length===o.n).map(o=>{try{return {em:o.em,nome:o.nome,resp:JSON.parse(Array.from({length:o.n},(_,i)=>o.p[i+1]).join(''))};}catch(e){return null;}}).filter(Boolean).sort((a,b)=>a.em.localeCompare(b.em)).pop()||null;}
+ // ---------- formulário ----------
+ const css=`.bfm{--b0:#fff;--b1:#f5f8fb;--bb:#d8e1eb;--bt:#0f1f33;--bs:#5b6b80;--ba:#ff7a1a;--bo:#fff4ec;color:var(--bt);font-size:15px;line-height:1.45}
+html[data-lbo-theme="dark"] .bfm{--b0:#16263b;--b1:#0f1d2e;--bb:#2b3f58;--bt:#eef3fa;--bs:#9fb0c6;--bo:#3a2a1f}
+.bfm *{box-sizing:border-box}.bfm h2{margin:0;font-size:22px;line-height:1.25;color:var(--bt)}
+.bfm .bprog{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:var(--bs);font-size:13px;font-weight:600}.bfm .bprog i{flex:1;height:6px;border-radius:9px;background:var(--bb);overflow:hidden}.bfm .bprog i b{display:block;height:100%;border-radius:9px;background:var(--ba);transition:width .25s}
+.bfm .bq{margin:22px 0 0;padding:0;border:0;min-width:0}.bfm .bq legend,.bfm .bq .bt{display:block;padding:0;margin:0 0 3px;font-size:16px;font-weight:700;color:var(--bt)}.bfm .bq .aj{display:block;margin:0 0 4px;color:var(--bs);font-size:13.5px}.bfm .bq .ob{color:var(--ba)}
+.bfm .bops{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:8px}
+.bfm .bop{position:relative;display:flex!important;align-items:center;gap:10px;min-height:48px;margin:0!important;padding:10px 13px;border:1.5px solid var(--bb);border-radius:12px;background:var(--b0);color:var(--bt);font-size:14.5px!important;font-weight:500!important;cursor:pointer}
+html body .bfm .bop input{flex:none!important;width:19px!important;height:19px!important;min-width:0!important;min-height:0!important;margin:0!important;accent-color:var(--ba)}.bfm .bop:hover{border-color:var(--ba)}.bfm .bop.on{border-color:var(--ba);background:var(--bo);font-weight:700!important}.bfm .bop.ns{color:var(--bs)}.bfm .bop:focus-within{outline:2px solid var(--ba);outline-offset:1px}
+html body .bfm :is(input.bin,textarea.bin){width:100%!important;max-width:560px;margin:8px 0 0!important;padding:12px 13px!important;border:1.5px solid var(--bb)!important;border-radius:12px!important;background:var(--b0)!important;color:var(--bt)!important;font:inherit!important;font-size:16px!important}html body .bfm textarea.bin{min-height:84px;resize:vertical;max-width:none}html body .bfm .bin:focus{border-color:var(--ba)!important;outline:none!important}.bfm .bnum{display:flex;align-items:center;gap:10px;color:var(--bs)}html body .bfm .bnum .bin{width:120px!important}
+.bfm .bqt{display:flex;align-items:center;gap:8px;min-height:48px;padding:7px 9px 7px 13px;border:1.5px solid var(--bb);border-radius:12px;background:var(--b0)}.bfm .bqt.on{border-color:var(--ba);background:var(--bo)}.bfm .bqt span{flex:1;font-size:14.5px;min-width:0}.bfm .bqt b{min-width:20px;text-align:center;font-size:16px}
+html body .bfm .bqt button{width:36px!important;min-width:0!important;height:36px!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid var(--bb)!important;border-radius:10px!important;background:var(--b1)!important;color:var(--bt)!important;font-size:19px!important;font-weight:700;line-height:1;cursor:pointer}
+.bfm .bmsg{margin:14px 0 0;color:#dc2626;font-weight:700;font-size:14px}.bfm .bq.falta{padding:12px;margin-left:-12px;margin-right:-12px;border-radius:12px;outline:2px solid #dc2626}
+.bfm .bpe{display:flex;gap:10px;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid var(--bb)}
+html body .bfm .bbt{width:auto!important;min-height:48px!important;margin:0!important;padding:0 22px!important;border:1px solid var(--bb)!important;border-radius:13px!important;background:var(--b0)!important;color:var(--bt)!important;font:inherit!important;font-weight:700!important;font-size:15px!important;cursor:pointer;box-shadow:none!important}html body .bfm .bbt.p{margin-left:auto!important;background:var(--ba)!important;border-color:var(--ba)!important;color:#fff!important}html body .bfm .bbt:disabled{opacity:.6}
+.bfm .brev{margin-top:14px;border:1px solid var(--bb);border-radius:13px;background:var(--b1);overflow:hidden}.bfm .brev>div{display:flex;align-items:center;gap:10px;padding:11px 14px}.bfm .brev>div+div{border-top:1px solid var(--bb)}.bfm .brev span{flex:1;font-weight:600}.bfm .brev small{color:var(--bs);font-size:13px}.bfm .brev small.f{color:#c2570c;font-weight:700}html[data-lbo-theme="dark"] .bfm .brev small.f{color:#fdba74}html body .bfm .brev button{width:auto!important;min-height:0!important;margin:0!important;padding:6px 10px!important;border:0!important;background:none!important;color:var(--ba)!important;font:inherit!important;font-weight:700!important;cursor:pointer;box-shadow:none!important}
+@media(max-width:560px){.bfm .bops{grid-template-columns:1fr}.bfm h2{font-size:20px}}`;
+ // o: {modelo, resp, nome, intro, botao, aoMudar(resp,passo), enviar({nome,resp}) → promessa, passo}
+ function montar(el,o){const m=o.modelo,r={...(o.resp||{})};let passo=Math.min(o.passo||0,m.secoes.length),nome=o.nome||'';el.classList.add('bfm');
+  const visiveis=s=>s.qs.filter(p=>aparece(p,m,r)),passos=()=>m.secoes.filter(s=>visiveis(s).length);
+  const ops=(p,tipo)=>{const l=[...(p.tp==='sn'?['Sim','Não']:p.ops),...(p.outro?['Outro']:[]),...(tipo==='radio'?[NS]:[])],v=r[p.id];return '<div class="bops">'+l.map(x=>{const on=Array.isArray(v)?v.includes(x):v===x;return '<label class="bop'+(on?' on':'')+(x===NS?' ns':'')+'"><input type="'+tipo+'" name="'+esc(p.id)+'" value="'+esc(x)+'"'+(on?' checked':'')+' data-lbo-ui-only>'+esc(x)+'</label>';}).join('')+'</div>'+(p.outro&&(Array.isArray(v)?v.includes('Outro'):v==='Outro')?'<input class="bin" data-o="'+esc(p.id)+'" maxlength="200" placeholder="Qual?" aria-label="Qual?" value="'+esc(r[p.id+'_o']||'')+'" data-lbo-ui-only>':'');};
+  const campo=p=>{const cab=esc(p.t)+(p.ob?' <span class="ob" title="Obrigatória">*</span>':''),aj=p.aj?'<span class="aj">'+esc(p.aj)+'</span>':'',id=' data-q="'+esc(p.id)+'"',at=' data-t="'+esc(p.id)+'" id="bq_'+esc(p.id)+'" data-lbo-ui-only';
+   if(['texto','longo','num'].includes(p.tp))return '<div class="bq"'+id+'><label class="bt" for="bq_'+esc(p.id)+'">'+cab+'</label>'+aj+(p.tp==='longo'?'<textarea class="bin" rows="3" maxlength="1500"'+at+'>'+esc(r[p.id]||'')+'</textarea>':p.tp==='num'?'<div class="bnum"><input class="bin" inputmode="decimal" maxlength="9"'+at+' value="'+esc(r[p.id]||'')+'">'+esc(p.un||'')+'</div>':'<input class="bin" maxlength="300"'+at+' value="'+esc(r[p.id]||'')+'">')+'</div>';
+   if(p.tp==='qtd'){const v=r[p.id]&&typeof r[p.id]==='object'?r[p.id]:{};return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+aj+'<div class="bops">'+p.ops.map((x,i)=>'<div class="bqt'+(v[x]>0?' on':'')+'"><span>'+esc(x)+'</span><button type="button" data-n="-1" data-i="'+i+'" aria-label="Menos '+esc(x)+'">−</button><b aria-live="polite">'+(v[x]||0)+'</b><button type="button" data-n="1" data-i="'+i+'" aria-label="Mais '+esc(x)+'">+</button></div>').join('')+'</div></fieldset>';}
+   return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+(p.tp==='varias'?p.aj?aj:'<span class="aj">Pode marcar mais de uma.</span>':aj)+ops(p,p.tp==='varias'?'checkbox':'radio')+'</fieldset>';};
+  function tela(rolar){const ps=passos();passo=Math.max(0,Math.min(passo,ps.length));const s=ps[passo],fim=!s,t=ps.length+1;
+   el.innerHTML='<div class="bprog"><span>'+(fim?'Conferir e enviar':'Parte '+(passo+1)+' de '+ps.length)+'</span><i><b style="width:'+Math.round((passo+(fim?1:0.35))/t*100)+'%"></b></i></div>'
+    +(fim?'<h2>Confira antes de enviar</h2>'+'<div class="brev">'+organizar(m,r).map(x=>'<div><span>'+esc(x.s.nome)+'</span><small class="'+(x.faltam.length?'f':'')+'">'+(x.faltam.length?x.faltam.length+' sem resposta':'completo')+'</small><button type="button" data-ir="'+esc(x.s.id)+'">Rever</button></div>').join('')+'</div><div class="bq" data-q="_nome"><label class="bt" for="bq__nome">Seu nome <span class="ob">*</span></label><input class="bin" id="bq__nome" data-nome maxlength="120" autocomplete="name" value="'+esc(nome)+'" data-lbo-ui-only></div>'
+     :(passo===0&&o.intro?'<p style="margin:0 0 14px;color:var(--bs)">'+esc(o.intro)+'</p>':'')+'<h2>'+esc(s.nome)+'</h2><div data-qs>'+visiveis(s).map(campo).join('')+'</div><div class="bq"><label class="bt" for="bq_obs">Quer dizer mais alguma coisa sobre isso?</label><textarea class="bin" id="bq_obs" rows="2" maxlength="1500" data-t="obs_'+esc(s.id)+'" data-lbo-ui-only>'+esc(r['obs_'+s.id]||'')+'</textarea></div>')
+    +'<p class="bmsg" role="alert" hidden></p><div class="bpe">'+(passo?'<button type="button" class="bbt" data-v>Voltar</button>':'')+'<button type="button" class="bbt p" data-a>'+(fim?esc(o.botao||'Enviar respostas'):'Continuar')+'</button></div>';
+   if(rolar){if(o.rolar)o.rolar();else el.scrollIntoView({block:'start'});}}
+  const mudou=()=>o.aoMudar?.({...r},passo),achar=id=>todas(m).find(p=>p.id===id);
+  // mudou uma resposta que mostra ou esconde outra: redesenha as perguntas sem perder o lugar
+  function redesenha(foco){const s=passos()[passo],b=el.querySelector('[data-qs]');if(!s||!b)return tela();b.innerHTML=visiveis(s).map(campo).join('');if(foco)b.querySelector(foco)?.focus({preventScroll:true});}
+  const erro=(t,id)=>{const g=el.querySelector('.bmsg');g.textContent=t;g.hidden=false;el.querySelectorAll('.falta').forEach(x=>x.classList.remove('falta'));const f=id&&el.querySelector('[data-q="'+id+'"]');if(f){f.classList.add('falta');f.scrollIntoView({behavior:'smooth',block:'center'});}};
+  el.onchange=e=>{const i=e.target;if(!i.matches('.bop input'))return;const p=achar(i.name);if(!p)return;if(i.type==='checkbox'){const l=new Set(Array.isArray(r[p.id])?r[p.id]:[]);i.checked?l.add(i.value):l.delete(i.value);r[p.id]=[...l];if(!l.size)delete r[p.id];}else r[p.id]=i.value;mudou();redesenha(p.outro&&i.value==='Outro'&&i.checked?'[data-o="'+p.id+'"]':null);[...el.querySelectorAll('input[name="'+p.id+'"]')].find(x=>x.value===i.value&&!el.querySelector('[data-o]:focus'))?.focus({preventScroll:true});};
+  el.oninput=e=>{const i=e.target;if(i.dataset.nome!==undefined){nome=i.value;return;}const k=i.dataset.t||(i.dataset.o&&i.dataset.o+'_o');if(!k)return;const p=achar(k);if(p?.tp==='num')i.value=i.value.replace(/[^\d.,]/g,'');if(i.value.trim())r[k]=i.value;else delete r[k];mudou();};
+  el.onclick=async e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
+   if(b.dataset.n){const p=achar(b.closest('[data-q]').dataset.q),x=p.ops[+b.dataset.i],v=r[p.id]&&typeof r[p.id]==='object'?{...r[p.id]}:{},n=Math.max(0,Math.min(99,(v[x]||0)+ +b.dataset.n));if(n)v[x]=n;else delete v[x];if(Object.keys(v).length)r[p.id]=v;else delete r[p.id];mudou();b.parentElement.querySelector('b').textContent=n;b.parentElement.classList.toggle('on',n>0);return;}
+   if(b.dataset.ir){passo=passos().findIndex(s=>s.id===b.dataset.ir);return tela(true);}
+   if(b.hasAttribute('data-v')){passo--;mudou();return tela(true);}
+   if(!b.hasAttribute('data-a'))return;const ps=passos(),s=ps[passo];
+   if(s){const f=visiveis(s).find(p=>p.ob&&vazio(r[p.id]));if(f)return erro('Responda a pergunta marcada para continuar.',f.id);passo++;mudou();return tela(true);}
+   for(let i=0;i<ps.length;i++){const f=visiveis(ps[i]).find(p=>p.ob&&vazio(r[p.id]));if(f){passo=i;tela();return erro('Falta responder esta pergunta.',f.id);}}
+   if(!nome.trim())return erro('Informe seu nome.','_nome');b.disabled=true;b.textContent='Enviando…';
+   // respostas de perguntas que deixaram de aparecer não vão
+   const vai={};for(const x of m.secoes){for(const p of x.qs)if(aparece(p,m,r)&&!vazio(r[p.id])){vai[p.id]=r[p.id];if(r[p.id+'_o'])vai[p.id+'_o']=r[p.id+'_o'];}if(r['obs_'+x.id])vai['obs_'+x.id]=r['obs_'+x.id];}
+   try{await o.enviar({nome:nome.trim(),resp:vai});}catch(x){b.disabled=false;b.textContent='Tentar de novo';erro(x.message||String(x));}};
+  tela();return {resp:()=>({...r})};}
+ return {NS,TIPOS,padrao,limpar,doProjeto,serve,todas,vazio,aparece,texto,limparResp,organizar,conta,partes,juntar,montar,css,norm};
+});
