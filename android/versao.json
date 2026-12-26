@@ -1,7 +1,7 @@
 {
- "versao": "29.9.2",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.2/LBO_Campo_29.9.2.apk",
+ "versao": "29.9.3",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.9.3/LBO_Campo_29.9.3.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-26T00:05:22.105Z",
- "notas": "Last Planner novo, calendário do ano inteiro, equipe e contatos, gráficos financeiros do Dashboard, telas mais compactas e correção da tela que piscava em claro"
+ "data": "2026-12-26T01:20:52.998Z",
+ "notas": "Muito menos consumo do Firebase, inclusão de pacotes direto no Last Planner, impressão do Last Planner e limpeza dos registros antigos do celular"
 }
