@@ -41,7 +41,11 @@
   return [...out.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));}
  const gere=()=>['owner','manager'].includes(st.esc?.perm);
  // ---------- carregar os dados do escritório ----------
- async function carregar(forcar){const e=st.esc.e,uid=S.user.id;st.carregando=true;desenhar();
+ // V29.14.0: último acesso deste celular (no máximo 1 gravação por hora; aparece no perfil da pessoa, no programa)
+ function aparelhoVisto(e){try{let id=ls.get('lboAparelhoId','');if(!/^a[a-f0-9]{16}$/.test(id||'')){id='a'+[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');ls.set('lboAparelhoId',id);}const k=K('visto_ap_'+e),p=Number(ls.get(k,0))||0;if(Date.now()>=p&&Date.now()-p<36e5)return;ls.set(k,Date.now());
+   const a=navigator.userAgent,m=/Android[^;)]*;\s*([^;)]+?)(?:\s+Build|[;)])/.exec(a)?.[1]||'',n=/iPhone/.test(a)?'iPhone':/iPad/.test(a)?'iPad':/Android/.test(a)?'Celular Android'+(m&&m!=='K'&&m!=='wv'?' ('+m.slice(0,30)+')':''):'Celular (navegador)',v=(document.querySelector('meta[name="lbo-app"]')?.content||'').split(' ')[1]||'';
+   commit([{update:{name:nomeDoc('lbo_escritorio_membros/'+e+'_'+S.user.id),fields:fv({aparelhos:{[id]:{n,v,em:new Date().toISOString()}}}).mapValue.fields},updateMask:{fieldPaths:['aparelhos.'+id]},currentDocument:{exists:true}}]).catch(()=>{});}catch(x){}}
+ async function carregar(forcar){const e=st.esc.e,uid=S.user.id;aparelhoVisto(e);st.carregando=true;desenhar();
   try{// V29.13.0: 1 leitura (o contador do escritório) diz se o cadastro mudou; sem mudança, vale o que está guardado no celular (por até 1 dia)
    let seq=null;if(gere()){try{const m=await lerDoc('lbo_escritorio_registros/'+e+'_meta_versao');seq=m?.seq!=null?Number(m.seq):null;}catch(x){}const c=ls.get(K('dados_'+e),null);if(forcar!==true&&seq!=null&&c&&c.seq===seq&&Date.now()>=c.em&&Date.now()-c.em<864e5){st.dados=c;st.erro='';st.aviso='';recentes().catch(()=>{});window.lboHorasCel?.carregar();return;}}
    const d={projetos:[],tarefasSoltas:[],eu:{id:'',nome:''},em:Date.now(),seq};
