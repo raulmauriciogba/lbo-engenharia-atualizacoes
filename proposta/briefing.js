@@ -3,7 +3,8 @@
    pergunta = {id,t:texto,tp:tipo,ops,aj:ajuda,un:unidade,ob:obrigatória,outro:aceita "Outro",se:{id,v:[respostas]},off:desligada}
    tipos: uma, varias, sn (Sim/Não), num, texto, longo, qtd (quantidade de cada opção). Publicado como proposta/briefing.js. */
 (function(root,fab){const api=fab();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.LBOBriefing=api;})(typeof window!=='undefined'?window:globalThis,function(){'use strict';
- const NS='Não sei, quero orientação',TIPOS={uma:'Escolher uma opção',varias:'Escolher várias opções',sn:'Sim ou não',qtd:'Quantidade de cada item',num:'Número',texto:'Texto curto',longo:'Texto longo'};
+ const NS='Não sei, quero orientação',TIPOS={uma:'Escolher uma opção',varias:'Escolher várias opções',sn:'Sim ou não',qtd:'Quantidade de cada item',num:'Número',texto:'Texto curto',longo:'Texto longo',arquivo:'Fotos e documentos'};
+ const MAXARQ=12;// arquivos por pergunta
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
  const q=(id,tp,t,ops,x)=>({id,tp,t,...(ops?{ops:ops.split('|')}:{}),...(x||{})}),se=(id,...v)=>({se:{id,v}}),O={outro:true};
  const MORA=se('g_uso','Casa térrea','Sobrado','Apartamento','Prédio residencial'),COM=se('g_uso','Comercial ou serviços','Galpão ou indústria');
@@ -21,7 +22,7 @@
    q('g_invest','texto','Quanto pretende investir na obra?',null,{aj:'Um valor aproximado já ajuda a projetar dentro do que você quer gastar.'}),
    q('g_prazo','texto','Quando quer começar a obra?'),
    q('g_dec','texto','Quem vai aprovar o projeto?',null,{aj:'Nome de quem dá a palavra final.'}),
-   q('g_ref','longo','Tem fotos ou links do que gosta?',null,{aj:'Cole aqui links do Instagram, Pinterest ou de uma pasta sua.'})]},
+   q('g_ref','longo','Tem links do que gosta?',null,{aj:'Cole aqui links do Instagram, Pinterest ou de uma pasta sua. Fotos vão na parte “Fotos e documentos”.'})]},
   {id:'terreno',nome:'Terreno e rua',disc:[],qs:[
    q('t_end','texto','Endereço da obra',null,{aj:'Rua, número, bairro e cidade. Se preferir, cole o link do mapa.'}),
    q('t_med','texto','Medidas do terreno',null,{aj:'Ex.: 10 m de frente por 25 m de fundo.'}),
@@ -121,8 +122,14 @@
   {id:'orc',nome:'Orçamento da obra',disc:['orcament'],qs:[
    q('o_pad','uma','Que padrão de acabamento quer?','Simples|Médio|Alto|Luxo'),
    q('o_exec','uma','Quem vai fazer a obra?','Construtora|Empreiteiro|Eu contrato os profissionais|Ainda não sei'),
-   q('o_tem','longo','Já comprou ou vai fornecer algum material?')]}
+   q('o_tem','longo','Já comprou ou vai fornecer algum material?')]},
+  ANEXOS()
  ]};}
+ // V29.13.0: última parte do briefing, com envio de arquivos
+ function ANEXOS(){return {id:'anexos',nome:'Fotos e documentos',disc:[],qs:[
+   {id:'x_local',tp:'arquivo',t:'Fotos do terreno ou do local',aj:'Frente, fundos, rua e vizinhos ajudam bastante.'},
+   {id:'x_docs',tp:'arquivo',t:'Documentos que você já tem',aj:'Escritura, IPTU, topografia, plantas antigas. Pode ser foto ou PDF.'},
+   {id:'x_ref',tp:'arquivo',t:'Fotos do que você gosta',aj:'Fachadas, ambientes, cores e acabamentos.'}]};}
  // ---------- regras ----------
  const serve=(s,discs)=>!s.disc?.length||discs.some(d=>s.disc.some(x=>norm(d).includes(norm(x))));
  function limpar(m){const ids=new Set(),t=(v,n)=>String(v??'').trim().slice(0,n),id=v=>/^[\w-]{1,40}$/.test(v||'')?v:'';const secoes=(Array.isArray(m?.secoes)?m.secoes:[]).slice(0,40).map(s=>({id:id(s?.id)||'s'+Math.random().toString(36).slice(2,8),nome:t(s?.nome,80)||'Perguntas',disc:(Array.isArray(s?.disc)?s.disc:[]).map(x=>t(x,60)).filter(Boolean).slice(0,30),...(s?.off?{off:true}:{}),
@@ -133,9 +140,12 @@
  const todas=m=>m.secoes.flatMap(s=>s.qs);
  const vazio=v=>v==null||v===''||(Array.isArray(v)?!v.length:typeof v==='object'?!Object.values(v).some(n=>n>0):false);
  function aparece(p,m,r,n=0){if(!p.se)return true;const pai=todas(m).find(x=>x.id===p.se.id);if(!pai)return true;if(n>6||!aparece(pai,m,r,n+1))return false;const v=r[pai.id];return p.se.v.some(x=>Array.isArray(v)?v.includes(x):v&&typeof v==='object'?v[x]>0:v===x);}
- const texto=(p,r)=>{const v=r[p.id];if(vazio(v))return '';const o=String(r[p.id+'_o']||'').trim(),t=x=>x==='Outro'&&o?'Outro: '+o:x;if(Array.isArray(v))return v.map(t).join(', ');if(typeof v==='object')return Object.entries(v).filter(([,n])=>n>0).map(([k,n])=>n+' × '+k).join(', ');return t(String(v))+(p.un&&p.tp==='num'?' '+p.un:'');};
+ const texto=(p,r)=>{const v=r[p.id];if(vazio(v))return '';const o=String(r[p.id+'_o']||'').trim(),t=x=>x==='Outro'&&o?'Outro: '+o:x;if(p.tp==='arquivo')return Array.isArray(v)?v.map(a=>a.n).join(', '):'';if(Array.isArray(v))return v.map(t).join(', ');if(typeof v==='object')return Object.entries(v).filter(([,n])=>n>0).map(([k,n])=>n+' × '+k).join(', ');return t(String(v))+(p.un&&p.tp==='num'?' '+p.un:'');};
  // respostas vindas da internet: só o que o modelo conhece, no tipo certo
+ const limparArqs=v=>{const ids=new Set();return (Array.isArray(v)?v:[]).map(a=>({i:String(a?.i||''),n:String(a?.n||'').replace(/[\\/:*?"<>|\x00-\x1f]+/g,' ').trim().slice(0,120),t:Math.max(0,Math.round(Number(a?.t)||0)),s:(Array.isArray(a?.s)?a.s:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<100).slice(0,12)})).filter(a=>/^[a-z0-9]{8,12}$/.test(a.i)&&a.n&&a.s.length&&!ids.has(a.i)&&ids.add(a.i)).slice(0,MAXARQ);};
+ const arquivos=(m,r)=>todas(m).filter(p=>p.tp==='arquivo').flatMap(p=>limparArqs(r?.[p.id]).map(a=>({...a,p})));
  function limparResp(m,r){const out={},t=(v,n)=>String(v??'').slice(0,n).trim();if(!r||typeof r!=='object')return out;for(const s of m.secoes){const ob=t(r['obs_'+s.id],1500);if(ob)out['obs_'+s.id]=ob;for(const p of s.qs){const v=r[p.id];if(vazio(v))continue;const ops=new Set([...(p.ops||[]),...(p.tp==='sn'?['Sim','Não']:[]),NS,...(p.outro?['Outro']:[])]);
+   if(p.tp==='arquivo'){const l=limparArqs(v);if(l.length)out[p.id]=l;continue;}
    if(p.tp==='varias'){const l=Array.isArray(v)?v.filter(x=>ops.has(x)):[];if(l.length)out[p.id]=[...new Set(l)];}else if(p.tp==='qtd'){const o={};if(typeof v==='object'&&!Array.isArray(v))for(const k of p.ops){const n=Math.round(Number(v[k]));if(n>0&&n<1000)o[k]=n;}else if(v===NS)out[p.id]=NS;if(Object.keys(o).length)out[p.id]=o;}
    else if(p.tp==='uma'||p.tp==='sn'){if(ops.has(v))out[p.id]=v;}else if(typeof v!=='object')out[p.id]=t(v,p.tp==='longo'?1500:300);if(p.outro&&t(r[p.id+'_o'],200))out[p.id+'_o']=t(r[p.id+'_o'],200);}}return out;}
  // respostas organizadas: [{s, itens:[{p,v,ns}], faltam:[p], obs}]
@@ -161,13 +171,16 @@ html body .bfm .bqt button{width:36px!important;min-width:0!important;height:36p
 .bfm .brod{margin:22px 0 0;color:var(--bs);font-size:13.5px}.bfm .bpe{display:flex;gap:10px;justify-content:space-between;margin-top:26px;padding-top:16px;border-top:1px solid var(--bb)}
 html body .bfm .bbt{width:auto!important;min-height:48px!important;margin:0!important;padding:0 22px!important;border:1px solid var(--bb)!important;border-radius:13px!important;background:var(--b0)!important;color:var(--bt)!important;font:inherit!important;font-weight:700!important;font-size:15px!important;cursor:pointer;box-shadow:none!important}html body .bfm .bbt.p{margin-left:auto!important;background:var(--ba)!important;border-color:var(--ba)!important;color:#fff!important}html body .bfm .bbt:disabled{opacity:.6}
 .bfm .brev{margin-top:14px;border:1px solid var(--bb);border-radius:13px;background:var(--b1);overflow:hidden}.bfm .brev>div{display:flex;align-items:center;gap:10px;padding:11px 14px}.bfm .brev>div+div{border-top:1px solid var(--bb)}.bfm .brev span{flex:1;font-weight:600}.bfm .brev small{color:var(--bs);font-size:13px}.bfm .brev small.f{color:#c2570c;font-weight:700}html[data-lbo-theme="dark"] .bfm .brev small.f{color:#fdba74}html body .bfm .brev button{width:auto!important;min-height:0!important;margin:0!important;padding:6px 10px!important;border:0!important;background:none!important;color:var(--ba)!important;font:inherit!important;font-weight:700!important;cursor:pointer;box-shadow:none!important}
+.bfm .barq{display:grid;gap:7px;margin:10px 0 0;padding:0;list-style:none}.bfm .barq li{display:flex;align-items:center;gap:10px;min-height:44px;padding:7px 8px 7px 13px;border:1px solid var(--bb);border-radius:11px;background:var(--b1)}.bfm .barq span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.bfm .barq small{flex:none;max-width:60%;color:#15803d;font-size:12.5px;font-weight:600}html[data-lbo-theme="dark"] .bfm .barq small{color:#86efac}.bfm .barq .sb small{color:var(--bs)!important}.bfm .barq .er small{flex:0 1 auto;color:#dc2626!important}html body .bfm .barq button{width:32px!important;min-width:0!important;height:32px!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;color:var(--bs)!important;font-size:20px!important;line-height:1;cursor:pointer;box-shadow:none!important}
+html body .bfm .bmais{position:relative;display:inline-flex!important;align-items:center;min-height:48px;margin:10px 0 0!important;padding:0 18px;border:1.5px dashed var(--ba);border-radius:12px;color:var(--bt);font-size:15px!important;font-weight:700!important;cursor:pointer}html body .bfm .bmais input{position:absolute!important;inset:0;width:100%!important;height:100%!important;opacity:0;cursor:pointer}.bfm .bmais:focus-within{outline:2px solid var(--ba);outline-offset:2px}
 @media(max-width:560px){.bfm .bops{grid-template-columns:1fr}.bfm h2{font-size:20px}}`;
  // o: {modelo, resp, nome, intro, botao, aoMudar(resp,passo), enviar({nome,resp}) → promessa, passo}
- function montar(el,o){const m=o.modelo,r={...(o.resp||{})};let passo=Math.min(o.passo||0,m.secoes.length),nome=o.nome||'';el.classList.add('bfm');
+ function montar(el,o){const m=o.modelo,r={...(o.resp||{})};let passo=Math.min(o.passo||0,m.secoes.length),nome=o.nome||'',subindo=[];el.classList.add('bfm');
   const visiveis=s=>s.qs.filter(p=>aparece(p,m,r)),passos=()=>m.secoes.filter(s=>visiveis(s).length);
   const ops=(p,tipo)=>{const l=[...(p.tp==='sn'?['Sim','Não']:p.ops),...(p.outro?['Outro']:[]),...(tipo==='radio'?[NS]:[])],v=r[p.id];return '<div class="bops">'+l.map(x=>{const on=Array.isArray(v)?v.includes(x):v===x;return '<label class="bop'+(on?' on':'')+(x===NS?' ns':'')+'"><input type="'+tipo+'" name="'+esc(p.id)+'" value="'+esc(x)+'"'+(on?' checked':'')+' data-lbo-ui-only>'+esc(x)+'</label>';}).join('')+'</div>'+(p.outro&&(Array.isArray(v)?v.includes('Outro'):v==='Outro')?'<input class="bin" data-o="'+esc(p.id)+'" maxlength="200" placeholder="Qual?" aria-label="Qual?" value="'+esc(r[p.id+'_o']||'')+'" data-lbo-ui-only>':'');};
   const campo=p=>{const cab=esc(p.t)+(p.ob?' <span class="ob" title="Obrigatória">*</span>':''),aj=p.aj?'<span class="aj">'+esc(p.aj)+'</span>':'',id=' data-q="'+esc(p.id)+'"',at=' data-t="'+esc(p.id)+'" id="bq_'+esc(p.id)+'" data-lbo-ui-only';
    if(['texto','longo','num'].includes(p.tp))return '<div class="bq"'+id+'><label class="bt" for="bq_'+esc(p.id)+'">'+cab+'</label>'+aj+(p.tp==='longo'?'<textarea class="bin" rows="3" maxlength="1500"'+at+'>'+esc(r[p.id]||'')+'</textarea>':p.tp==='num'?'<div class="bnum"><input class="bin" inputmode="decimal" maxlength="9"'+at+' value="'+esc(r[p.id]||'')+'">'+esc(p.un||'')+'</div>':'<input class="bin" maxlength="300"'+at+' value="'+esc(r[p.id]||'')+'">')+'</div>';
+   if(p.tp==='arquivo'){const l=limparArqs(r[p.id]),sb=subindo.filter(x=>x.p===p.id);return '<div class="bq"'+id+'><span class="bt">'+cab+'</span>'+aj+(l.length||sb.length?'<ul class="barq">'+l.map(a=>'<li><span>'+esc(a.n)+'</span><small>✓ enviado</small>'+(o.anexar?'<button type="button" data-tira="'+esc(a.i)+'" aria-label="Tirar '+esc(a.n)+'">×</button>':'')+'</li>').join('')+sb.map(x=>'<li class="'+(x.erro?'er':'sb')+'"><span>'+esc(x.n)+'</span><small data-pc="'+x.id+'">'+esc(x.erro||x.pc)+'</small>'+(x.erro?'<button type="button" data-some="'+x.id+'" aria-label="Tirar da lista">×</button>':'')+'</li>').join('')+'</ul>':'')+(o.anexar?l.length+sb.length<MAXARQ?'<label class="bmais"><input type="file" multiple accept="image/*,.pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx" data-arq="'+esc(p.id)+'" data-lbo-ui-only>+ Escolher fotos ou arquivos</label>':'<p class="aj">Chegou ao limite de '+MAXARQ+' arquivos nesta pergunta.</p>':l.length?'':'<p class="aj">'+esc(o.semAnexo||'O cliente envia os arquivos pelo link do briefing.')+'</p>')+'</div>';}
    if(p.tp==='qtd'){const v=r[p.id]&&typeof r[p.id]==='object'?r[p.id]:{};return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+aj+'<div class="bops">'+p.ops.map((x,i)=>'<div class="bqt'+(v[x]>0?' on':'')+'"><span>'+esc(x)+'</span><button type="button" data-n="-1" data-i="'+i+'" aria-label="Menos '+esc(x)+'">−</button><b aria-live="polite">'+(v[x]||0)+'</b><button type="button" data-n="1" data-i="'+i+'" aria-label="Mais '+esc(x)+'">+</button></div>').join('')+'</div></fieldset>';}
    return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+(p.tp==='varias'?p.aj?aj:'<span class="aj">Pode marcar mais de uma.</span>':aj)+ops(p,p.tp==='varias'?'checkbox':'radio')+'</fieldset>';};
   function tela(rolar){const ps=passos();passo=Math.max(0,Math.min(passo,ps.length));const s=ps[passo],fim=!s,t=ps.length+1;
@@ -180,19 +193,25 @@ html body .bfm .bbt{width:auto!important;min-height:48px!important;margin:0!impo
   // mudou uma resposta que mostra ou esconde outra: redesenha as perguntas sem perder o lugar
   function redesenha(foco){const s=passos()[passo],b=el.querySelector('[data-qs]');if(!s||!b)return tela();b.innerHTML=visiveis(s).map(campo).join('');if(foco)b.querySelector(foco)?.focus({preventScroll:true});}
   const erro=(t,id)=>{const g=el.querySelector('.bmsg');g.textContent=t;g.hidden=false;el.querySelectorAll('.falta').forEach(x=>x.classList.remove('falta'));const f=id&&el.querySelector('[data-q="'+id+'"]');if(f){f.classList.add('falta');f.scrollIntoView({behavior:'smooth',block:'center'});}};
-  el.onchange=e=>{const i=e.target;if(!i.matches('.bop input'))return;const p=achar(i.name);if(!p)return;if(i.type==='checkbox'){const l=new Set(Array.isArray(r[p.id])?r[p.id]:[]);i.checked?l.add(i.value):l.delete(i.value);r[p.id]=[...l];if(!l.size)delete r[p.id];}else r[p.id]=i.value;mudou();redesenha(p.outro&&i.value==='Outro'&&i.checked?'[data-o="'+p.id+'"]':null);[...el.querySelectorAll('input[name="'+p.id+'"]')].find(x=>x.value===i.value&&!el.querySelector('[data-o]:focus'))?.focus({preventScroll:true});};
+  // um arquivo por vez: a resposta só ganha o arquivo quando ele chegou inteiro
+  let filaArq=Promise.resolve();
+  function anexar(p,fs){const cabe=MAXARQ-limparArqs(r[p.id]).length-subindo.filter(x=>x.p===p.id).length,novos=[...fs].slice(0,Math.max(0,cabe)).map(f=>({id:'s'+Math.random().toString(36).slice(2,9),p:p.id,n:f.name||'foto.jpg',pc:'na fila',f}));subindo.push(...novos);redesenha();
+   for(const x of novos)filaArq=filaArq.then(async()=>{const diz=t=>{x.pc=t;const e=el.querySelector('[data-pc="'+x.id+'"]');if(e)e.textContent=t;};try{diz('enviando…');const a=await o.anexar(x.f,diz);r[p.id]=limparArqs([...(Array.isArray(r[p.id])?r[p.id]:[]),a]);subindo=subindo.filter(y=>y!==x);mudou();}catch(e){x.erro=e.message||String(e);x.f=null;}if(passos()[passo]?.qs.includes(p))redesenha();});}
+  el.onchange=e=>{const i=e.target;if(i.dataset.arq){const p=achar(i.dataset.arq),fs=[...(i.files||[])];if(p&&fs.length&&o.anexar)anexar(p,fs);return;}if(!i.matches('.bop input'))return;const p=achar(i.name);if(!p)return;if(i.type==='checkbox'){const l=new Set(Array.isArray(r[p.id])?r[p.id]:[]);i.checked?l.add(i.value):l.delete(i.value);r[p.id]=[...l];if(!l.size)delete r[p.id];}else r[p.id]=i.value;mudou();redesenha(p.outro&&i.value==='Outro'&&i.checked?'[data-o="'+p.id+'"]':null);[...el.querySelectorAll('input[name="'+p.id+'"]')].find(x=>x.value===i.value&&!el.querySelector('[data-o]:focus'))?.focus({preventScroll:true});};
   el.oninput=e=>{const i=e.target;if(i.dataset.nome!==undefined){nome=i.value;return;}const k=i.dataset.t||(i.dataset.o&&i.dataset.o+'_o');if(!k)return;const p=achar(k);if(p?.tp==='num')i.value=i.value.replace(/[^\d.,]/g,'');if(i.value.trim())r[k]=i.value;else delete r[k];mudou();};
   el.onclick=async e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
    if(b.dataset.n){const p=achar(b.closest('[data-q]').dataset.q),x=p.ops[+b.dataset.i],v=r[p.id]&&typeof r[p.id]==='object'?{...r[p.id]}:{},n=Math.max(0,Math.min(99,(v[x]||0)+ +b.dataset.n));if(n)v[x]=n;else delete v[x];if(Object.keys(v).length)r[p.id]=v;else delete r[p.id];mudou();b.parentElement.querySelector('b').textContent=n;b.parentElement.classList.toggle('on',n>0);return;}
+   if(b.dataset.tira){const q=achar(b.closest('[data-q]').dataset.q);r[q.id]=limparArqs(r[q.id]).filter(a=>a.i!==b.dataset.tira);if(!r[q.id].length)delete r[q.id];mudou();return redesenha();}if(b.dataset.some){subindo=subindo.filter(x=>x.id!==b.dataset.some);return redesenha();}
    if(b.dataset.ir){passo=passos().findIndex(s=>s.id===b.dataset.ir);return tela(true);}
    if(b.hasAttribute('data-v')){passo--;mudou();return tela(true);}
    if(!b.hasAttribute('data-a'))return;const ps=passos(),s=ps[passo];
    if(s){const f=visiveis(s).find(p=>p.ob&&vazio(r[p.id]));if(f)return erro('Responda a pergunta marcada para continuar.',f.id);passo++;mudou();return tela(true);}
    for(let i=0;i<ps.length;i++){const f=visiveis(ps[i]).find(p=>p.ob&&vazio(r[p.id]));if(f){passo=i;tela();return erro('Falta responder esta pergunta.',f.id);}}
+   if(subindo.some(x=>!x.erro))return erro('Espere terminar o envio dos arquivos.');
    if(!nome.trim())return erro('Informe seu nome.','_nome');b.disabled=true;b.textContent='Enviando…';
    // respostas de perguntas que deixaram de aparecer não vão
    const vai={};for(const x of m.secoes){for(const p of x.qs)if(aparece(p,m,r)&&!vazio(r[p.id])){vai[p.id]=r[p.id];if(r[p.id+'_o'])vai[p.id+'_o']=r[p.id+'_o'];}if(r['obs_'+x.id])vai['obs_'+x.id]=r['obs_'+x.id];}
    try{await o.enviar({nome:nome.trim(),resp:vai});}catch(x){b.disabled=false;b.textContent='Tentar de novo';erro(x.message||String(x));}};
   tela();return {resp:()=>({...r})};}
- return {NS,TIPOS,padrao,limpar,doProjeto,serve,todas,vazio,aparece,texto,limparResp,organizar,conta,partes,juntar,montar,css,norm};
+ return {NS,TIPOS,ANEXOS,arquivos,padrao,limpar,doProjeto,serve,todas,vazio,aparece,texto,limparResp,organizar,conta,partes,juntar,montar,css,norm};
 });
