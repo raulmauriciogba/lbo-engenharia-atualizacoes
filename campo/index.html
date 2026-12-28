@@ -318,7 +318,7 @@ function enfeitarHome(){const g=$('#fotoBtn')?.parentElement;if(!g)return;g.clas
  for(const [id,t] of Object.entries(n)){const b=$('#'+id);if(!b)continue;b.querySelector('.hg-n')?.remove();if(t){const e=document.createElement('em');e.className='hg-n';e.textContent=t;b.append(e);}}}
 // ---------- V29.7.89: Plantas da obra (PDF no Google Drive do escritório; nada no Firebase) ----------
 const PONTE='https://app.lbo-engenharia.workers.dev',PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const chavePlanta=p=>PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive||p.od||'');
+const chavePlanta=p=>p.url?PONTE+'/cache/arquivo/'+p.chave.split('/').map(encodeURIComponent).join('/'):PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'+encodeURIComponent(p.drive||p.od||'');
 async function cacheAbre(n){try{return 'caches' in window?await caches.open(n):null;}catch(e){return null;}}
 async function plantaGuardada(p){const c=await cacheAbre('lboCampoPlantas');if(!c)return null;try{return await c.match(chavePlanta(p))||null;}catch(e){return null;}}
 function plantas(aviso){pararCamera();$('#t').textContent=obra.nome;const L=pac.plantas||[];
@@ -334,7 +334,7 @@ async function libPdf(){if(window.pdfjsLib)return window.pdfjsLib;const c=await 
 async function baixarPlanta(p,prog){const g=await plantaGuardada(p);if(g)return await g.arrayBuffer();
  if(!navigator.onLine)throw Error('Sem internet, e esta planta ainda não foi aberta neste celular. Abra uma vez com sinal para ela ficar guardada.');
  if(!S)throw Error('Entre novamente.');if(Date.now()>(S.expires_at||0)-60000)await refresh();
- const url=PONTE+'/api/planta?obra='+encodeURIComponent(obra.id)+'&p='+encodeURIComponent(p.id);
+ const url=p.url||PONTE+'/api/planta?obra='+encodeURIComponent(obra.id)+'&p='+encodeURIComponent(p.id);
  let r;try{r=await fetch(url,{headers:{Authorization:'Bearer '+S.access_token}});}catch(e){throw Error('Sem conexão. Tente de novo quando tiver sinal.');}
  if(r.status===401){await refresh();r=await fetch(url,{headers:{Authorization:'Bearer '+S.access_token}});}
  if(!r.ok){let m='';try{m=(await r.json()).erro||'';}catch(e){}throw Error(m||('Não foi possível baixar a planta (erro '+r.status+').'));}
@@ -342,7 +342,7 @@ async function baixarPlanta(p,prog){const g=await plantaGuardada(p);if(g)return 
  if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;partes.push(value);n+=value.length;prog(n,tot);}}else{const b=new Uint8Array(await r.arrayBuffer());partes.push(b);n=b.length;}
  const blob=new Blob(partes,{type:'application/pdf'}),buf=await blob.arrayBuffer(),cab=new Uint8Array(buf.slice(0,5));
  if(String.fromCharCode(...cab)!=='%PDF-')throw Error('O arquivo recebido não é um PDF.');
- const c=await cacheAbre('lboCampoPlantas');if(c){try{for(const k of await c.keys())if(k.url.startsWith(PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'))await c.delete(k);await c.put(chavePlanta(p),new Response(blob,{headers:{'Content-Type':'application/pdf'}}));}catch(e){}}
+ const c=await cacheAbre('lboCampoPlantas');if(c){try{for(const k of await c.keys())if(k.url.startsWith(p.url?chavePlanta(p).replace(/[^/]*$/,''):PONTE+'/cache/planta/'+encodeURIComponent(obra.id)+'/'+encodeURIComponent(p.id)+'/'))await c.delete(k);await c.put(chavePlanta(p),new Response(blob,{headers:{'Content-Type':'application/pdf'}}));}catch(e){}}
  return buf;}
 let PV=null;
 function fecharPlanta(){const v=$('#pv');v.hidden=true;v.innerHTML='';try{PV?.doc?.destroy();}catch(e){}PV=null;marcarGuardadas();history.state?.pv&&history.back();}
@@ -359,7 +359,7 @@ async function verPlanta(p){if(!p)return;const v=$('#pv');v.hidden=false;try{his
     const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}catch(e){if(e?.name!=='AbortError')alert('Não foi possível salvar o PDF: '+(e.message||e));}};
   $('#pvAnt').onclick=()=>{if(meu.pg>1){meu.pg--;meu.zoom=1;desenharPg(meu);}};$('#pvProx').onclick=()=>{if(meu.pg<meu.doc.numPages){meu.pg++;meu.zoom=1;desenharPg(meu);}};
   $('#pvMais').onclick=()=>zoomPara(meu,meu.zoom*1.5);$('#pvMenos').onclick=()=>zoomPara(meu,meu.zoom/1.5);$('#pvAj').onclick=()=>{meu.zoom=1;desenharPg(meu);};
-  gestosPlanta(meu);segurarParaEditar(meu);meu.tool='pan';meu.cor='';carregarMarcas(meu);barraMarcas(meu);await desenharPg(meu);}
+  gestosPlanta(meu);meu.tool='pan';meu.cor='';if(p.url)meu.marc={ann:{},legenda:[]};else{segurarParaEditar(meu);carregarMarcas(meu);barraMarcas(meu);}await desenharPg(meu);}
  catch(e){if(PV!==meu)return;const m=$('#pvM');if(m)m.innerHTML='<div><b style="color:var(--bad)">Não foi possível abrir a planta.</b><p>'+esc(e.message||e)+'</p><button id="pvV">Voltar</button></div>';const b=$('#pvV');if(b)b.onclick=fecharPlanta;}}
 // ---------- V29.7.94: marcações na planta (as mesmas ferramentas do Acompanhamento de Obra) ----------
 // O celular mostra as marcações publicadas pelo programa e envia as novas como registros leves do Campo ("__marcacao__");
@@ -871,7 +871,7 @@ function processarAvisos(id,nome,p){if(!S||!p)return 0;const K=avK('visto_'+id),
  const ag=ls.get(avK('agenda'),{});ag[id]={nome:nome||'Obra',conf:Object.fromEntries((p.semanal?.semanas||[]).flatMap(s=>s.dias).filter(d=>d>=hj).map(d=>[d,confDoDia(id,p,d)]).filter(x=>x[1])),pend:(p.pend||[]).filter(q=>q.p&&q.p>=hj).map(q=>({p:q.p,t:q.t}))};ls.set(avK('agenda'),ag);agendar();sinoAtualizar();return out.length;}
 let avLendo=false,avEm=0;
 async function conferirAvisos(){if(!S||avLendo||!navigator.onLine||Date.now()-avEm<600000)return;avLendo=true;avEm=Date.now();
- try{const rows=obrasGuardadas()||await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc').then(r=>{guardaObras(r);return r;});const vers=ls.get(avK('vers'),{}),ids=new Set(rows.map(r=>r.obra_id)),ag=ls.get(avK('agenda'),{});for(const k of Object.keys(ag))if(!ids.has(k))delete ag[k];ls.set(avK('agenda'),ag);
+ try{const rows=obrasGuardadas()||await api('lbo_campo_pacotes?select=obra_id,atualizado_em,obra:conteudo->obra&order=atualizado_em.desc').then(r=>{guardaObras(r);return r;});const vers=ls.get(avK('vers'),{}),ids=new Set(rows.map(r=>r.obra_id)),ag=ls.get(avK('agenda'),{});for(const k of Object.keys(ag))if(!ids.has(k)&&!/^esc_/.test(k))delete ag[k];ls.set(avK('agenda'),ag);
   for(const r of rows.slice(0,12)){let p=pacGuardado(r.obra_id)||(vers[r.obra_id]===r.atualizado_em?ls.get('lboCampoPac_'+r.obra_id,null):null);if(!p){const [x]=await api('lbo_campo_pacotes?select=conteudo,atualizado_em&obra_id=eq.'+encodeURIComponent(r.obra_id));if(!x)continue;p=x.conteudo;guardaPac(r.obra_id,p,x.atualizado_em);vers[r.obra_id]=r.atualizado_em;ls.set(avK('vers'),vers);}
    processarAvisos(r.obra_id,r.obra?.nome||p.obra?.nome,p);}}
  catch(e){/* sem conexão: tenta na próxima */}finally{avLendo=false;}}
@@ -890,7 +890,7 @@ function abrirAvisos(){fecharAvisos();const L=avisosL(),f=document.createElement
  document.body.append(f,b);b.querySelector('[data-av-x]').onclick=fecharAvisos;const q=s=>b.querySelector(s);if(q('[data-av-limpar]'))q('[data-av-limpar]').onclick=()=>{/* fica só o registro do que já avisou, para não repetir */ls.set(avK('lista'),[]);const v=ls.get(avK('feitos'),[]);ls.set(avK('feitos'),[...L.map(a=>a.id),...v].slice(0,400));sinoAtualizar();abrirAvisos();};
  if(q('[data-av-on]'))q('[data-av-on]').onclick=ligarAvisos;if(q('[data-av-off]'))q('[data-av-off]').onclick=desligarAvisos;b.querySelectorAll('[data-av]').forEach(x=>x.onclick=()=>{const a=L[+x.dataset.av];fecharAvisos();irAviso(a.obra,a.ir);});
  if(L.some(a=>!a.lido)){ls.set(avK('lista'),L.map(a=>({...a,lido:1})));sinoAtualizar();}}
-function irAviso(id,ir){if(!$('#pv').hidden)fecharPlanta();abrirObra(id,ir);}
+function irAviso(id,ir){if(!$('#pv').hidden)fecharPlanta();if(/^esc_/.test(id))return window.lboEscCelular?.irPara(id.slice(4),ir);abrirObra(id,ir);}
 function pendenciasObra(){pararCamera();$('#t').textContent=obra.nome;const hj=hojeSem(),L=pac.pend||[];
  app.innerHTML='<button class="back" id="bk">‹ '+esc(obra.nome)+'</button><div class="pl-h"><span class="ic">⚠️</span><div><h2>Pendências</h2><p>Em aberto no programa. Quando o Supervisor marca como resolvida, ela sai daqui.</p></div></div>'+(L.length?L.map(q=>{const pl=(pac.plantas||[]).find(x=>String(x.id)===q.pl),d=q.p?q.p.slice(8,10)+'/'+q.p.slice(5,7):'';return '<div class="pend-i">'+(pl?'<button type="button" data-ppl="'+esc(pl.id)+'">🗺 Planta</button>':'')+'<b>'+esc(q.t)+'</b><small>'+esc([q.tipo,q.l,q.r].filter(Boolean).join(' · '))+'</small>'+(q.p?'<br><em class="'+(q.p<hj?'v':q.p===hj?'h':'')+'">'+(q.p<hj?'venceu em '+d:q.p===hj?'vence hoje':'prazo '+d)+'</em>':'')+'</div>';}).join(''):'<p class="m">Nenhuma pendência em aberto.</p>');
  $('#bk').onclick=servicos;app.querySelectorAll('[data-ppl]').forEach(b=>b.onclick=()=>verPlanta(pac.plantas.find(x=>String(x.id)===b.dataset.ppl)));}
@@ -906,4 +906,4 @@ async function verApp(){const m=document.querySelector('meta[name="lbo-app"]')?.
 verApp();
 mostrarFila();contarFotos().then(n=>{if(n&&S&&navigator.onLine)enviarFotos();});if(S)obras();else login();
 </script>
-<script src="escritorio.js"></script><script src="horas.js"></script><script src="avisos.js"></script><script src="voz.js"></script><script src="materiais.js"></script><script src="qualidade.js"></script><script src="fiscal.js"></script></body></html>
+<script src="escritorio.js"></script><script src="fila.js"></script><script src="gestao.js"></script><script src="fotos_projeto.js"></script><script src="horas.js"></script><script src="avisos.js"></script><script src="voz.js"></script><script src="materiais.js"></script><script src="qualidade.js"></script><script src="fiscal.js"></script></body></html>
