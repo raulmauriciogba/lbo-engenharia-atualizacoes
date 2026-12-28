@@ -1,7 +1,7 @@
 {
- "versao": "29.13.0",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.0/LBO_Campo_29.13.0.apk",
+ "versao": "29.13.1",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.1/LBO_Campo_29.13.1.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-28T16:34:33.814Z",
- "notas": "Claude vê a obra inteira e as fotos, cadastra laudos, notas e diários, cria propostas em rascunho, manual do escritório, permissões da IA e ligação com ChatGPT e Gemini CLI"
+ "data": "2026-12-28T22:11:43.466Z",
+ "notas": "Escritório no celular: gestão da equipe, parcelas com PIX, propostas, clientes, tarefa por voz, visita técnica, fotos, PDFs, avisos e uso sem internet"
 }
