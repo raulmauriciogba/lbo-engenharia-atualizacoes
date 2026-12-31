@@ -1,6 +1,6 @@
 /* V29.11.0 — Briefing do cliente: perguntas padrão por disciplina, formulário (o mesmo na página do cliente e no programa) e leitura das respostas.
    modelo = {secoes:[{id,nome,disc:[pedaços do nome da disciplina; vazio = sempre],qs:[pergunta]}]}
-   pergunta = {id,t:texto,tp:tipo,ops,aj:ajuda,un:unidade,ob:obrigatória,outro:aceita "Outro",se:{id,v:[respostas]},off:desligada}
+   pergunta = {id,t:texto,tp:tipo,ops,aj:ajuda,un:unidade,fm:formato (nome, cpf, cnpj, email, fone, cep),ob:obrigatória,outro:aceita "Outro",se:{id,v:[respostas]},off:desligada}
    tipos: uma, varias, sn (Sim/Não), num, texto, longo, qtd (quantidade de cada opção). Publicado como proposta/briefing.js. */
 (function(root,fab){const api=fab();if(typeof module!=='undefined'&&module.exports)module.exports=api;root.LBOBriefing=api;})(typeof window!=='undefined'?window:globalThis,function(){'use strict';
  const NS='Não sei, quero orientação',TIPOS={uma:'Escolher uma opção',varias:'Escolher várias opções',sn:'Sim ou não',qtd:'Quantidade de cada item',num:'Número',texto:'Texto curto',longo:'Texto longo',arquivo:'Fotos e documentos'};
@@ -8,7 +8,26 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
  const q=(id,tp,t,ops,x)=>({id,tp,t,...(ops?{ops:ops.split('|')}:{}),...(x||{})}),se=(id,...v)=>({se:{id,v}}),O={outro:true};
  const MORA=se('g_uso','Casa térrea','Sobrado','Apartamento','Prédio residencial'),COM=se('g_uso','Comercial ou serviços','Galpão ou indústria');
+ const PF=se('d_tipo','Pessoa física'),PJ=se('d_tipo','Empresa');
+ // V29.14.0: dados para o contrato, o cadastro do cliente e a área do cliente. fm = formato conferido; sns = sem a opção "Não sei, quero orientação"
+ function INFO(){return {id:'info',nome:'Informações',disc:[],qs:[
+   q('d_tipo','uma','O contrato vai ficar no nome de quem?','Pessoa física|Empresa',{ob:true,sns:true}),
+   q('d_nome','texto','Nome completo',null,{...PF,ob:true,fm:'nome',aj:'Como está no documento.'}),
+   q('d_cpf','texto','CPF',null,{...PF,fm:'cpf',aj:'Vai no contrato.'}),
+   q('d_rg','texto','RG',null,PF),
+   q('d_civil','uma','Estado civil','Solteiro(a)|Casado(a)|União estável|Divorciado(a)|Viúvo(a)',{...PF,sns:true}),
+   q('d_prof','texto','Profissão',null,PF),
+   q('d_razao','texto','Razão social',null,{...PJ,ob:true}),
+   q('d_cnpj','texto','CNPJ',null,{...PJ,fm:'cnpj'}),
+   q('d_rep','texto','Quem assina pela empresa?',null,{...PJ,aj:'Nome completo.'}),
+   q('d_repcpf','texto','CPF de quem assina',null,{...PJ,fm:'cpf'}),
+   q('d_email','texto','E-mail',null,{ob:true,fm:'email',aj:'É com ele que você entra na área do cliente.'}),
+   q('d_fone','texto','WhatsApp ou telefone',null,{ob:true,fm:'fone',aj:'Com DDD.'}),
+   q('d_end','texto','Seu endereço',null,{aj:'Rua, número, complemento e bairro. Se for empresa, o da sede.'}),
+   q('d_cidade','texto','Cidade e estado',null,{aj:'Ex.: João Pessoa - PB'}),
+   q('d_cep','texto','CEP',null,{fm:'cep'})]};}
  function padrao(){return {secoes:[
+  INFO(),
   {id:'geral',nome:'Sobre o projeto',disc:[],qs:[
    q('g_uso','uma','O que vai ser construído?','Casa térrea|Sobrado|Apartamento|Prédio residencial|Comercial ou serviços|Galpão ou indústria',{...O,ob:true}),
    q('g_obra','uma','É uma obra nova?','Construção nova|Reforma|Ampliação|Regularização do que já existe',{ob:true}),
@@ -130,11 +149,26 @@
    {id:'x_local',tp:'arquivo',t:'Fotos do terreno ou do local',aj:'Frente, fundos, rua e vizinhos ajudam bastante.'},
    {id:'x_docs',tp:'arquivo',t:'Documentos que você já tem',aj:'Escritura, IPTU, topografia, plantas antigas. Pode ser foto ou PDF.'},
    {id:'x_ref',tp:'arquivo',t:'Fotos do que você gosta',aj:'Fachadas, ambientes, cores e acabamentos.'}]};}
+ // ---------- formatos ----------
+ const dig=v=>String(v??'').replace(/\D/g,''),soma=(l,p)=>{const r=l.reduce((s,n,i)=>s+n*p[i],0)%11;return r<2?0:11-r;};
+ function cpfOk(v){const d=[...dig(v)].map(Number);if(d.length!==11||d.every(x=>x===d[0]))return false;return soma(d.slice(0,9),[10,9,8,7,6,5,4,3,2])===d[9]&&soma(d.slice(0,10),[11,10,9,8,7,6,5,4,3,2])===d[10];}
+ // CNPJ com letras (novo formato da Receita): cada letra vale o código dela menos 48
+ function cnpjOk(v){const t=String(v??'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(!/^[0-9A-Z]{12}\d{2}$/.test(t)||/^(.)\1+$/.test(t))return false;const d=[...t].map(c=>c.charCodeAt(0)-48),p=[5,4,3,2,9,8,7,6,5,4,3,2];return soma(d.slice(0,12),p)===d[12]&&soma(d.slice(0,13),[6,...p])===d[13];}
+ const FMS={nome:{ok:v=>/\S+\s+\S+/.test(String(v).trim()),e:'Escreva o nome completo, com sobrenome.',at:' autocomplete="name"'},
+  cpf:{ok:cpfOk,e:'Este CPF não confere. Veja se faltou ou trocou algum número.',m:v=>dig(v).slice(0,11).replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3})(\d)/,'$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/,'$1-$2'),at:' inputmode="numeric" placeholder="000.000.000-00"'},
+  cnpj:{ok:cnpjOk,e:'Este CNPJ não confere. Veja se faltou ou trocou algum número.',m:v=>String(v).toUpperCase().replace(/[^0-9A-Z]/g,'').slice(0,14).replace(/^(.{2})(.)/,'$1.$2').replace(/^(.{6})(.)/,'$1.$2').replace(/^(.{10})(.)/,'$1/$2').replace(/^(.{15})(.)/,'$1-$2'),at:' placeholder="00.000.000/0000-00"'},
+  email:{ok:v=>/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']{2,}$/.test(String(v).trim()),e:'Este e-mail não parece certo. Confira.',at:' type="email" inputmode="email" autocomplete="email" autocapitalize="off"'},
+  fone:{ok:v=>/^\+/.test(String(v).trim())?dig(v).length>=8:/^0?\d{10,11}$|^55\d{10,11}$/.test(dig(v)),e:'Informe o telefone com DDD.',m:v=>{const d=dig(v);if(/^\s*\+/.test(v)||d.length>11||d[0]==='0')return v;return d.replace(/^(\d{2})(\d)/,'($1) $2').replace(d.length>10?/^(.{10})(\d)/:/^(.{9})(\d)/,'$1-$2');},at:' inputmode="tel" autocomplete="tel" placeholder="(83) 90000-0000"'},
+  cep:{ok:v=>dig(v).length===8,e:'O CEP tem 8 números.',m:v=>dig(v).slice(0,8).replace(/^(\d{5})(\d)/,'$1-$2'),at:' inputmode="numeric" autocomplete="postal-code" placeholder="00000-000"'}};
+ const errado=(p,v)=>p.fm&&FMS[p.fm]&&!vazio(v)&&!FMS[p.fm].ok(v)?FMS[p.fm].e:'';
+ const temInfo=m=>m.secoes.some(s=>s.id==='info'||s.qs.some(p=>p.id==='d_email'||p.id==='d_nome'));
+ // respostas de "Informações" no formato do cadastro de clientes
+ function cadastro(r){r=r||{};const t=k=>typeof r[k]==='string'&&r[k]!==NS?r[k].trim():'',pj=r.d_tipo==='Empresa',out={name:pj?t('d_razao'):t('d_nome'),document:pj?t('d_cnpj'):t('d_cpf'),phone:t('d_fone'),email:t('d_email').toLowerCase(),address:[t('d_end'),t('d_cidade'),t('d_cep')&&'CEP '+t('d_cep')].filter(Boolean).join(', '),...(pj?{rep:t('d_rep'),repDoc:t('d_repcpf')}:{rg:t('d_rg'),civil:t('d_civil'),prof:t('d_prof')})};return Object.fromEntries(Object.entries(out).filter(([,v])=>v));}
  // ---------- regras ----------
  const serve=(s,discs)=>!s.disc?.length||discs.some(d=>s.disc.some(x=>norm(d).includes(norm(x))));
  function limpar(m){const ids=new Set(),t=(v,n)=>String(v??'').trim().slice(0,n),id=v=>/^[\w-]{1,40}$/.test(v||'')?v:'';const secoes=(Array.isArray(m?.secoes)?m.secoes:[]).slice(0,40).map(s=>({id:id(s?.id)||'s'+Math.random().toString(36).slice(2,8),nome:t(s?.nome,80)||'Perguntas',disc:(Array.isArray(s?.disc)?s.disc:[]).map(x=>t(x,60)).filter(Boolean).slice(0,30),...(s?.off?{off:true}:{}),
    qs:(Array.isArray(s?.qs)?s.qs:[]).slice(0,80).map(p=>{const i=id(p?.id),tx=t(p?.t,300);if(!i||!tx||ids.has(i)||!TIPOS[p.tp])return null;ids.add(i);const ops=['uma','varias','qtd'].includes(p.tp)?[...new Set((Array.isArray(p.ops)?p.ops:[]).map(x=>t(x,120)).filter(Boolean))].slice(0,40):null;if(ops&&!ops.length)return null;
-     return {id:i,tp:p.tp,t:tx,...(ops?{ops}:{}),...(t(p.aj,300)?{aj:t(p.aj,300)}:{}),...(t(p.un,20)?{un:t(p.un,20)}:{}),...(p.ob?{ob:true}:{}),...(p.outro?{outro:true}:{}),...(p.off?{off:true}:{}),...(p.se&&id(p.se.id)&&Array.isArray(p.se.v)&&p.se.v.length?{se:{id:p.se.id,v:p.se.v.map(x=>t(x,120)).slice(0,40)}}:{})};}).filter(Boolean)}));return {secoes};}
+     return {id:i,tp:p.tp,t:tx,...(ops?{ops}:{}),...(t(p.aj,300)?{aj:t(p.aj,300)}:{}),...(t(p.un,20)?{un:t(p.un,20)}:{}),...(p.ob?{ob:true}:{}),...(p.outro?{outro:true}:{}),...(FMS[p.fm]&&p.tp==='texto'?{fm:p.fm}:{}),...(p.sns?{sns:true}:{}),...(p.off?{off:true}:{}),...(p.se&&id(p.se.id)&&Array.isArray(p.se.v)&&p.se.v.length?{se:{id:p.se.id,v:p.se.v.map(x=>t(x,120)).slice(0,40)}}:{})};}).filter(Boolean)}));return {secoes};}
  // o que vai para o cliente: só as seções das disciplinas do projeto e as perguntas ligadas
  const doProjeto=(m,discs)=>({secoes:m.secoes.filter(s=>!s.off&&serve(s,discs)).map(s=>({id:s.id,nome:s.nome,disc:s.disc,qs:s.qs.filter(p=>!p.off)})).filter(s=>s.qs.length)});
  const todas=m=>m.secoes.flatMap(s=>s.qs);
@@ -177,13 +211,13 @@ html body .bfm .bmais{position:relative;display:inline-flex!important;align-item
  // o: {modelo, resp, nome, intro, botao, aoMudar(resp,passo), enviar({nome,resp}) → promessa, passo}
  function montar(el,o){const m=o.modelo,r={...(o.resp||{})};let passo=Math.min(o.passo||0,m.secoes.length),nome=o.nome||'',subindo=[];el.classList.add('bfm');
   const visiveis=s=>s.qs.filter(p=>aparece(p,m,r)),passos=()=>m.secoes.filter(s=>visiveis(s).length);
-  const ops=(p,tipo)=>{const l=[...(p.tp==='sn'?['Sim','Não']:p.ops),...(p.outro?['Outro']:[]),...(tipo==='radio'?[NS]:[])],v=r[p.id];return '<div class="bops">'+l.map(x=>{const on=Array.isArray(v)?v.includes(x):v===x;return '<label class="bop'+(on?' on':'')+(x===NS?' ns':'')+'"><input type="'+tipo+'" name="'+esc(p.id)+'" value="'+esc(x)+'"'+(on?' checked':'')+' data-lbo-ui-only>'+esc(x)+'</label>';}).join('')+'</div>'+(p.outro&&(Array.isArray(v)?v.includes('Outro'):v==='Outro')?'<input class="bin" data-o="'+esc(p.id)+'" maxlength="200" placeholder="Qual?" aria-label="Qual?" value="'+esc(r[p.id+'_o']||'')+'" data-lbo-ui-only>':'');};
+  const ops=(p,tipo)=>{const l=[...(p.tp==='sn'?['Sim','Não']:p.ops),...(p.outro?['Outro']:[]),...(tipo==='radio'&&!p.sns?[NS]:[])],v=r[p.id];return '<div class="bops">'+l.map(x=>{const on=Array.isArray(v)?v.includes(x):v===x;return '<label class="bop'+(on?' on':'')+(x===NS?' ns':'')+'"><input type="'+tipo+'" name="'+esc(p.id)+'" value="'+esc(x)+'"'+(on?' checked':'')+' data-lbo-ui-only>'+esc(x)+'</label>';}).join('')+'</div>'+(p.outro&&(Array.isArray(v)?v.includes('Outro'):v==='Outro')?'<input class="bin" data-o="'+esc(p.id)+'" maxlength="200" placeholder="Qual?" aria-label="Qual?" value="'+esc(r[p.id+'_o']||'')+'" data-lbo-ui-only>':'');};
   const campo=p=>{const cab=esc(p.t)+(p.ob?' <span class="ob" title="Obrigatória">*</span>':''),aj=p.aj?'<span class="aj">'+esc(p.aj)+'</span>':'',id=' data-q="'+esc(p.id)+'"',at=' data-t="'+esc(p.id)+'" id="bq_'+esc(p.id)+'" data-lbo-ui-only';
-   if(['texto','longo','num'].includes(p.tp))return '<div class="bq"'+id+'><label class="bt" for="bq_'+esc(p.id)+'">'+cab+'</label>'+aj+(p.tp==='longo'?'<textarea class="bin" rows="3" maxlength="1500"'+at+'>'+esc(r[p.id]||'')+'</textarea>':p.tp==='num'?'<div class="bnum"><input class="bin" inputmode="decimal" maxlength="9"'+at+' value="'+esc(r[p.id]||'')+'">'+esc(p.un||'')+'</div>':'<input class="bin" maxlength="300"'+at+' value="'+esc(r[p.id]||'')+'">')+'</div>';
+   if(['texto','longo','num'].includes(p.tp))return '<div class="bq"'+id+'><label class="bt" for="bq_'+esc(p.id)+'">'+cab+'</label>'+aj+(p.tp==='longo'?'<textarea class="bin" rows="3" maxlength="1500"'+at+'>'+esc(r[p.id]||'')+'</textarea>':p.tp==='num'?'<div class="bnum"><input class="bin" inputmode="decimal" maxlength="9"'+at+' value="'+esc(r[p.id]||'')+'">'+esc(p.un||'')+'</div>':'<input class="bin" maxlength="300"'+at+(FMS[p.fm]?.at||'')+' value="'+esc(r[p.id]||'')+'">')+'</div>';
    if(p.tp==='arquivo'){const l=limparArqs(r[p.id]),sb=subindo.filter(x=>x.p===p.id);return '<div class="bq"'+id+'><span class="bt">'+cab+'</span>'+aj+(l.length||sb.length?'<ul class="barq">'+l.map(a=>'<li><span>'+esc(a.n)+'</span><small>✓ enviado</small>'+(o.anexar?'<button type="button" data-tira="'+esc(a.i)+'" aria-label="Tirar '+esc(a.n)+'">×</button>':'')+'</li>').join('')+sb.map(x=>'<li class="'+(x.erro?'er':'sb')+'"><span>'+esc(x.n)+'</span><small data-pc="'+x.id+'">'+esc(x.erro||x.pc)+'</small>'+(x.erro?'<button type="button" data-some="'+x.id+'" aria-label="Tirar da lista">×</button>':'')+'</li>').join('')+'</ul>':'')+(o.anexar?l.length+sb.length<MAXARQ?'<label class="bmais"><input type="file" multiple accept="image/*,.pdf,.dwg,.dxf,.doc,.docx,.xls,.xlsx" data-arq="'+esc(p.id)+'" data-lbo-ui-only>+ Escolher fotos ou arquivos</label>':'<p class="aj">Chegou ao limite de '+MAXARQ+' arquivos nesta pergunta.</p>':l.length?'':'<p class="aj">'+esc(o.semAnexo||'O cliente envia os arquivos pelo link do briefing.')+'</p>')+'</div>';}
    if(p.tp==='qtd'){const v=r[p.id]&&typeof r[p.id]==='object'?r[p.id]:{};return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+aj+'<div class="bops">'+p.ops.map((x,i)=>'<div class="bqt'+(v[x]>0?' on':'')+'"><span>'+esc(x)+'</span><button type="button" data-n="-1" data-i="'+i+'" aria-label="Menos '+esc(x)+'">−</button><b aria-live="polite">'+(v[x]||0)+'</b><button type="button" data-n="1" data-i="'+i+'" aria-label="Mais '+esc(x)+'">+</button></div>').join('')+'</div></fieldset>';}
    return '<fieldset class="bq"'+id+'><legend>'+cab+'</legend>'+(p.tp==='varias'?p.aj?aj:'<span class="aj">Pode marcar mais de uma.</span>':aj)+ops(p,p.tp==='varias'?'checkbox':'radio')+'</fieldset>';};
-  function tela(rolar){const ps=passos();passo=Math.max(0,Math.min(passo,ps.length));const s=ps[passo],fim=!s,t=ps.length+1;
+  function tela(rolar){const ps=passos();passo=Math.max(0,Math.min(passo,ps.length));const s=ps[passo],fim=!s,t=ps.length+1;if(fim&&!nome.trim()){const c=cadastro(r);nome=c.rep||(r.d_tipo==='Empresa'?'':c.name)||'';}
    el.innerHTML='<div class="bprog"><span>'+(fim?'Conferir e enviar':'Parte '+(passo+1)+' de '+ps.length)+'</span><i><b style="width:'+Math.round((passo+(fim?1:0.35))/t*100)+'%"></b></i></div>'
     +(fim?'<h2>Confira antes de enviar</h2>'+(o.falta?'<p style="margin:6px 0 0;color:var(--bs)">'+esc(o.falta)+'</p>':'')+'<div class="brev">'+organizar(m,r).map(x=>'<div><span>'+esc(x.s.nome)+'</span><small class="'+(x.faltam.length?'f':'')+'">'+(x.faltam.length?x.faltam.length+' sem resposta':'completo')+'</small><button type="button" data-ir="'+esc(x.s.id)+'">Rever</button></div>').join('')+'</div><div class="bq" data-q="_nome"><label class="bt" for="bq__nome">Seu nome <span class="ob">*</span></label><input class="bin" id="bq__nome" data-nome maxlength="120" autocomplete="name" value="'+esc(nome)+'" data-lbo-ui-only></div>'
      :(passo===0&&o.intro?'<p style="margin:0 0 14px;color:var(--bs)">'+esc(o.intro)+'</p>':'')+'<h2>'+esc(s.nome)+'</h2><div data-qs>'+visiveis(s).map(campo).join('')+'</div><div class="bq"><label class="bt" for="bq_obs">Quer dizer mais alguma coisa sobre isso?</label><textarea class="bin" id="bq_obs" rows="2" maxlength="1500" data-t="obs_'+esc(s.id)+'" data-lbo-ui-only>'+esc(r['obs_'+s.id]||'')+'</textarea></div>')
@@ -198,20 +232,20 @@ html body .bfm .bmais{position:relative;display:inline-flex!important;align-item
   function anexar(p,fs){const cabe=MAXARQ-limparArqs(r[p.id]).length-subindo.filter(x=>x.p===p.id).length,novos=[...fs].slice(0,Math.max(0,cabe)).map(f=>({id:'s'+Math.random().toString(36).slice(2,9),p:p.id,n:f.name||'foto.jpg',pc:'na fila',f}));subindo.push(...novos);redesenha();
    for(const x of novos)filaArq=filaArq.then(async()=>{const diz=t=>{x.pc=t;const e=el.querySelector('[data-pc="'+x.id+'"]');if(e)e.textContent=t;};try{diz('enviando…');const a=await o.anexar(x.f,diz);r[p.id]=limparArqs([...(Array.isArray(r[p.id])?r[p.id]:[]),a]);subindo=subindo.filter(y=>y!==x);mudou();}catch(e){x.erro=e.message||String(e);x.f=null;}if(passos()[passo]?.qs.includes(p))redesenha();});}
   el.onchange=e=>{const i=e.target;if(i.dataset.arq){const p=achar(i.dataset.arq),fs=[...(i.files||[])];if(p&&fs.length&&o.anexar)anexar(p,fs);return;}if(!i.matches('.bop input'))return;const p=achar(i.name);if(!p)return;if(i.type==='checkbox'){const l=new Set(Array.isArray(r[p.id])?r[p.id]:[]);i.checked?l.add(i.value):l.delete(i.value);r[p.id]=[...l];if(!l.size)delete r[p.id];}else r[p.id]=i.value;mudou();redesenha(p.outro&&i.value==='Outro'&&i.checked?'[data-o="'+p.id+'"]':null);[...el.querySelectorAll('input[name="'+p.id+'"]')].find(x=>x.value===i.value&&!el.querySelector('[data-o]:focus'))?.focus({preventScroll:true});};
-  el.oninput=e=>{const i=e.target;if(i.dataset.nome!==undefined){nome=i.value;return;}const k=i.dataset.t||(i.dataset.o&&i.dataset.o+'_o');if(!k)return;const p=achar(k);if(p?.tp==='num')i.value=i.value.replace(/[^\d.,]/g,'');if(i.value.trim())r[k]=i.value;else delete r[k];mudou();};
+  el.oninput=e=>{const i=e.target;if(i.dataset.nome!==undefined){nome=i.value;return;}const k=i.dataset.t||(i.dataset.o&&i.dataset.o+'_o');if(!k)return;const p=achar(k);if(p?.tp==='num')i.value=i.value.replace(/[^\d.,]/g,'');if(FMS[p?.fm]?.m&&!/^delete/.test(e.inputType||'')&&(i.selectionStart==null||i.selectionStart===i.value.length)){const x=FMS[p.fm].m(i.value);if(x!==i.value)i.value=x;}if(i.value.trim())r[k]=i.value;else delete r[k];mudou();const fa=i.closest('.bq.falta');if(fa&&!vazio(r[k])&&!(p&&errado(p,r[k]))){fa.classList.remove('falta');el.querySelector('.bmsg').hidden=true;}};
   el.onclick=async e=>{const b=e.target.closest('button');if(!b||!el.contains(b))return;
    if(b.dataset.n){const p=achar(b.closest('[data-q]').dataset.q),x=p.ops[+b.dataset.i],v=r[p.id]&&typeof r[p.id]==='object'?{...r[p.id]}:{},n=Math.max(0,Math.min(99,(v[x]||0)+ +b.dataset.n));if(n)v[x]=n;else delete v[x];if(Object.keys(v).length)r[p.id]=v;else delete r[p.id];mudou();b.parentElement.querySelector('b').textContent=n;b.parentElement.classList.toggle('on',n>0);return;}
    if(b.dataset.tira){const q=achar(b.closest('[data-q]').dataset.q);r[q.id]=limparArqs(r[q.id]).filter(a=>a.i!==b.dataset.tira);if(!r[q.id].length)delete r[q.id];mudou();return redesenha();}if(b.dataset.some){subindo=subindo.filter(x=>x.id!==b.dataset.some);return redesenha();}
    if(b.dataset.ir){passo=passos().findIndex(s=>s.id===b.dataset.ir);return tela(true);}
    if(b.hasAttribute('data-v')){passo--;mudou();return tela(true);}
    if(!b.hasAttribute('data-a'))return;const ps=passos(),s=ps[passo];
-   if(s){const f=visiveis(s).find(p=>p.ob&&vazio(r[p.id]));if(f)return erro('Responda a pergunta marcada para continuar.',f.id);passo++;mudou();return tela(true);}
-   for(let i=0;i<ps.length;i++){const f=visiveis(ps[i]).find(p=>p.ob&&vazio(r[p.id]));if(f){passo=i;tela();return erro('Falta responder esta pergunta.',f.id);}}
+   if(s){const f=visiveis(s).find(p=>p.ob&&vazio(r[p.id]));if(f)return erro('Responda a pergunta marcada para continuar.',f.id);const z=visiveis(s).find(p=>errado(p,r[p.id]));if(z)return erro(errado(z,r[z.id]),z.id);passo++;mudou();return tela(true);}
+   for(let i=0;i<ps.length;i++){const f=visiveis(ps[i]).find(p=>p.ob&&vazio(r[p.id]));if(f){passo=i;tela();return erro('Falta responder esta pergunta.',f.id);}const z=visiveis(ps[i]).find(p=>errado(p,r[p.id]));if(z){passo=i;tela();return erro(errado(z,r[z.id]),z.id);}}
    if(subindo.some(x=>!x.erro))return erro('Espere terminar o envio dos arquivos.');
    if(!nome.trim())return erro('Informe seu nome.','_nome');b.disabled=true;b.textContent='Enviando…';
    // respostas de perguntas que deixaram de aparecer não vão
    const vai={};for(const x of m.secoes){for(const p of x.qs)if(aparece(p,m,r)&&!vazio(r[p.id])){vai[p.id]=r[p.id];if(r[p.id+'_o'])vai[p.id+'_o']=r[p.id+'_o'];}if(r['obs_'+x.id])vai['obs_'+x.id]=r['obs_'+x.id];}
    try{await o.enviar({nome:nome.trim(),resp:vai});}catch(x){b.disabled=false;b.textContent='Tentar de novo';erro(x.message||String(x));}};
   tela();return {resp:()=>({...r})};}
- return {NS,TIPOS,ANEXOS,arquivos,padrao,limpar,doProjeto,serve,todas,vazio,aparece,texto,limparResp,organizar,conta,partes,juntar,montar,css,norm};
+ return {NS,TIPOS,INFO,cadastro,temInfo,cpfOk,cnpjOk,errado,ANEXOS,arquivos,padrao,limpar,doProjeto,serve,todas,vazio,aparece,texto,limparResp,organizar,conta,partes,juntar,montar,css,norm};
 });
