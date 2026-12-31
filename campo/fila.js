@@ -2,7 +2,7 @@
    Firebase; sem internet, fica guardada neste celular e vai sozinha depois, na mesma ordem. O que o servidor recusar fica à vista, com o motivo. */
 (function(){'use strict';
  const C=window.lboEscCelular;if(!C||window.lboFilaCel)return;const st=C.st,T=C.TIPOS,KF=()=>'lboEscFila_'+(S?.user?.id||''),ler=()=>{const l=ls.get(KF(),[]);return Array.isArray(l)?l:[];},grava=l=>ls.set(KF(),l);
- const NOME={etapa:'Etapa',tarefa:'Tarefa',tarefaNova:'Tarefa nova',msg:'Mensagem',parcela:'Parcela',cobranca:'Cobrança',foto:'Foto',visita:'Visita técnica'};
+ const NOME={etapa:'Etapa',tarefa:'Tarefa',tarefaNova:'Tarefa nova',msg:'Mensagem',parcela:'Parcela',cobranca:'Cobrança',foto:'Foto',visita:'Visita técnica',briefing:'Briefing'};
  // sem sinal, servidor fora ou cota do dia: espera. O resto (sem permissão, registro apagado…) é erro de verdade
  const espera=x=>!navigator.onLine||!S||/^Sem conexão|Entre novamente/.test(x.message||'')||x.status===429||x.status>=500;
  let indo=null;const erros=new Map();
