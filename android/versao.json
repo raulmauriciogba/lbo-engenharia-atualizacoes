@@ -1,7 +1,7 @@
 {
- "versao": "29.13.6",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.6/LBO_Campo_29.13.6.apk",
+ "versao": "29.13.8",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.8/LBO_Campo_29.13.8.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2026-12-31T22:08:20.676Z",
- "notas": "Carga da equipe, reprogramar em dias úteis, briefing e tamanho da letra no celular e dados pessoais protegidos no link do briefing"
+ "data": "2027-01-01T22:50:53.569Z",
+ "notas": "Capacidade de carga de estacas pela sondagem SPT e Espaço do computador em Ferramentas"
 }
