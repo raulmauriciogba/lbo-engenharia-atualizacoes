@@ -1,7 +1,7 @@
 {
- "versao": "29.13.10",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.10/LBO_Campo_29.13.10.apk",
+ "versao": "29.13.11",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.11/LBO_Campo_29.13.11.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2027-01-02T01:12:09.595Z",
- "notas": "Fundação em estacas completa e em tela inteira: força horizontal, recalque, blocos em 3D, planta de locação, custo, prova de carga e lançamento pelo celular"
+ "data": "2027-01-02T02:35:22.734Z",
+ "notas": "Cor e hachura própria para cada tipo de solo nas estacas, abertura sem travar e correções no Espaço do computador e na publicação do celular"
 }
