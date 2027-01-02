@@ -1,7 +1,7 @@
 {
- "versao": "29.13.11",
- "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v29.13.11/LBO_Campo_29.13.11.apk",
+ "versao": "30.0.0",
+ "url": "https://github.com/raulmauriciogba/lbo-engenharia-atualizacoes/releases/download/campo-android-v30.0.0/LBO_Campo_30.0.0.apk",
  "pagina": "https://raulmauriciogba.github.io/lbo-engenharia-atualizacoes/android/",
- "data": "2027-01-02T02:35:22.734Z",
- "notas": "Cor e hachura própria para cada tipo de solo nas estacas, abertura sem travar e correções no Espaço do computador e na publicação do celular"
+ "data": "2027-01-02T04:24:58.517Z",
+ "notas": "Menu do escritório no alto da tela, com opção de voltar para a lateral, e abertura mais leve"
 }
